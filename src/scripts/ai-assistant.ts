@@ -96,6 +96,25 @@ function renderMarkdownSafe(md: string): string {
     .replace(/\u0000CODE(\d+)\u0000/g, (_, idx: string) => codeBlocks[Number(idx)] ?? "");
 }
 
+function formatError(err: unknown): string {
+  if (err instanceof Error) return err.message || err.name;
+  if (typeof err === "string") return err;
+  if (err && typeof err === "object") {
+    const o = err as Record<string, unknown>;
+    if (typeof o.message === "string" && o.message) return o.message;
+    if (o.error && typeof (o.error as Record<string, unknown>).message === "string") {
+      return String((o.error as Record<string, unknown>).message);
+    }
+    if (typeof o.reason === "string" && o.reason) return o.reason;
+    const props = Object.getOwnPropertyNames(o)
+      .map((k) => `${k}: ${String(o[k])}`)
+      .filter((s) => !s.endsWith("[object Object]"))
+      .slice(0, 4);
+    if (props.length > 0) return props.join(" · ");
+  }
+  return "Local model error. Try switching model tier or reloading.";
+}
+
 function formatToolPill(name: string, args: Record<string, unknown>): string {
   if (name === "search_docs" && args.query) return `search_docs("${String(args.query)}")`;
   if (name === "read_doc_page" && args.path) return `read_doc_page("${String(args.path)}")`;
@@ -226,7 +245,7 @@ function initAiAssistant() {
           loadBtn.disabled = false;
         }
         if (progressText) {
-          progressText.textContent = err instanceof Error ? err.message : String(err);
+          progressText.textContent = formatError(err);
         }
         throw err;
       } finally {
@@ -330,12 +349,22 @@ function initAiAssistant() {
 
   const buildLocalGroundedPrompt = async (
     question: string,
+    maxBudgetChars: number,
     onTool: (name: string, args: Record<string, unknown>) => void,
   ): Promise<string> => {
     const page = await getCurrentPagePayload();
     onTool("read_doc_page", { path: page.path });
 
+    const keywords = question
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((t) => t.length >= 2 && !["how", "the", "for", "and", "with", "can", "what", "does"].includes(t));
+    const displayQuery = (keywords.slice(0, 5).join(" ") || question.trim()).slice(0, 56);
+
     let relatedSection = "";
+    const perMatchChars = maxBudgetChars <= 1800 ? 620 : 1050;
+    const currentPageChars = maxBudgetChars <= 1800 ? 480 : 1300;
+
     if (contextEndpoint) {
       if (!docsIndex) {
         try {
@@ -349,16 +378,12 @@ function initAiAssistant() {
         }
       }
       if (docsIndex?.length) {
-        onTool("search_docs", { query: question.slice(0, 48) });
-        const tokens = question
-          .toLowerCase()
-          .split(/[^a-z0-9]+/)
-          .filter((t) => t.length >= 2);
+        onTool("search_docs", { query: displayQuery });
         const top = docsIndex
           .map((entry) => {
             const hay = `${entry.title} ${entry.description} ${entry.headings.join(" ")} ${entry.body}`.toLowerCase();
             let score = 0;
-            for (const tok of tokens) {
+            for (const tok of keywords) {
               if (entry.title.toLowerCase().includes(tok)) score += 6;
               if (hay.includes(tok)) score += 2;
             }
@@ -366,11 +391,11 @@ function initAiAssistant() {
           })
           .filter((x) => x.score > 0 && x.entry.href !== page.path)
           .sort((a, b) => b.score - a.score)
-          .slice(0, 2);
+          .slice(0, maxBudgetChars <= 1800 ? 1 : 2);
 
         const chunks: string[] = [];
         for (const { entry } of top) {
-          let body = `${entry.description}\n${entry.body.slice(0, 700)}`;
+          let body = `${entry.description}\n${entry.body.slice(0, perMatchChars)}`;
           if (mdSuffix) {
             const mdPath = entry.href.endsWith("/")
               ? `${entry.href}${mdSuffix}`
@@ -378,7 +403,7 @@ function initAiAssistant() {
             const md = await fetchTextCached(mdPath);
             if (md) {
               onTool("read_doc_page", { path: entry.href });
-              body = md.slice(0, 1200);
+              body = md.slice(0, perMatchChars);
             }
           }
           chunks.push(`### ${entry.title} (${entry.href})\n${body}`);
@@ -389,7 +414,7 @@ function initAiAssistant() {
 
     if (!relatedSection && llmsTxtUrl) {
       if (llmsCache === null) {
-        llmsCache = (await fetchTextCached(llmsTxtUrl)).slice(0, 1800);
+        llmsCache = (await fetchTextCached(llmsTxtUrl)).slice(0, 900);
       }
       if (llmsCache) {
         onTool("list_docs", {});
@@ -397,14 +422,15 @@ function initAiAssistant() {
       }
     }
 
-    // Compact prompt tuned specifically for small 135M–1.5B on-device models
+    // Compact prompt tuned to the exact context budget of the selected on-device model
     return [
-      "You are a concise, helpful documentation assistant. Answer accurately using ONLY the documentation snippets below. Include short code examples when relevant and cite page links as [Title](/path/). Reply in the user's language.",
-      `\n### Current Page: ${page.title} (${page.path})\n${page.markdown.slice(0, 2000)}`,
+      "You are a concise documentation assistant. Answer using the docs below, include exact commands/code, and cite links as [Title](/path/). Reply in the user's language.",
       relatedSection,
+      `### Current Page: ${page.title} (${page.path})\n${page.markdown.slice(0, currentPageChars)}`,
     ]
       .filter(Boolean)
-      .join("\n\n");
+      .join("\n\n")
+      .slice(0, maxBudgetChars);
   };
 
   const setStreaming = (busy: boolean) => {
@@ -463,10 +489,12 @@ function initAiAssistant() {
     let accumulated = "";
     try {
       if (runtime === "browser") {
-        const [engine, localPrompt] = await Promise.all([
-          ensureBrowserEngine(),
-          buildLocalGroundedPrompt(question, addToolPill),
-        ]);
+        const engine = await ensureBrowserEngine();
+        const localPrompt = await buildLocalGroundedPrompt(
+          question,
+          engine.selection.maxContextChars,
+          addToolPill,
+        );
         assistantBody.innerHTML = `<p class="adocs-ai-thinking">Generating on-device…</p>`;
         await engine.generate(localPrompt, history, abort.signal, (delta) => {
           accumulated += delta;
@@ -536,8 +564,8 @@ function initAiAssistant() {
         assistantBody.innerHTML = `<p class="adocs-ai-error">No response received.</p>`;
       }
     } catch (err) {
-      if ((err as Error).name !== "AbortError") {
-        const msg = err instanceof Error ? err.message : String(err);
+      if ((err as Error)?.name !== "AbortError") {
+        const msg = formatError(err);
         assistantBody.innerHTML = `<p class="adocs-ai-error">${escapeHtml(msg)}</p>`;
       }
     } finally {

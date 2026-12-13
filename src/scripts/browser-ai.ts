@@ -17,6 +17,8 @@ export interface BrowserModelSelection {
   label: string;
   sizeLabel: string;
   accelLabel: string;
+  maxContextChars: number;
+  maxOutputTokens: number;
 }
 
 interface BuiltInSession {
@@ -110,6 +112,8 @@ export function selectBrowserModel(
       label: customModelId.trim(),
       sizeLabel: "Custom",
       accelLabel: isMlc && hw.hasWebGpu ? "WebGPU" : "WASM",
+      maxContextChars: 3000,
+      maxOutputTokens: 512,
     };
   }
 
@@ -122,6 +126,8 @@ export function selectBrowserModel(
       label: "Chrome Built-in AI",
       sizeLabel: "0 MB (built-in)",
       accelLabel: "On-Device Native",
+      maxContextChars: 3600,
+      maxOutputTokens: 512,
     };
   }
 
@@ -146,6 +152,8 @@ export function selectBrowserModel(
         label: "Qwen3 1.7B",
         sizeLabel: hw.hasShaderF16 ? "~1.0 GB" : "~1.2 GB",
         accelLabel: "WebGPU",
+        maxContextChars: 4400,
+        maxOutputTokens: 640,
       };
     }
     if (resolvedTier === "balanced") {
@@ -156,6 +164,8 @@ export function selectBrowserModel(
         label: "Qwen3 0.6B",
         sizeLabel: hw.hasShaderF16 ? "~420 MB" : "~510 MB",
         accelLabel: "WebGPU",
+        maxContextChars: 2800,
+        maxOutputTokens: 512,
       };
     }
     return {
@@ -165,6 +175,8 @@ export function selectBrowserModel(
       label: "SmolLM2 360M",
       sizeLabel: hw.hasShaderF16 ? "~220 MB" : "~280 MB",
       accelLabel: "WebGPU",
+      maxContextChars: 1700,
+      maxOutputTokens: 384,
     };
   }
 
@@ -177,6 +189,8 @@ export function selectBrowserModel(
       label: "Qwen3 0.6B (CPU)",
       sizeLabel: "~400 MB",
       accelLabel: "WASM CPU",
+      maxContextChars: 2400,
+      maxOutputTokens: 384,
     };
   }
   return {
@@ -186,6 +200,8 @@ export function selectBrowserModel(
     label: "SmolLM2 135M",
     sizeLabel: "~95 MB",
     accelLabel: "WASM CPU",
+    maxContextChars: 1500,
+    maxOutputTokens: 280,
   };
 }
 
@@ -244,25 +260,62 @@ export async function loadBrowserAiEngine(
       },
     });
 
+    const isQwen3 = /^Qwen3/i.test(selection.modelId);
+
+    const runChat = async (
+      sys: string,
+      msgs: Array<{ role: "user" | "assistant"; content: string }>,
+      signal: AbortSignal,
+      onDelta: (chunk: string) => void,
+    ) => {
+      const prepared = msgs.slice(-4).map((m, idx, arr) =>
+        isQwen3 && m.role === "user" && idx === arr.length - 1
+          ? { ...m, content: `${m.content}\n/no_think` }
+          : m,
+      );
+      const completion = await engine.chat.completions.create({
+        stream: true,
+        temperature: 0.2,
+        max_tokens: selection.maxOutputTokens,
+        messages: [{ role: "system", content: sys }, ...prepared],
+      });
+      let inThink = false;
+      for await (const chunk of completion) {
+        if (signal.aborted) {
+          await engine.interruptGenerate?.();
+          break;
+        }
+        let delta = chunk.choices?.[0]?.delta?.content;
+        if (typeof delta !== "string" || !delta) continue;
+        if (isQwen3) {
+          if (delta.includes("<think>")) {
+            inThink = true;
+            delta = delta.split("<think>")[0];
+          }
+          if (inThink) {
+            if (delta.includes("</think>")) {
+              inThink = false;
+              delta = delta.split("</think>").slice(1).join("");
+            } else {
+              continue;
+            }
+          }
+        }
+        if (delta) onDelta(delta);
+      }
+    };
+
     return {
       selection,
       async generate(systemPrompt, messages, signal, onDelta) {
-        const completion = await engine.chat.completions.create({
-          stream: true,
-          temperature: 0.2,
-          max_tokens: 512,
-          messages: [
-            { role: "system", content: systemPrompt },
-            ...messages.slice(-6),
-          ],
-        });
-        for await (const chunk of completion) {
-          if (signal.aborted) {
-            await engine.interruptGenerate?.();
-            break;
-          }
-          const delta = chunk.choices?.[0]?.delta?.content;
-          if (typeof delta === "string" && delta) onDelta(delta);
+        const capped = systemPrompt.slice(0, selection.maxContextChars);
+        try {
+          await runChat(capped, messages, signal, onDelta);
+        } catch (err) {
+          if (signal.aborted) return;
+          // Retry once with an ultra-compact context budget (handles small 2K mobile WebGPU context windows)
+          await engine.resetChat?.();
+          await runChat(capped.slice(0, 700), messages.slice(-1), signal, onDelta);
         }
       },
       dispose: () => {
