@@ -7,7 +7,7 @@
   "author": "blaisewf",
   "repository": {
     "type": "git",
-    "url": "https://github.com/blaisewf/astro-docs.git"
+    "url": "git+https://github.com/blaisewf/astro-docs.git"
   },
   "homepage": "https://github.com/blaisewf/astro-docs#readme",
   "bugs": {
