@@ -16,13 +16,59 @@ import {
 
 `@blaisewf/astro-docs` requires **Astro 5 (`astro >= 5.0.0`)** and has **zero runtime dependencies**. It works identically whether you mount your documentation at `/` (a dedicated docs subdomain) or embed it under `/docs` or `/learn` inside an existing marketing site.
 
-## Prerequisites
+## One-command setup (Recommended)
 
-- Node.js `18.17+` or `20+`
+Scaffold a complete, deploy-ready Astro 5 docs site — with MDX, instant `⌘K` search, build-time LaTeX math, `sitemap.xml`, `llms.txt`, and `vercel.json` — in a single command. The CLI auto-detects `pnpm`, `bun`, `npm`, or `yarn`:
+
+<CodeGroup labels={["pnpm", "bun", "npm", "yarn"]}>
+
+```bash
+pnpm dlx @blaisewf/astro-docs my-docs
+```
+
+```bash
+bunx @blaisewf/astro-docs my-docs
+```
+
+```bash
+npx @blaisewf/astro-docs my-docs
+```
+
+```bash
+yarn dlx @blaisewf/astro-docs my-docs
+```
+
+</CodeGroup>
+
+Pass `--yes` for non-interactive CI or instant defaults, then deploy directly:
+
+```bash
+pnpm dlx @blaisewf/astro-docs my-docs --name "Acme Docs" --yes
+cd my-docs && pnpm dev
+# Ready to ship:
+npx vercel --prod
+```
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--name <title>` | Directory name | Project / brand title in `docs.config.ts` |
+| `--pm <pm>` | Auto-detected | Force `pnpm`, `bun`, `npm`, or `yarn` |
+| `--base <path>` | `/` | Mount docs at `/` (subdomain) or `/docs` |
+| `--search <provider>` | `json` | `json` (zero-config) or `pagefind` |
+| `--no-math` | Math enabled | Skip `remark-math`, `rehype-katex`, and `katex` |
+| `--no-llms` | Enabled | Skip `llms.txt` & `index.md` post-build script |
+| `--no-install` | Install runs | Scaffold files without running `<pm> install` |
+| `-y, --yes` | Interactive | Accept defaults with no prompts |
+
+<Callout variant="tip" title="First-class pnpm & Bun support">
+  When invoked via <code>pnpm</code>, the scaffolder automatically generates <code>pnpm-workspace.yaml</code> with <code>allowBuilds</code> for <code>esbuild</code>/<code>sharp</code>, and uses Astro's native <code>import.meta.env</code> so strict isolated <code>node_modules</code> builds with zero warnings. When invoked via <code>bun</code>, it configures <code>trustedDependencies</code> automatically.
+</Callout>
+
+## Manual installation (existing Astro 5 project)
+
+- Node.js `18.17+` or `20+` (or Bun `1.1+`)
 - Astro `^5.0.0`
 - Optional: `@astrojs/mdx` (`^4.3.0` for Astro 5) to use interactive components inside `.mdx` pages
-
-## Step-by-step setup
 
 <Steps>
 

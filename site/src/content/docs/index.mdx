@@ -18,10 +18,10 @@ import {
 } from "@blaisewf/astro-docs/components";
 
 <p>
-  <Badge variant="accent">v0.3.0</Badge>{" "}
+  <Badge variant="accent">v0.5.0</Badge>{" "}
   <Badge variant="neutral">Astro 5</Badge>{" "}
-  <Badge variant="success">Zero runtime deps</Badge>{" "}
-  <Badge variant="info">MIT License</Badge>
+  <Badge variant="success">pnpm · bun · npm</Badge>{" "}
+  <Badge variant="info">LaTeX + llms.txt</Badge>
 </p>
 
 **`@blaisewf/astro-docs`** is a complete, static-first documentation engine built directly on Astro 5 Content Collections, semantic HTML, native `<dialog>`, and lightweight Web Components. It delivers a Mintlify- and Fumadocs-caliber reading experience without pulling in React, Vue, Tailwind, or a third-party UI runtime.
@@ -71,20 +71,20 @@ Everything starts from your Astro Content Collection (`src/content/docs/`) and a
   ]}
 />
 
-## Quick install
+## Create & deploy in one command
 
-<CodeGroup labels={["npm", "pnpm", "bun"]}>
+<CodeGroup labels={["pnpm", "bun", "npm"]}>
 
 ```bash
-npm install @blaisewf/astro-docs @astrojs/mdx
+pnpm dlx @blaisewf/astro-docs my-docs
 ```
 
 ```bash
-pnpm add @blaisewf/astro-docs @astrojs/mdx
+bunx @blaisewf/astro-docs my-docs
 ```
 
 ```bash
-bun add @blaisewf/astro-docs @astrojs/mdx
+npx @blaisewf/astro-docs my-docs
 ```
 
 </CodeGroup>

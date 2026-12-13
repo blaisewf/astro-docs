@@ -1,0 +1,27 @@
+{
+  "name": "@blaisewf/create-astro-docs",
+  "version": "0.5.0",
+  "description": "Create a new @blaisewf/astro-docs documentation site in one command (pnpm create / bun create / npm create).",
+  "type": "module",
+  "license": "MIT",
+  "author": "blaisewf",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blaisewf/astro-docs.git",
+    "directory": "packages/create-astro-docs"
+  },
+  "homepage": "https://docs.pascalaznar.tech",
+  "bin": {
+    "create-astro-docs": "./bin.mjs"
+  },
+  "files": [
+    "bin.mjs",
+    "README.md"
+  ],
+  "dependencies": {
+    "@blaisewf/astro-docs": "^0.5.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -3,7 +3,7 @@ import "../styles/landing.css";
 
 const REPO_URL = "https://github.com/blaisewf/astro-docs";
 const NPM_URL = "https://www.npmjs.com/package/@blaisewf/astro-docs";
-const RELEASE_URL = "https://github.com/blaisewf/astro-docs/releases/tag/v0.4.0";
+const RELEASE_URL = "https://github.com/blaisewf/astro-docs/releases/tag/v0.5.0";
 
 const componentChips = [
   "LaTeX Math",
@@ -32,11 +32,15 @@ const componentChips = [
 const snippets = [
   {
     id: "install",
-    label: "01 Install",
-    code: `npm install @blaisewf/astro-docs
+    label: "01 One-Command CLI",
+    code: `# Scaffold a complete deploy-ready Astro 5 docs site (MDX + LaTeX + ⌘K + llms.txt)
+pnpm dlx @blaisewf/astro-docs my-docs
+# or: bunx @blaisewf/astro-docs my-docs
+# or: npx @blaisewf/astro-docs my-docs
 
-# Zero runtime dependencies · npm, pnpm, yarn, or bun
-# Peer dependency: astro ^5.0.0`,
+cd my-docs && pnpm dev
+# Ship static HTML in one command:
+npx vercel --prod`,
   },
   {
     id: "config",
@@ -156,7 +160,7 @@ export const GET = createSearchEndpoint(() => getCollection("docs"), {
           <div class="hero-meta-row">
             <a href={RELEASE_URL} target="_blank" rel="noreferrer" class="issue-link">
               <span class="issue-dot" aria-hidden="true"></span>
-              <span>Release v0.4.0 · MIT Open Source · Provenance Verified ↗</span>
+              <span>Release v0.5.0 · pnpm · Bun · npm · Provenance Verified ↗</span>
             </a>
             <span>Astro 5+ Content Collections</span>
           </div>
@@ -177,8 +181,8 @@ export const GET = createSearchEndpoint(() => getCollection("docs"), {
                 <a href="/learn/installation/" class="btn btn-vermilion btn-lg">Start Building →</a>
                 <div class="cmd-box">
                   <span class="cmd-prompt" aria-hidden="true">$</span>
-                  <code>npm install @blaisewf/astro-docs</code>
-                  <button type="button" class="cmd-copy" data-copy="npm install @blaisewf/astro-docs">
+                  <code>pnpm dlx @blaisewf/astro-docs my-docs</code>
+                  <button type="button" class="cmd-copy" data-copy="pnpm dlx @blaisewf/astro-docs my-docs">
                     Copy
                   </button>
                 </div>

@@ -2,7 +2,7 @@ import { createDocsConfig } from "@blaisewf/astro-docs";
 
 export const docsConfig = createDocsConfig({
   siteName: "astro-docs",
-  badge: "v0.4",
+  badge: "v0.5",
   basePath: "/learn",
   homeHref: "/",
   siteUrl: "https://docs.pascalaznar.tech",
@@ -28,7 +28,7 @@ export const docsConfig = createDocsConfig({
   editUrlBase:
     "https://github.com/blaisewf/astro-docs/edit/main/site/src/content/docs",
   defaultFileExtension: ".mdx",
-  footerNote: "MIT License · @blaisewf/astro-docs v0.4",
+  footerNote: "MIT License · @blaisewf/astro-docs v0.5",
   headerLinks: [
     { label: "Home", href: "/", desktopOnly: true },
     { label: "Components", href: "/learn/components/", desktopOnly: true },
@@ -114,8 +114,8 @@ export const docsConfig = createDocsConfig({
     },
   ],
   tocCallout: {
-    title: "v0.4.0 · Zero runtime deps",
-    body: "26+ interactive MDX components, build-time LaTeX math, native <dialog> ⌘K search, Pagefind, and llms.txt export.",
+    title: "v0.5.0 · One-command setup",
+    body: "Scaffold with pnpm dlx, bunx, or npx. 26+ MDX components, build-time LaTeX math, ⌘K search, and llms.txt.",
     href: "https://github.com/blaisewf/astro-docs",
     linkLabel: "Star on GitHub →",
     external: true,

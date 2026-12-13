@@ -18,10 +18,30 @@ Zero-dependency, editorial-grade documentation engine for **Astro 5+** Content C
 - **SEO & AI-agent ready** — canonical links, OpenGraph/Twitter tags, Schema.org `WebSite` + `TechArticle` + `BreadcrumbList` JSON-LD, `createSitemapEndpoint`, `createRobotsEndpoint`, one-click **Copy Markdown**, and `generateReadableDocs()` (`index.md`, `/llms.txt`, `/llms-full.txt`).
 - **Any mount path** — run as a dedicated docs domain (`basePath: "/"`) or embedded under `/docs` or `/learn` inside an existing site.
 
-## Quick Start
+## Quick Start (One Command)
+
+Scaffold a complete, deploy-ready Astro 5 documentation portal (MDX, 26+ components, LaTeX math, `⌘K` search, `sitemap.xml`, `llms.txt`, and `vercel.json`) with your favorite package manager:
 
 ```bash
-npm install @blaisewf/astro-docs @astrojs/mdx
+pnpm dlx @blaisewf/astro-docs my-docs
+# or
+bunx @blaisewf/astro-docs my-docs
+# or
+npx @blaisewf/astro-docs my-docs
+```
+
+Then start locally or ship straight to Vercel:
+
+```bash
+cd my-docs && pnpm dev
+npx vercel --prod
+```
+
+### Adding to an existing Astro 5 project
+
+```bash
+pnpm add @blaisewf/astro-docs @astrojs/mdx
+# or: bun add / npm install
 ```
 
 ### 1. Define `src/docs.config.ts`
