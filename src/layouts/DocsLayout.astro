@@ -1,0 +1,314 @@
+---
+import "../styles/docs.css";
+import type { MarkdownHeading } from "astro";
+import DocsNavigation from "../components/DocsNavigation.astro";
+import type { DocEntryLike, DocsConfig } from "../lib/types";
+import {
+  docHrefFromId,
+  flattenNavigation,
+  normalizeBasePath,
+  normalizePath,
+} from "../lib/types";
+
+interface Props {
+  config: DocsConfig;
+  entry: DocEntryLike;
+  headings: MarkdownHeading[];
+}
+
+const { config, entry, headings } = Astro.props;
+const basePath = normalizeBasePath(config.basePath ?? "/docs");
+const docsHome = basePath ? `${basePath}/` : "/";
+const currentPath = docHrefFromId(entry.id, basePath);
+const pages = flattenNavigation(config.navigation);
+const currentIndex = pages.findIndex(
+  (page) => normalizePath(page.href) === normalizePath(currentPath),
+);
+const previous = currentIndex > 0 ? pages[currentIndex - 1] : undefined;
+const next = currentIndex >= 0 ? pages[currentIndex + 1] : undefined;
+const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+
+const searchEndpoint =
+  config.searchEndpoint ?? (basePath ? `${basePath}/search.json` : "/search.json");
+const badge = config.badge ?? "Docs";
+const homeHref = config.homeHref ?? "/";
+const loadFonts = config.loadDefaultFonts ?? true;
+const editFile = /\.(md|mdx)$/i.test(entry.id) ? entry.id : `${entry.id}.md`;
+const editUrl = config.editUrlBase
+  ? `${config.editUrlBase.replace(/\/$/, "")}/${editFile}`
+  : undefined;
+
+const themeVars = config.theme
+  ? Object.entries({
+      "--ad-bg": config.theme.bg,
+      "--ad-surface": config.theme.surface,
+      "--ad-surface-elevated": config.theme.surfaceElevated,
+      "--ad-border": config.theme.border,
+      "--ad-border-strong": config.theme.borderStrong,
+      "--ad-text": config.theme.text,
+      "--ad-text-muted": config.theme.textMuted,
+      "--ad-text-subtle": config.theme.textSubtle,
+      "--ad-accent": config.theme.accent,
+      "--ad-accent-text": config.theme.accentText,
+      "--ad-callout": config.theme.calloutAccent,
+      "--ad-radius": config.theme.radius,
+      "--ad-font-sans": config.theme.fontSans,
+      "--ad-font-mono": config.theme.fontMono,
+    })
+      .filter(([, value]) => Boolean(value))
+      .map(([key, value]) => `${key}:${value}`)
+      .join(";")
+  : undefined;
+---
+
+<!doctype html>
+<html lang="en" class="ad-root" style={themeVars}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{entry.data.title} · {config.siteName} {badge}</title>
+    <meta name="description" content={entry.data.description} />
+    <meta name="theme-color" content={config.theme?.bg ?? "#08080a"} />
+    {(config.favicon ?? config.logo?.src) && (
+      <link rel="icon" href={config.favicon ?? config.logo?.src} />
+    )}
+    {loadFonts && (
+      <Fragment>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+          rel="stylesheet"
+        />
+      </Fragment>
+    )}
+    <slot name="head" />
+  </head>
+  <body class="ad-body">
+    <a class="ad-sr-only ad-skip-link" href="#ad-main-content">Skip to content</a>
+
+    <header class="ad-header">
+      <div class="ad-header-inner">
+        <div class="ad-brand-group">
+          <a class="ad-brand" href={homeHref} aria-label={`${config.siteName} home`}>
+            {config.logo && (
+              <img
+                src={config.logo.src}
+                width={config.logo.width ?? 24}
+                height={config.logo.height ?? 24}
+                alt={config.logo.alt ?? ""}
+              />
+            )}
+            <span>{config.siteName}</span>
+          </a>
+          {badge && (
+            <a href={docsHome} class="ad-brand-badge">{badge}</a>
+          )}
+        </div>
+
+        <button
+          class="ad-search-trigger"
+          type="button"
+          data-ad-open-search
+          aria-controls="ad-search"
+          aria-expanded="false"
+          aria-keyshortcuts="Control+k Meta+k"
+          aria-label="Search documentation"
+          aria-haspopup="dialog"
+        >
+          <span class="ad-search-inner">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <span class="ad-search-label">Search docs…</span>
+          </span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        {config.headerLinks && config.headerLinks.length > 0 && (
+          <nav class="ad-header-nav" aria-label="Header links">
+            {config.headerLinks.map((link) => (
+              <a
+                href={link.href}
+                target={link.external ? "_blank" : undefined}
+                rel={link.external ? "noreferrer" : undefined}
+                class={
+                  link.primary
+                    ? "ad-header-cta"
+                    : `ad-header-link${link.desktopOnly ? " ad-desktop-only" : ""}`
+                }
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        )}
+      </div>
+    </header>
+
+    <div class="ad-mobile-bar">
+      <button
+        class="ad-mobile-btn"
+        type="button"
+        data-ad-open-nav
+        aria-controls="ad-navigation"
+        aria-expanded="false"
+        aria-haspopup="dialog"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="4" x2="20" y1="6" y2="6" />
+          <line x1="4" x2="20" y1="12" y2="12" />
+          <line x1="4" x2="20" y1="18" y2="18" />
+        </svg>
+        Browse docs
+      </button>
+
+      {toc.length > 0 && (
+        <details class="ad-mobile-toc">
+          <summary>
+            On this page
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <nav aria-label="On this page">
+            {toc.map((heading) => (
+              <a href={`#${heading.slug}`} class:list={{ nested: heading.depth === 3 }}>
+                {heading.text}
+              </a>
+            ))}
+          </nav>
+        </details>
+      )}
+    </div>
+
+    <div class="ad-shell">
+      <aside class="ad-sidebar">
+        <DocsNavigation groups={config.navigation} currentPath={currentPath} />
+      </aside>
+
+      <dialog id="ad-navigation" class="ad-drawer" aria-label="Documentation navigation">
+        <div class="ad-drawer-head">
+          <span>Documentation</span>
+          <button type="button" class="ad-icon-btn" data-ad-close-nav aria-label="Close navigation">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+        <DocsNavigation groups={config.navigation} currentPath={currentPath} />
+      </dialog>
+
+      <main id="ad-main-content" tabindex="-1" class="ad-main">
+        <div class="ad-article-wrap">
+          <header class="ad-page-header">
+            {entry.data.section && <div class="ad-section-kicker">{entry.data.section}</div>}
+            <h1 id="ad-article-title" class="ad-page-title">{entry.data.title}</h1>
+            <p class="ad-page-desc">{entry.data.description}</p>
+          </header>
+
+          <article class="ad-prose" aria-labelledby="ad-article-title">
+            <slot />
+          </article>
+
+          <footer class="ad-article-footer">
+            {(editUrl || config.footerNote) && (
+              <div class="ad-footer-meta">
+                {editUrl ? (
+                  <a href={editUrl} target="_blank" rel="noreferrer">
+                    Edit this page on GitHub
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M7 7h10v10" />
+                      <path d="M7 17 17 7" />
+                    </svg>
+                  </a>
+                ) : (
+                  <span />
+                )}
+                {config.footerNote && <span class="ad-mono">{config.footerNote}</span>}
+              </div>
+            )}
+
+            {(previous || next) && (
+              <nav class="ad-pagination" aria-label="Page pagination">
+                {previous ? (
+                  <a href={previous.href} class="ad-page-card">
+                    <small>← Previous</small>
+                    <span>{previous.label}</span>
+                  </a>
+                ) : (
+                  <div />
+                )}
+                {next && (
+                  <a href={next.href} class="ad-page-card ad-next">
+                    <small>Next →</small>
+                    <span>{next.label}</span>
+                  </a>
+                )}
+              </nav>
+            )}
+          </footer>
+        </div>
+      </main>
+
+      <aside class="ad-toc" aria-label="On this page">
+        {toc.length > 0 && (
+          <nav>
+            <h2>On this page</h2>
+            <ul>
+              {toc.map((heading) => (
+                <li class:list={{ nested: heading.depth === 3 }}>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        {config.tocCallout && (
+          <div class="ad-toc-callout">
+            <div class="ad-toc-callout-title">{config.tocCallout.title}</div>
+            <p>{config.tocCallout.body}</p>
+            {config.tocCallout.href && (
+              <a href={config.tocCallout.href}>
+                {config.tocCallout.linkLabel ?? "Learn more →"}
+              </a>
+            )}
+          </div>
+        )}
+      </aside>
+    </div>
+
+    <dialog
+      id="ad-search"
+      class="ad-search-dialog"
+      data-search-endpoint={searchEndpoint}
+      aria-labelledby="ad-search-title"
+    >
+      <div class="ad-search-head">
+        <h2 id="ad-search-title">Search documentation</h2>
+        <button type="button" class="ad-search-close" data-ad-close-search aria-label="Close search">
+          Esc
+        </button>
+      </div>
+      <div class="ad-search-body">
+        <label for="ad-search-input" class="ad-sr-only">Search documentation</label>
+        <input
+          id="ad-search-input"
+          type="search"
+          class="ad-search-input"
+          placeholder={config.searchPlaceholder ?? "Search guides & API reference…"}
+          autocomplete="off"
+        />
+        <p id="ad-search-status" role="status" class="ad-search-status">
+          Type to search guides, concepts, and reference.
+        </p>
+        <ul id="ad-search-results" aria-label="Search results" class="ad-search-results"></ul>
+      </div>
+    </dialog>
+
+    <script src="../scripts/docs.ts"></script>
+  </body>
+</html>

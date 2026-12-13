@@ -1,0 +1,20 @@
+---
+interface Props {
+  title: string;
+  href?: string;
+}
+
+const { title, href } = Astro.props;
+---
+
+{href ? (
+  <a href={href} class="ad-card">
+    <div class="ad-card-title">{title}</div>
+    <div class="ad-card-body"><slot /></div>
+  </a>
+) : (
+  <div class="ad-card">
+    <div class="ad-card-title">{title}</div>
+    <div class="ad-card-body"><slot /></div>
+  </div>
+)}

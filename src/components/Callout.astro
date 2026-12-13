@@ -1,0 +1,19 @@
+---
+interface Props {
+  variant?: "info" | "tip" | "warning" | "danger";
+  title?: string;
+}
+
+const { variant = "info", title } = Astro.props;
+const defaultTitles = {
+  info: "Note",
+  tip: "Tip",
+  warning: "Warning",
+  danger: "Caution",
+};
+---
+
+<aside class="ad-callout" data-variant={variant}>
+  <div class="ad-callout-title">{title ?? defaultTitles[variant]}</div>
+  <div><slot /></div>
+</aside>

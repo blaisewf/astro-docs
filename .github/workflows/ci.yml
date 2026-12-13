@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check npm tarball
+        run: npm pack --dry-run
+      - name: Install playground dependencies
+        run: npm --prefix playground install
+      - name: Typecheck playground
+        run: npm run check
+      - name: Build playground
+        run: npm run build

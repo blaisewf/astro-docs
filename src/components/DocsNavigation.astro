@@ -1,0 +1,37 @@
+---
+import type { DocGroup } from "../lib/types";
+import { normalizePath } from "../lib/types";
+
+interface Props {
+  groups: DocGroup[];
+  currentPath: string;
+}
+
+const { groups, currentPath } = Astro.props;
+const active = normalizePath(currentPath);
+---
+
+<nav aria-label="Documentation sections">
+  {groups.map((group) => (
+    <div class="ad-nav-group">
+      <div class="ad-nav-heading">{group.title}</div>
+      <ul class="ad-nav-list">
+        {group.items.map((item) => {
+          const isCurrent = normalizePath(item.href) === active;
+          return (
+            <li>
+              <a
+                href={item.href}
+                class="ad-nav-link"
+                aria-current={isCurrent ? "page" : undefined}
+              >
+                <span>{item.label}</span>
+                {item.badge && <span class="ad-nav-badge">{item.badge}</span>}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ))}
+</nav>

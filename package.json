@@ -1,0 +1,55 @@
+{
+  "name": "@blaisewf/astro-docs",
+  "version": "0.1.0",
+  "description": "Zero-bloat, dark-first custom documentation engine for Astro 5+ with 3-column layout, native <dialog> mobile drawer, instant Ctrl+K search, scroll-spy ToC, and copyable code blocks.",
+  "type": "module",
+  "license": "MIT",
+  "author": "blaisewf",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/blaisewf/astro-docs.git"
+  },
+  "homepage": "https://github.com/blaisewf/astro-docs#readme",
+  "bugs": {
+    "url": "https://github.com/blaisewf/astro-docs/issues"
+  },
+  "keywords": [
+    "astro",
+    "astro-docs",
+    "documentation",
+    "docs",
+    "content-collections",
+    "dark-mode",
+    "minimal",
+    "search"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./layout": "./src/layouts/DocsLayout.astro",
+    "./navigation": "./src/components/DocsNavigation.astro",
+    "./components": "./src/components/index.ts",
+    "./components/Callout.astro": "./src/components/Callout.astro",
+    "./components/Card.astro": "./src/components/Card.astro",
+    "./components/CardGrid.astro": "./src/components/CardGrid.astro",
+    "./components/Steps.astro": "./src/components/Steps.astro",
+    "./search": "./src/lib/search.ts",
+    "./styles.css": "./src/styles/docs.css"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "astro": "^5.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "dev": "npm --prefix playground run dev",
+    "check": "npm --prefix playground run check",
+    "build": "npm --prefix playground run build",
+    "pack:check": "npm pack --dry-run"
+  }
+}
