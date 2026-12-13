@@ -15,7 +15,14 @@ import {
 
 ## Live demo
 
-<Update label="v0.3.0" date="Latest" description="API & DX expansion">
+<Update label="v0.4.0" date="Latest" description="Build-time LaTeX & KaTeX math">
+  Added first-class LaTeX math rendering with zero client typesetting JS:
+  - **`DocsConfig.math`**: Automatic KaTeX stylesheet injection and dark-mode `.katex-display` framing with horizontal scroll safety on phones
+  - **`<Math>` component**: Build-time KaTeX rendering with equation numbering (`label`), captions, and one-click **Copy LaTeX**
+  - **Clean `llms.txt` math**: `generateReadableDocs()` automatically converts KaTeX HTML back into clean `$...$` and `$$...$$` source in `index.md` and `llms-full.txt`
+</Update>
+
+<Update label="v0.3.0" date="Release" description="API & DX expansion">
   Added nine zero-dependency components to cover every modern documentation workflow:
   - **Code & API**: `CodeGroup`, `ApiEndpoint`, `ParamField`, and `ResponseField`
   - **Editorial & Navigation**: `Badge`, `Kbd`, `LinkCard`, `Frame`, and `Update`

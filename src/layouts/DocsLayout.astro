@@ -52,6 +52,19 @@ const homeHref = config.homeHref ?? "/";
 const lang = config.lang ?? "en";
 const loadFonts = config.loadDefaultFonts ?? true;
 
+// KaTeX math stylesheet (opt-in via `math: true` or `math: { ... }`)
+const mathCfg =
+  config.math === true
+    ? {}
+    : config.math && config.math.enabled !== false
+      ? config.math
+      : undefined;
+const mathStylesheet =
+  mathCfg && mathCfg.stylesheet !== false
+    ? (mathCfg.stylesheet ??
+      `https://cdn.jsdelivr.net/npm/katex@${mathCfg.katexVersion ?? "0.16.21"}/dist/katex.min.css`)
+    : undefined;
+
 // Search configuration (built-in JSON index or Pagefind)
 const searchEnabled = config.search?.enabled ?? true;
 const searchProvider = config.search?.provider ?? "json";
@@ -277,6 +290,9 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
           rel="stylesheet"
         />
       </Fragment>
+    )}
+    {mathStylesheet && (
+      <link rel="stylesheet" href={mathStylesheet} crossorigin="anonymous" />
     )}
     <slot name="head" />
   </head>

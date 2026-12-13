@@ -1,0 +1,178 @@
+---
+title: LaTeX Math
+description: Build-time KaTeX math rendering for inline $...$, display $$...$$, and the numbered copyable <Math> component — with zero client typesetting JS and clean LaTeX in llms.txt.
+section: Code, Files & Diagrams
+order: 28
+---
+
+import {
+  Callout,
+  CodeGroup,
+  Math as MathBlock,
+  ParamField,
+  Steps,
+} from "@blaisewf/astro-docs/components";
+
+`@blaisewf/astro-docs` supports crisp, build-time **LaTeX math** rendered via **KaTeX** — shipping **0 KB of client math-parsing JavaScript**. You can author equations using standard Markdown `$...$` and `$$...$$` syntax, or wrap equations in the `<Math>` component for equation numbers, captions, and one-click **Copy LaTeX**.
+
+## Live demo — Inline & display Markdown math
+
+Inline equations sit naturally inside technical prose: Euler's identity $e^{i\pi} + 1 = 0$, the quadratic formula $x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$, and stator $q$-axis voltage $v_q = R_s i_q + L_q \frac{di_q}{dt} + \omega_e (L_d i_d + \psi_f)$.
+
+Display blocks (`$$...$$`) render inside a clean bordered surface with automatic horizontal scrolling on small phones so long matrices never break mobile layout:
+
+$$
+\begin{bmatrix}
+i_d \\
+i_q
+\end{bmatrix}
+=
+\frac{2}{3}
+\begin{bmatrix}
+\cos\theta_e & \cos\left(\theta_e - \frac{2\pi}{3}\right) & \cos\left(\theta_e + \frac{2\pi}{3}\right) \\
+-\sin\theta_e & -\sin\left(\theta_e - \frac{2\pi}{3}\right) & -\sin\left(\theta_e + \frac{2\pi}{3}\right)
+\end{bmatrix}
+\begin{bmatrix}
+i_a \\
+i_b \\
+i_c
+\end{bmatrix}
+$$
+
+$$
+\mathcal{F}\{f(t)\}(\omega) = \int_{-\infty}^{\infty} f(t)\,e^{-i\omega t}\,dt
+$$
+
+## Live demo — `<Math>` component (numbered & copyable)
+
+Use `<Math>` when you want an explicit equation label (`(1)`), a descriptive header caption, and a built-in **Copy LaTeX** button:
+
+<MathBlock
+  caption="Electromagnetic Torque (PMSM / FOC)"
+  label="(1)"
+  formula="T_e = \frac{3}{2}\,p\left(\psi_f\, i_q + (L_d - L_q)\,i_d\, i_q\right)"
+/>
+
+<MathBlock
+  caption="Scaled Dot-Product Attention"
+  label="(2)"
+  formula="\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left(\frac{Q K^{\top}}{\sqrt{d_k}}\right) V"
+/>
+
+Inline `<Math>` works without requiring `remark-math` at all: <MathBlock display={false} formula="\nabla \times \mathbf{E} = -\frac{\partial \mathbf{B}}{\partial t}" />.
+
+## Setup (2 minutes)
+
+<Steps>
+
+1. ### Install the optional math peer dependencies
+
+   <CodeGroup labels={["npm", "pnpm", "bun"]}>
+
+   ```bash
+   npm install remark-math rehype-katex katex
+   ```
+
+   ```bash
+   pnpm add remark-math rehype-katex katex
+   ```
+
+   ```bash
+   bun add remark-math rehype-katex katex
+   ```
+
+   </CodeGroup>
+
+2. ### Enable `remark-math` and `rehype-katex` in `astro.config.mjs`
+
+   ```js
+   import { defineConfig } from "astro/config";
+   import mdx from "@astrojs/mdx";
+   import remarkMath from "remark-math";
+   import rehypeKatex from "rehype-katex";
+
+   export default defineConfig({
+     output: "static",
+     integrations: [mdx()],
+     markdown: {
+       remarkPlugins: [remarkMath],
+       rehypePlugins: [rehypeKatex],
+     },
+   });
+   ```
+
+3. ### Turn on `math: true` in `src/docs.config.ts`
+
+   Setting `math: true` instructs `DocsLayout` to load the KaTeX stylesheet automatically (or pass `math: { stylesheet: "/katex/katex.min.css" }` to self-host).
+
+   ```ts
+   import { createDocsConfig } from "@blaisewf/astro-docs";
+
+   export const docsConfig = createDocsConfig({
+     siteName: "Acme",
+     math: true,
+     navigation: [/* ... */],
+   });
+   ```
+
+</Steps>
+
+## Usage (`<Math>` component)
+
+Note: inside MDX files, alias `Math` (e.g. `Math as MathBlock` or `Math as Equation`) if you also reference JavaScript's global `Math` object in the same file.
+
+```mdx
+import { Math as Equation } from "@blaisewf/astro-docs/components";
+
+<Equation
+  caption="Electromagnetic Torque"
+  label="(1)"
+  formula="T_e = \frac{3}{2}\,p\left(\psi_f\, i_q + (L_d - L_q)\,i_d\, i_q\right)"
+/>
+```
+
+<Callout variant="tip" title="Clean LaTeX in Copy Markdown & llms.txt">
+  When you run <code>generateReadableDocs()</code>, <code>@blaisewf/astro-docs</code> automatically extracts the original TeX source from KaTeX annotations and <code>&lt;Math&gt;</code> blocks, emitting crisp <code>$...$</code> and <code>$$...$$</code> in <code>index.md</code> and <code>/llms-full.txt</code> instead of duplicate MathML spans.
+</Callout>
+
+## Props
+
+### `<Math>` component
+
+<ParamField name="formula" type="string" required>
+  Raw LaTeX expression rendered at build time via <code>katex.renderToString()</code>. Falls back cleanly to monospace <code>&lt;code&gt;</code> if <code>katex</code> is not installed.
+</ParamField>
+
+<ParamField name="display" type="boolean" defaultValue="true">
+  Renders as a centered, bordered display equation card when <code>true</code>, or inline inside text when <code>false</code>.
+</ParamField>
+
+<ParamField name="label" type="string">
+  Optional right-aligned equation tag or number (e.g. <code>"(1)"</code>, <code>"Eq. 2.4"</code>).
+</ParamField>
+
+<ParamField name="caption" type="string">
+  Optional title displayed in the equation card header (defaults to <code>"LaTeX"</code>).
+</ParamField>
+
+<ParamField name="copyable" type="boolean" defaultValue="true">
+  Shows a one-click <strong>Copy LaTeX</strong> button in the header of display equation cards.
+</ParamField>
+
+<ParamField name="macros" type="Record<string, string>">
+  Optional custom KaTeX macro map forwarded to <code>katex.renderToString()</code>.
+</ParamField>
+
+### `DocsConfig.math`
+
+<ParamField name="enabled" type="boolean" defaultValue="true">
+  Toggles KaTeX stylesheet injection when passing an options object.
+</ParamField>
+
+<ParamField name="stylesheet" type="string | false">
+  Custom URL for a self-hosted KaTeX CSS file, or <code>false</code> if you bundle <code>katex/dist/katex.min.css</code> directly through Vite.
+</ParamField>
+
+<ParamField name="katexVersion" type="string" defaultValue='"0.16.21"'>
+  KaTeX version loaded from jsDelivr when <code>stylesheet</code> is not overridden.
+</ParamField>

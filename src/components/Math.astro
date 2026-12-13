@@ -1,0 +1,137 @@
+---
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+interface Props {
+  /** Raw LaTeX expression (e.g. "E = mc^2" or "\\int_0^\\infty e^{-x^2}\\,dx"). */
+  formula: string;
+  /** Render as a centered display equation card instead of inline math (default: true). */
+  display?: boolean;
+  /** Optional equation number or tag aligned to the right (e.g. "(1)", "Eq. 2.1"). */
+  label?: string;
+  /** Optional caption shown in the display equation footer. */
+  caption?: string;
+  /** Show a one-click "Copy LaTeX" button on display equations (default: true). */
+  copyable?: boolean;
+  /** Optional custom KaTeX macro map. */
+  macros?: Record<string, string>;
+}
+
+const {
+  formula,
+  display = true,
+  label,
+  caption,
+  copyable = true,
+  macros,
+} = Astro.props;
+
+type KatexLike = {
+  renderToString: (tex: string, options?: Record<string, unknown>) => string;
+};
+
+function unwrapKatex(mod: unknown): KatexLike | null {
+  const m = mod as Record<string, unknown> | null | undefined;
+  const candidates = [m, m?.default, (m?.default as Record<string, unknown> | undefined)?.default];
+  for (const c of candidates) {
+    if (c && typeof (c as KatexLike).renderToString === "function") {
+      return c as KatexLike;
+    }
+  }
+  return null;
+}
+
+async function loadKatex(): Promise<KatexLike | null> {
+  try {
+    const found = unwrapKatex(await import("katex"));
+    if (found) return found;
+  } catch {
+    // Fall back to resolving from consumer project root
+  }
+  try {
+    const req = createRequire(join(process.cwd(), "package.json"));
+    const direct = unwrapKatex(req("katex"));
+    if (direct) return direct;
+    const resolved = req.resolve("katex");
+    return unwrapKatex(await import(pathToFileURL(resolved).href));
+  } catch {
+    return null;
+  }
+}
+
+const katex = await loadKatex();
+const rendered = katex
+  ? katex.renderToString(formula, {
+      displayMode: display,
+      throwOnError: false,
+      strict: false,
+      macros,
+    })
+  : null;
+---
+
+{display ? (
+  <docs-math class="adocs-math-block" data-formula={formula}>
+    <div class="adocs-math-head">
+      <span class="adocs-math-tag">{caption ?? "LaTeX"}</span>
+      {copyable && (
+        <button
+          type="button"
+          class="adocs-copy-btn"
+          aria-label="Copy LaTeX source"
+          hidden
+        >
+          <span data-copy-label>Copy LaTeX</span>
+        </button>
+      )}
+    </div>
+    <div class="adocs-math-body">
+      <div class="adocs-math-expr">
+        {rendered ? (
+          <Fragment set:html={rendered} />
+        ) : (
+          <code class="adocs-math-fallback">{formula}</code>
+        )}
+      </div>
+      {label && <span class="adocs-math-label">{label}</span>}
+    </div>
+    <span class="adocs-sr-only" role="status"></span>
+  </docs-math>
+) : rendered ? (
+  <span class="adocs-math-inline" set:html={rendered} />
+) : (
+  <code class="adocs-math-fallback">{formula}</code>
+)}
+
+<script>
+  class DocsMath extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = "true";
+      const btn = this.querySelector<HTMLButtonElement>("button");
+      const label = this.querySelector<HTMLElement>("[data-copy-label]");
+      const status = this.querySelector<HTMLElement>("[role='status']");
+      if (!btn || !label || !status) return;
+      btn.hidden = false;
+      let reset: ReturnType<typeof setTimeout> | undefined;
+      btn.addEventListener("click", async () => {
+        clearTimeout(reset);
+        try {
+          await navigator.clipboard.writeText(this.dataset.formula ?? "");
+          label.textContent = "Copied";
+          status.textContent = "LaTeX source copied.";
+        } catch {
+          label.textContent = "Failed";
+        }
+        reset = setTimeout(() => {
+          label.textContent = "Copy LaTeX";
+          status.textContent = "";
+        }, 1800);
+      });
+    }
+  }
+  if (!customElements.get("docs-math")) {
+    customElements.define("docs-math", DocsMath);
+  }
+</script>

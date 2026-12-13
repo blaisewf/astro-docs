@@ -2,10 +2,11 @@ import { createDocsConfig } from "@blaisewf/astro-docs";
 
 export const docsConfig = createDocsConfig({
   siteName: "astro-docs",
-  badge: "v0.3",
+  badge: "v0.4",
   basePath: "/learn",
   homeHref: "/",
   siteUrl: "https://docs.pascalaznar.tech",
+  math: true,
   logo: { src: "/logo.svg", alt: "astro-docs", width: 24, height: 24 },
   search: {
     provider: "json",
@@ -27,7 +28,7 @@ export const docsConfig = createDocsConfig({
   editUrlBase:
     "https://github.com/blaisewf/astro-docs/edit/main/site/src/content/docs",
   defaultFileExtension: ".mdx",
-  footerNote: "MIT License · @blaisewf/astro-docs v0.3",
+  footerNote: "MIT License · @blaisewf/astro-docs v0.4",
   headerLinks: [
     { label: "Home", href: "/", desktopOnly: true },
     { label: "Components", href: "/learn/components/", desktopOnly: true },
@@ -101,6 +102,7 @@ export const docsConfig = createDocsConfig({
         { label: "FileTree", href: "/learn/components/file-tree/" },
         { label: "Path & PathList", href: "/learn/components/path/" },
         { label: "SvgDiagram", href: "/learn/components/svg-diagram/" },
+        { label: "LaTeX Math", href: "/learn/components/math/", badge: "New" },
       ],
     },
     {
@@ -112,8 +114,8 @@ export const docsConfig = createDocsConfig({
     },
   ],
   tocCallout: {
-    title: "v0.3.0 · Zero runtime deps",
-    body: "25+ interactive MDX components, native <dialog> ⌘K search, Pagefind support, and built-in llms.txt export.",
+    title: "v0.4.0 · Zero runtime deps",
+    body: "26+ interactive MDX components, build-time LaTeX math, native <dialog> ⌘K search, Pagefind, and llms.txt export.",
     href: "https://github.com/blaisewf/astro-docs",
     linkLabel: "Star on GitHub →",
     external: true,

@@ -13,7 +13,7 @@ Zero-dependency, editorial-grade documentation engine for **Astro 5+** Content C
 - **25+ interactive MDX & Astro components**:
   - **Layout & Navigation**: `Card`, `CardGrid`, `LinkCard`, `Tabs`, `TabItem`, `Accordion`, `AccordionGroup`, `Frame`, `DocsNavigation`
   - **Content & Editorial**: `Callout`, `Aside`, `Badge`, `Kbd`, `Steps`, `Workflow`, `Comparison`, `Checklist`, `Update`
-  - **Code, Files & Diagrams**: `CodeGroup`, `Command`, `FileTree`, `Path`, `PathList`, `SvgDiagram`
+  - **Code, Math & Diagrams**: `CodeGroup`, `Command`, `FileTree`, `Path`, `PathList`, `SvgDiagram`, `Math` (build-time KaTeX + `$...$`/`$$...$$` support + clean LaTeX in `llms.txt`)
   - **API Reference**: `ApiEndpoint`, `ParamField`, `ResponseField`
 - **SEO & AI-agent ready** — canonical links, OpenGraph/Twitter tags, Schema.org `WebSite` + `TechArticle` + `BreadcrumbList` JSON-LD, `createSitemapEndpoint`, `createRobotsEndpoint`, one-click **Copy Markdown**, and `generateReadableDocs()` (`index.md`, `/llms.txt`, `/llms-full.txt`).
 - **Any mount path** — run as a dedicated docs domain (`basePath: "/"`) or embedded under `/docs` or `/learn` inside an existing site.
@@ -117,6 +117,7 @@ import {
   Frame,
   Kbd,
   LinkCard,
+  Math,
   ParamField,
   Path,
   PathList,

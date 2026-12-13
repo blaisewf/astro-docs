@@ -42,6 +42,30 @@ function clean(node, canonical) {
   ) {
     return null;
   }
+  if (node.tagName === "docs-math") {
+    const tex = (props.dataFormula ?? "").trim();
+    return element("p", [plain(`$$\n${tex}\n$$`)]);
+  }
+  if (hasClass(node, "katex-display")) {
+    const ann = find(
+      node,
+      (child) =>
+        child.tagName === "annotation" &&
+        child.properties?.encoding === "application/x-tex",
+    );
+    const tex = ann ? text(ann).trim() : text(node).trim();
+    return element("p", [plain(`$$\n${tex}\n$$`)]);
+  }
+  if (hasClass(node, "katex")) {
+    const ann = find(
+      node,
+      (child) =>
+        child.tagName === "annotation" &&
+        child.properties?.encoding === "application/x-tex",
+    );
+    const tex = ann ? text(ann).trim() : text(node).trim();
+    return plain(`$${tex}$`);
+  }
   if (node.tagName === "docs-api-endpoint") {
     const methodNode = find(node, (child) => hasClass(child, "adocs-http-method"));
     const method = methodNode ? text(methodNode).trim() : "";

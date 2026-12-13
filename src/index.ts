@@ -8,6 +8,7 @@ export type {
   DocsSeoConfig,
   DocsSearchConfig,
   DocsReadableConfig,
+  DocsMathConfig,
   DocsTocCallout,
   DocsConfig,
   DocsSearchEntry,

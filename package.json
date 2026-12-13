@@ -1,7 +1,7 @@
 {
   "name": "@blaisewf/astro-docs",
-  "version": "0.3.0",
-  "description": "Zero-bloat, dark-first documentation engine for Astro 5+ with 3-column layout, native <dialog> drawer, JSON or Pagefind search, 25+ MDX components, SEO JSON-LD, and llms.txt export.",
+  "version": "0.4.0",
+  "description": "Zero-bloat, dark-first documentation engine for Astro 5+ with 3-column layout, native <dialog> drawer, JSON or Pagefind search, 25+ MDX components, LaTeX math, SEO JSON-LD, and llms.txt export.",
   "type": "module",
   "license": "MIT",
   "author": "blaisewf",
@@ -23,7 +23,9 @@
     "dark-mode",
     "pagefind",
     "llms-txt",
-    "search"
+    "search",
+    "latex",
+    "katex"
   ],
   "exports": {
     ".": "./src/index.ts",
@@ -46,6 +48,7 @@
     "./components/Frame.astro": "./src/components/Frame.astro",
     "./components/Kbd.astro": "./src/components/Kbd.astro",
     "./components/LinkCard.astro": "./src/components/LinkCard.astro",
+    "./components/Math.astro": "./src/components/Math.astro",
     "./components/ParamField.astro": "./src/components/ParamField.astro",
     "./components/Path.astro": "./src/components/Path.astro",
     "./components/PathList.astro": "./src/components/PathList.astro",
@@ -75,8 +78,11 @@
     "astro": "^5.0.0",
     "hast-util-from-html": "^2.0.0",
     "hast-util-to-mdast": "^10.0.0",
+    "katex": "^0.16.0",
     "mdast-util-gfm-table": "^2.0.0",
-    "mdast-util-to-markdown": "^2.0.0"
+    "mdast-util-to-markdown": "^2.0.0",
+    "rehype-katex": "^7.0.0",
+    "remark-math": "^6.0.0"
   },
   "peerDependenciesMeta": {
     "hast-util-from-html": {
@@ -85,10 +91,19 @@
     "hast-util-to-mdast": {
       "optional": true
     },
+    "katex": {
+      "optional": true
+    },
     "mdast-util-gfm-table": {
       "optional": true
     },
     "mdast-util-to-markdown": {
+      "optional": true
+    },
+    "rehype-katex": {
+      "optional": true
+    },
+    "remark-math": {
       "optional": true
     }
   },

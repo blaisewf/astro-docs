@@ -15,6 +15,7 @@ export { default as FileTree } from "./FileTree.astro";
 export { default as Frame } from "./Frame.astro";
 export { default as Kbd } from "./Kbd.astro";
 export { default as LinkCard } from "./LinkCard.astro";
+export { default as Math } from "./Math.astro";
 export { default as ParamField } from "./ParamField.astro";
 export { default as Path } from "./Path.astro";
 export { default as PathList } from "./PathList.astro";

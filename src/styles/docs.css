@@ -2237,3 +2237,80 @@ docs-code-group.adocs-code-group {
   border: 0;
   border-radius: 0;
 }
+
+/* LaTeX / KaTeX Math & <Math> component */
+.adocs-prose .katex {
+  font-size: 1.05em;
+  color: var(--adocs-text);
+}
+.adocs-prose .katex-display {
+  margin-block: 1.4rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--adocs-radius);
+  border: 1px solid var(--adocs-border);
+  background: var(--adocs-surface);
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
+.adocs-prose .katex-display > .katex {
+  display: inline-block;
+  min-width: 100%;
+  text-align: center;
+}
+docs-math.adocs-math-block {
+  display: block;
+  margin-block: 1.4rem;
+  border-radius: var(--adocs-radius);
+  border: 1px solid var(--adocs-border-strong);
+  background: var(--adocs-surface);
+  overflow: hidden;
+}
+.adocs-math-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.75rem 0.45rem 0.9rem;
+  border-bottom: 1px solid var(--adocs-border);
+  background: var(--adocs-surface-elevated);
+}
+.adocs-math-tag {
+  font-family: var(--adocs-font-mono);
+  font-size: 0.72rem;
+  color: var(--adocs-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.adocs-math-body {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.2rem 1.25rem;
+  overflow-x: auto;
+}
+.adocs-math-expr {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+}
+.adocs-math-expr .katex-display {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.adocs-math-label {
+  flex-shrink: 0;
+  font-family: var(--adocs-font-mono);
+  font-size: 0.78rem;
+  color: var(--adocs-text-subtle);
+}
+.adocs-math-inline {
+  display: inline;
+}
+.adocs-math-fallback {
+  font-family: var(--adocs-font-mono);
+  font-size: 0.85em;
+}

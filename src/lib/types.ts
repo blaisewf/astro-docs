@@ -86,6 +86,15 @@ export interface DocsReadableConfig {
   footerLinkLabel?: string;
 }
 
+export interface DocsMathConfig {
+  /** Enable KaTeX stylesheet loading for LaTeX math (default: true when object is set). */
+  enabled?: boolean;
+  /** Custom KaTeX CSS URL, or `false` if you import `katex/dist/katex.min.css` yourself. */
+  stylesheet?: string | false;
+  /** KaTeX CDN version when using the default stylesheet (default: "0.16.21"). */
+  katexVersion?: string;
+}
+
 export interface DocsTocCallout {
   title: string;
   body?: string;
@@ -142,6 +151,8 @@ export interface DocsConfig {
   tocCallout?: DocsTocCallout;
   /** Load Google Fonts Inter + JetBrains Mono by default (set false if self-hosting fonts). */
   loadDefaultFonts?: boolean;
+  /** Enable KaTeX stylesheet loading and styling for LaTeX math ($...$, $$...$$, and <Math>). */
+  math?: boolean | DocsMathConfig;
   /** Optional CSS variable overrides. */
   theme?: DocsThemeTokens;
 }
