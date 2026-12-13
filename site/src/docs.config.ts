@@ -26,22 +26,14 @@ const sharedI18n = {
 
 export const docsConfig = createDocsConfig({
   siteName: "astro-docs",
-  badge: "v0.6",
+  badge: "v0.7",
   lang: "en",
   basePath: "/learn",
   homeHref: "/",
   siteUrl: "https://docs.pascalaznar.tech",
   math: true,
   i18n: sharedI18n,
-  ai: {
-    defaultProvider: "openai",
-    suggestedQuestions: [
-      "How do I scaffold a new project with pnpm or bun?",
-      "How do I enable LaTeX math and numbered equations?",
-      "How do I configure multi-language (i18n) docs?",
-      "Which AI providers work with Bring Your Own Key?",
-    ],
-  },
+  ai: false,
   logo: { src: "/logo.svg", alt: "astro-docs", width: 24, height: 24 },
   search: {
     provider: "json",
@@ -63,7 +55,7 @@ export const docsConfig = createDocsConfig({
   editUrlBase:
     "https://github.com/blaisewf/astro-docs/edit/main/site/src/content/docs",
   defaultFileExtension: ".mdx",
-  footerNote: "MIT License · @blaisewf/astro-docs v0.6",
+  footerNote: "MIT License · @blaisewf/astro-docs v0.7",
   headerLinks: [
     { label: "Home", href: "/", desktopOnly: true },
     { label: "Components", href: "/learn/components/", desktopOnly: true },
@@ -103,7 +95,7 @@ export const docsConfig = createDocsConfig({
         { label: "Theming & CSS Tokens", href: "/learn/theming/" },
         { label: "Search (JSON & Pagefind)", href: "/learn/search/" },
         { label: "Multi-Language (i18n)", href: "/learn/i18n/", badge: "New" },
-        { label: "AI Assistant (BYOK)", href: "/learn/ai-assistant/", badge: "New" },
+        { label: "AI Assistant", href: "/learn/ai-assistant/", badge: "New" },
         { label: "SEO, JSON-LD & llms.txt", href: "/learn/seo-and-llms/" },
         { label: "Deployment", href: "/learn/deployment/" },
       ],
@@ -151,8 +143,8 @@ export const docsConfig = createDocsConfig({
     },
   ],
   tocCallout: {
-    title: "v0.6.0 · i18n + BYOK AI",
-    body: "Multi-language docs, multi-provider AI assistant, 26+ MDX components, build-time LaTeX, and 1-command CLI.",
+    title: "v0.7.0 · i18n + Host AI",
+    body: "Multi-language docs, customizable bottom-right AI grounded in llms.txt (host key via createAiHandler), LaTeX, and 1-command CLI.",
     href: "https://github.com/blaisewf/astro-docs",
     linkLabel: "Star on GitHub →",
     external: true,
@@ -163,18 +155,11 @@ export const docsConfig = createDocsConfig({
 export const docsConfigEs = createDocsConfig({
   ...docsConfig,
   lang: "es",
+  ai: false,
   search: {
     provider: "json",
     endpoint: "/learn/es/search.json",
     placeholder: "Buscar guías, i18n, IA, instalación…",
-  },
-  ai: {
-    defaultProvider: "openai",
-    suggestedQuestions: [
-      "¿Cómo creo un proyecto nuevo con pnpm o bun?",
-      "¿Cómo activo documentación multiidioma (i18n)?",
-      "¿Qué proveedores de IA funcionan con mi propia clave API?",
-    ],
   },
   headerLinks: [
     { label: "Inicio", href: "/", desktopOnly: true },
@@ -200,7 +185,7 @@ export const docsConfigEs = createDocsConfig({
       title: "Funciones avanzadas",
       items: [
         { label: "Multiidioma (i18n)", href: "/learn/es/i18n/", badge: "Nuevo" },
-        { label: "Asistente IA (BYOK)", href: "/learn/es/ai-assistant/", badge: "Nuevo" },
+        { label: "Asistente IA", href: "/learn/es/ai-assistant/", badge: "Nuevo" },
       ],
     },
     {
@@ -212,8 +197,8 @@ export const docsConfigEs = createDocsConfig({
     },
   ],
   tocCallout: {
-    title: "v0.6.0 · Multiidioma + IA",
-    body: "Traduce tu portal con hreflang, RTL y asistente IA multi-proveedor con tu propia clave API.",
+    title: "v0.7.0 · Multiidioma + IA",
+    body: "Traduce tu portal con hreflang, RTL y asistente IA flotante conectado a tu clave API en el servidor.",
     href: "https://github.com/blaisewf/astro-docs",
     linkLabel: "Ver en GitHub →",
     external: true,

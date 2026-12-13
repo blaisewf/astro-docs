@@ -16,12 +16,12 @@ import {
 } from "@blaisewf/astro-docs/components";
 
 <p>
-  <Badge variant="accent">v0.6.0</Badge>{" "}
+  <Badge variant="accent">v0.7.0</Badge>{" "}
   <Badge variant="success">Español nativo</Badge>{" "}
-  <Badge variant="info">IA BYOK + LaTeX</Badge>
+  <Badge variant="info">i18n + IA + LaTeX</Badge>
 </p>
 
-Estás navegando la versión en **español** de `@blaisewf/astro-docs`, generada con nuestro soporte nativo **multiidioma (i18n)** — observa cómo la barra lateral, la búsqueda (<Kbd keys={["⌘", "K"]} />), el botón **Copiar Markdown**, la tabla de contenidos y el **Asistente IA** (<Kbd keys={["⌘", "I"]} />) se adaptan automáticamente al español.
+Estás navegando la versión en **español** de `@blaisewf/astro-docs`, generada con nuestro soporte nativo **multiidioma (i18n)** — observa cómo la barra lateral, la búsqueda (<Kbd keys={["⌘", "K"]} />), el botón **Copiar Markdown** y la tabla de contenidos se adaptan automáticamente al español.
 
 ## Crea y despliega en un solo comando
 
@@ -47,8 +47,8 @@ npx @blaisewf/astro-docs mi-docs
   <Card title="Multiidioma (i18n) y RTL" href="/learn/es/i18n/">
     Selector de idioma en cabecera, 8 paquetes de traducción integrados, etiquetas SEO <code>hreflang</code> e índices de búsqueda independientes por idioma.
   </Card>
-  <Card title="Asistente IA (Tu propia clave)" href="/learn/es/ai-assistant/">
-    Conecta OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, Ollama local o tu propio proxy con respuestas en streaming basadas en tus docs.
+  <Card title="Asistente IA (Tu clave en servidor)" href="/learn/es/ai-assistant/">
+    Elige proveedor, modelo y API key con <code>createAiHandler()</code> — incluye prompt y tools integradas (<code>list_docs</code>, <code>search_docs</code>, <code>read_doc_page</code>).
   </Card>
   <Card title="26+ Componentes MDX" href="/learn/components/">
     CodeGroup, ApiEndpoint, ParamField, FileTree, SvgDiagram, Tabs, Callout, Steps y Changelog sin React ni frameworks extra.
@@ -59,5 +59,5 @@ npx @blaisewf/astro-docs mi-docs
 </CardGrid>
 
 <Callout variant="tip" title="Pruébalo ahora mismo">
-  Pulsa <Kbd keys={["⌘", "I"]} /> (o haz clic en <strong>✦ Preguntar a IA</strong> arriba) para probar el asistente integrado, o cambia de idioma con el selector <strong>ES ▾</strong>.
+  Cambia de idioma con el selector <strong>ES ▾</strong> en la cabecera o pulsa <Kbd keys={["⌘", "K"]} /> para probar la búsqueda instantánea indexada solo en español.
 </Callout>

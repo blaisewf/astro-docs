@@ -1,6 +1,6 @@
 ---
-title: Asistente IA (BYOK)
-description: Asistente de documentación en streaming con soporte para OpenAI, Anthropic, Gemini, OpenRouter, Groq, Ollama local y endpoints personalizados.
+title: Asistente IA
+description: Asistente de documentación flotante en la esquina inferior derecha configurado por el host (proveedor, modelo y API key) con tools y system prompt incluidos en la librería.
 section: Funciones avanzadas
 locale: es
 order: 4
@@ -8,30 +8,46 @@ order: 4
 
 import {
   Callout,
+  CodeGroup,
   Kbd,
 } from "@blaisewf/astro-docs/components";
 
-Pulsa <Kbd keys={["⌘", "I"]} /> (o haz clic en el botón flotante **✦ Preguntar a IA** en la esquina inferior derecha) para abrir el asistente integrado.
+Cuando activas el componente de IA en `@blaisewf/astro-docs`, **quien aloja la documentación elige el proveedor, el modelo y su clave API en el servidor** — mientras que **las tools y el system prompt ya forman parte de la librería**:
 
-Se alimenta automáticamente de tu `/llms.txt` y los espejos limpios `index.md` de tus páginas (incluyendo bloques de código y ecuaciones LaTeX), y es 100% personalizable (`position`, `mode`, `accent`, `title`, `customProviders`, `proxyUrl`).
+- **`list_docs()`**: lee `/llms.txt` para conocer el índice completo de páginas
+- **`search_docs(query)`**: busca en `search.json` las guías más relevantes
+- **`read_doc_page(path)`**: lee el espejo limpio `index.md` de cualquier página (con código y LaTeX intactos)
 
-## Proveedores compatibles
+Los visitantes solo hacen clic en el botón flotante **✦ Preguntar a IA** (o pulsan <Kbd keys={["⌘", "I"]} />) y ven las tools en acción + la respuesta en streaming con enlaces verificados.
 
-- **OpenAI** (`gpt-4o-mini`, `gpt-4o`, `o4-mini`)
-- **Anthropic** (`claude-sonnet-4-20250514`, `claude-3-5-haiku-latest`)
-- **Google Gemini** (`gemini-2.5-flash`, `gemini-2.5-pro`)
-- **OpenRouter** (acceso a más de 300 modelos con una sola clave)
-- **Groq** (`llama-3.3-70b-versatile`)
-- **Ollama local** (gratis, sin clave API en `localhost:11434`)
-- **Endpoint personalizado / Proxy propio** (DeepSeek, Mistral, Cloudflare AI Gateway o tu propio servidor)
+## Configuración en 2 archivos
 
-## Actívalo en `docs.config.ts`
+<CodeGroup labels={["api/ai.ts (Vercel / Astro / Cloudflare)", "src/docs.config.ts"]}>
+
+```ts
+import { createAiHandler } from "@blaisewf/astro-docs/ai";
+
+// Obligatorio: provider, model y apiKey en el servidor.
+// El prompt maestro y las tools (list_docs, search_docs, read_doc_page) ya vienen integrados.
+export const POST = createAiHandler({
+  provider: "openai", // "openai" | "anthropic" | "gemini" | "openrouter" | "groq" | "ollama" | "custom"
+  model: "gpt-4o-mini",
+  apiKey: process.env.OPENAI_API_KEY,
+  basePath: "/learn",
+  allowedOrigins: ["https://docs.tudominio.com"],
+});
+```
 
 ```ts
 export const docsConfig = createDocsConfig({
   siteName: "Acme",
+  readableDocs: true,
   ai: {
-    defaultProvider: "openai",
+    endpoint: "/api/ai",
+    position: "bottom-right", // "bottom-right" | "header" | "both"
+    mode: "popover",          // "popover" | "drawer"
+    providerLabel: "GPT-4o mini",
+    accent: "#ff5a1f",
     suggestedQuestions: [
       "¿Cómo instalo y configuro la búsqueda?",
       "¿Cómo añado soporte multiidioma?",
@@ -41,6 +57,8 @@ export const docsConfig = createDocsConfig({
 });
 ```
 
-<Callout variant="tip" title="Privacidad BYOK">
-  En sitios 100% estáticos, las claves API de cada usuario se guardan únicamente en el <code>localStorage</code> de su navegador y viajan directamente al proveedor elegido. Si prefieres no pedir clave a tus visitantes, define <code>ai.proxyUrl</code> apuntando a tu propio endpoint compatible con OpenAI.
+</CodeGroup>
+
+<Callout variant="tip" title="0 KB si está desactivado">
+  Si no activas <code>ai</code> en <code>docs.config.ts</code>, no se añade ni una línea de HTML ni JavaScript de IA al bundle final.
 </Callout>

@@ -1,6 +1,6 @@
 ---
-title: AI Assistant (BYOK & Multi-Provider)
-description: Built-in streaming AI documentation assistant supporting OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, local Ollama, and custom proxies — with zero server requirements.
+title: AI Assistant
+description: Host-managed floating bottom-right docs AI assistant with explicit provider, model, and server API key — powered by built-in docs tools (list_docs, search_docs, read_doc_page) and system prompt.
 section: Core Architecture
 order: 8
 ---
@@ -11,176 +11,202 @@ import {
   CodeGroup,
   Kbd,
   ParamField,
+  Steps,
 } from "@blaisewf/astro-docs/components";
 
 <p>
-  <Badge variant="accent">New in v0.6</Badge>{" "}
-  <Badge variant="success">7 built-in providers</Badge>{" "}
-  <Badge variant="info">BYOK + Proxy Ready</Badge>
+  <Badge variant="accent">v0.7.0</Badge>{" "}
+  <Badge variant="success">Built-in tools &amp; prompt</Badge>{" "}
+  <Badge variant="info">7 providers · llms.txt RAG</Badge>
 </p>
 
-Press <Kbd keys={["⌘", "I"]} /> (or <Kbd keys={["Ctrl", "I"]} />) or click the floating **✦ Ask AI** button in the bottom-right corner right now to test the built-in streaming documentation assistant.
+When enabled, `@blaisewf/astro-docs` renders a customizable floating **✦ Ask AI** widget (`bottom-right` by default, or `header` / `both`) that talks to your own server handler created with `createAiHandler()`.
 
-Unlike hosted SaaS widgets that require monthly per-seat plans or proprietary ingestion pipelines, `@blaisewf/astro-docs` runs **grounded client-side RAG** directly against your current page and static `search.json` index — streaming answers directly from the visitor's chosen AI provider (Bring Your Own Key) or your own lightweight proxy endpoint.
+You choose your **provider**, **model**, and **server-side API key** — while the library provides the complete **documentation system prompt** (`DOCS_AI_SYSTEM_PROMPT`) and **three built-in agentic docs tools** out of the box:
 
-## Supported providers out of the box
+- `list_docs()` — reads `/llms.txt` to inspect every page title, summary, and URL
+- `search_docs(query)` — searches your static `search.json` index for matching guides
+- `read_doc_page(path)` — fetches the clean `index.md` Markdown mirror (including code blocks and raw LaTeX) of any page on your site
 
-| Provider | Default model | Key needed | Notes |
-| --- | --- | --- | --- |
-| **OpenAI** (`openai`) | `gpt-4o-mini` | Yes | Also suggests `gpt-4o`, `o4-mini`, `gpt-4.1-mini` |
-| **Anthropic** (`anthropic`) | `claude-sonnet-4-20250514` | Yes | Official direct browser access header built in |
-| **Google Gemini** (`gemini`) | `gemini-2.5-flash` | Yes | Native SSE streaming via Gemini `streamGenerateContent` |
-| **OpenRouter** (`openrouter`) | `openai/gpt-4o-mini` | Yes | Access 300+ models (Claude, GPT, Gemini, DeepSeek) with one key |
-| **Groq** (`groq`) | `llama-3.3-70b-versatile` | Yes | Sub-second token streaming |
-| **Ollama** (`ollama`) | `llama3.2` | **No (local)** | Connects to `http://localhost:11434/v1/chat/completions` for free |
-| **Custom** (`custom`) | Any model | Optional | DeepSeek, Mistral, Together, LM Studio, Cloudflare AI Gateway, or self-hosted proxy |
+Visitors never see an API key prompt or provider picker — they click **✦ Ask AI** (or press <Kbd keys={["⌘", "I"]} />) and watch live tool pills + streamed Markdown replies citing exact docs URLs.
 
-## Enabling Ask AI
+## Supported providers
 
-Turn on `ai` in `src/docs.config.ts`. When `ai` is omitted or `false`, **0 bytes** of AI script or markup are bundled into your site.
+| Provider (`provider`) | Example `model` | Host env var |
+| --- | --- | --- |
+| `"openai"` | `"gpt-4o-mini"`, `"gpt-4o"`, `"o4-mini"` | `OPENAI_API_KEY` |
+| `"anthropic"` | `"claude-sonnet-4-20250514"`, `"claude-3-5-haiku-latest"` | `ANTHROPIC_API_KEY` |
+| `"gemini"` | `"gemini-2.5-flash"`, `"gemini-2.5-pro"` | `GEMINI_API_KEY` |
+| `"openrouter"` | `"openai/gpt-4o-mini"`, `"anthropic/claude-sonnet-4"` | `OPENROUTER_API_KEY` |
+| `"groq"` | `"llama-3.3-70b-versatile"` | `GROQ_API_KEY` |
+| `"ollama"` | `"llama3.2"`, `"qwen2.5-coder:7b"` | *(none needed locally)* |
+| `"custom"` | Any OpenAI-compatible model + `baseUrl` | `AI_API_KEY` |
 
-<CodeGroup labels={["BYOK (Static Site · Zero Server)", "Self-Hosted Proxy (No Visitor Key)"]}>
+## Setup in 2 steps
 
-```ts
-import { createDocsConfig } from "@blaisewf/astro-docs";
+<Steps>
 
-export const docsConfig = createDocsConfig({
-  siteName: "Acme",
-  ai: {
-    position: "bottom-right", // "bottom-right" (default) | "header" | "both"
-    mode: "popover",          // "popover" (floating card) | "drawer" (side sheet)
-    buttonLabel: "Ask AI",
-    title: "Acme AI Assistant",
-    accent: "#ff5a1f",        // Optional custom accent override
-    defaultProvider: "openai",
-    // Optional: restrict which built-in providers appear in the picker
-    providers: ["openai", "anthropic", "gemini", "openrouter", "groq", "ollama", "custom"],
-    // Optional: register extra OpenAI-compatible providers (DeepSeek, Mistral, internal gateway)
-    customProviders: [
-      {
-        id: "deepseek",
-        label: "DeepSeek",
-        endpoint: "https://api.deepseek.com/v1/chat/completions",
-        defaultModel: "deepseek-chat",
-        models: ["deepseek-chat", "deepseek-reasoner"],
-        keyPlaceholder: "sk-...",
-        docsUrl: "https://platform.deepseek.com/api_keys",
-      },
-    ],
-    defaultModels: {
-      openai: "gpt-4o-mini",
-      anthropic: "claude-sonnet-4-20250514",
-      gemini: "gemini-2.5-flash",
-    },
-    suggestedQuestions: [
-      "How do I install and configure search?",
-      "Show me an ApiEndpoint example with ParamField.",
-      "How do I deploy to Vercel or Cloudflare Pages?",
-    ],
-  },
-  navigation: [/* ... */],
-});
-```
+1. ### Create the server handler with your `provider`, `model`, and `apiKey`
 
-```ts
-import { createDocsConfig } from "@blaisewf/astro-docs";
+   `createAiHandler()` from `@blaisewf/astro-docs/ai` requires an explicit `provider`, `model`, and `apiKey` (except local `ollama`). The library's system prompt and built-in tools (`list_docs`, `search_docs`, `read_doc_page`) are wired automatically.
 
-export const docsConfig = createDocsConfig({
-  siteName: "Acme",
-  ai: {
-    // OpenAI-compatible streaming endpoint you host (e.g. Cloudflare Worker / Vercel Function)
-    proxyUrl: "https://ai.acme.dev/v1/chat/completions",
-    suggestedQuestions: [
-      "How do I authenticate API requests?",
-      "Show me the quickstart steps.",
-    ],
-  },
-  navigation: [/* ... */],
-});
-```
+   <CodeGroup labels={["Vercel (api/ai.ts)", "Cloudflare Pages (functions/api/ai.ts)", "Astro API Route (src/pages/api/ai.ts)"]}>
 
-</CodeGroup>
+   ```ts
+   import { createAiHandler } from "@blaisewf/astro-docs/ai";
 
-## How grounding & privacy work
+   export const POST = createAiHandler({
+     provider: "openai",
+     model: "gpt-4o-mini",
+     apiKey: process.env.OPENAI_API_KEY,
+     basePath: "/docs",
+     allowedOrigins: ["https://docs.acme.dev"],
+   });
+   ```
 
-1. **Native `llms.txt` + `index.md` grounding**: When `readableDocs` is enabled, the assistant feeds the LLM your site's clean `/llms.txt` directory PLUS the exact `index.md` Markdown mirrors (preserving code fences and raw LaTeX!) for the current page and the top 3 relevant pages matched via `search.json` — rendering clickable **Context** citation pills above each answer.
-2. **Privacy-first BYOK**: Visitor API keys are stored strictly in their own browser's `localStorage` (`adocs:ai:<site>`) and sent directly over HTTPS to their chosen provider — never logged or proxied by your static site. Readers can clear their key in one click at any time.
-3. **XSS-safe streaming Markdown**: Responses stream token-by-token via SSE with an abortable **Stop** button and escape all raw HTML before formatting code blocks, lists, and internal docs links.
+   ```ts
+   import { createAiHandler } from "@blaisewf/astro-docs/ai";
 
-<Callout variant="info" title="Using Ollama locally with CORS">
-  If visitors connect to a local Ollama instance from a hosted HTTPS docs domain, start Ollama with <code>OLLAMA_ORIGINS="*" ollama serve</code> so the browser permits local requests.
+   export const onRequestPost = createAiHandler({
+     provider: "anthropic",
+     model: "claude-sonnet-4-20250514",
+     apiKey: (env) => env?.ANTHROPIC_API_KEY,
+     basePath: "/docs",
+   });
+   ```
+
+   ```ts
+   import { createAiHandler } from "@blaisewf/astro-docs/ai";
+
+   export const prerender = false;
+   export const POST = createAiHandler({
+     provider: "gemini",
+     model: "gemini-2.5-flash",
+     apiKey: process.env.GEMINI_API_KEY,
+     basePath: "/docs",
+   });
+   ```
+
+   </CodeGroup>
+
+2. ### Enable and customize the widget in `src/docs.config.ts`
+
+   ```ts
+   import { createDocsConfig } from "@blaisewf/astro-docs";
+
+   export const docsConfig = createDocsConfig({
+     siteName: "Acme",
+     readableDocs: true, // Generates /llms.txt and index.md mirrors used by the built-in tools
+     ai: {
+       endpoint: "/api/ai",
+       position: "bottom-right", // "bottom-right" (default) | "header" | "both"
+       mode: "popover",          // "popover" (floating card) | "drawer" (side sheet)
+       buttonLabel: "Ask AI",
+       title: "Acme Docs Assistant",
+       providerLabel: "GPT-4o mini",
+       accent: "#ff5a1f",
+       suggestedQuestions: [
+         "How do I install and configure search?",
+         "Show me an ApiEndpoint example with ParamField.",
+         "How do I enable multi-language docs?",
+       ],
+     },
+     navigation: [/* ... */],
+   });
+   ```
+
+</Steps>
+
+<Callout variant="tip" title="Zero client JS when disabled">
+  When <code>ai</code> is omitted or set to <code>false</code>, <code>DocsLayout</code> renders zero AI markup and bundles zero AI JavaScript — keeping the core client runtime at ~3.1 KB gzipped.
 </Callout>
 
-## Options (`DocsAiConfig`)
+## Options reference
 
-<ParamField name="enabled" type="boolean" defaultValue="true">
-  Enables or disables the Ask AI launcher, <code>⌘I</code> shortcut, and assistant dialog.
+### `createAiHandler(options)` (`@blaisewf/astro-docs/ai`)
+
+<ParamField name="provider" type='"openai" | "anthropic" | "gemini" | "openrouter" | "groq" | "ollama" | "custom"' required>
+  AI provider to call on the server.
 </ParamField>
 
-<ParamField name="position" type='"bottom-right" | "header" | "both"' defaultValue='"bottom-right"'>
-  Controls where the launcher button renders: floating pill in the bottom-right corner, compact top-bar trigger, or both.
+<ParamField name="model" type="string" required>
+  Model ID for the chosen provider (e.g. <code>"gpt-4o-mini"</code>, <code>"claude-sonnet-4-20250514"</code>, <code>"gemini-2.5-flash"</code>).
 </ParamField>
 
-<ParamField name="mode" type='"popover" | "drawer"' defaultValue='"popover"'>
-  Controls the panel layout: a floating bottom-right popover card (<code>"popover"</code>) or a full-height side sheet (<code>"drawer"</code>).
+<ParamField name="apiKey" type="string | ((env) => string | undefined)" required>
+  Host's server-side API key (pass <code>process.env.*</code> on Vercel/Node or <code>(env) =&gt; env?.OPENAI_API_KEY</code> on Cloudflare Pages). Optional only for local <code>ollama</code>.
 </ParamField>
 
-<ParamField name="accent" type="string">
-  Optional CSS color override for the AI launcher, spark icon, and focus accents (inherits <code>--adocs-accent</code> by default).
+<ParamField name="baseUrl" type="string">
+  Required when <code>provider: "custom"</code> (any OpenAI-compatible <code>/v1/chat/completions</code> URL).
 </ParamField>
 
-<ParamField name="title" type="string">
-  Custom heading shown at the top of the assistant panel (defaults to active locale <code>ui.aiTitle</code>).
+<ParamField name="basePath" type="string" defaultValue='"/docs"'>
+  Mount path of your documentation, used by built-in <code>search_docs</code> to locate <code>search.json</code>.
 </ParamField>
 
-<ParamField name="welcomeMessage" type="string">
-  Custom intro copy rendered before the visitor asks their first question.
+<ParamField name="enableBuiltinTools" type="boolean" defaultValue="true">
+  Automatically registers the library's <code>list_docs</code>, <code>search_docs</code>, and <code>read_doc_page</code> tools (strictly scoped to your site's own origin).
 </ParamField>
 
-<ParamField name="placeholder" type="string">
-  Custom placeholder inside the message composer textarea.
-</ParamField>
-
-<ParamField name="privacyNote" type="string">
-  Custom privacy notice rendered inside the Provider &amp; Key settings panel.
-</ParamField>
-
-<ParamField name="showShortcut" type="boolean" defaultValue="true">
-  Displays the <code>⌘I</code> keyboard shortcut badge on the launcher and composer footer.
-</ParamField>
-
-<ParamField name="customProviders" type="DocsAiCustomProvider[]">
-  Register additional named OpenAI-compatible providers (e.g. DeepSeek, Mistral, Together, or an enterprise gateway) right inside the provider picker.
-</ParamField>
-
-<ParamField name="defaultProvider" type='"openai" | "anthropic" | "gemini" | "openrouter" | "groq" | "ollama" | "custom"' defaultValue='"openai"'>
-  Initial provider selected when a visitor opens the assistant for the first time.
-</ParamField>
-
-<ParamField name="providers" type="DocsAiProviderId[]">
-  Optional allow-list and display order of providers shown in the provider dropdown. Defaults to all 7 built-in providers.
-</ParamField>
-
-<ParamField name="defaultModels" type="Partial<Record<DocsAiProviderId, string>>">
-  Override the default model pre-filled for any provider.
-</ParamField>
-
-<ParamField name="proxyUrl" type="string">
-  Optional OpenAI-compatible streaming endpoint URL. When set, visitors can chat immediately without entering a personal API key (and can still override with their own key in Settings).
+<ParamField name="extraTools" type="DocsAiToolDefinition[]">
+  Optional additional custom tools executed alongside the built-in documentation tools.
 </ParamField>
 
 <ParamField name="systemPrompt" type="string">
-  Optional domain instructions appended to the built-in grounded documentation system prompt.
+  Optional extra domain guidance appended to the library's built-in <code>DOCS_AI_SYSTEM_PROMPT</code>.
 </ParamField>
 
-<ParamField name="suggestedQuestions" type="string[]">
-  Clickable starter prompts displayed in the empty state before the first question is asked.
+<ParamField name="allowedOrigins" type="string[]">
+  Optional allow-list of request <code>Origin</code> headers (e.g. <code>["https://docs.acme.dev"]</code>) to lock down your endpoint.
 </ParamField>
 
-<ParamField name="contextSearchEndpoint" type="string">
-  Optional JSON search index URL used to ground multi-page answers (defaults to your configured <code>search.endpoint</code> when using <code>provider: "json"</code>).
+<ParamField name="maxToolSteps" type="number" defaultValue="4">
+  Maximum tool-calling loop iterations before returning the final answer.
+</ParamField>
+
+### `DocsConfig.ai` (UI customization)
+
+<ParamField name="endpoint" type="string" required>
+  URL of your <code>createAiHandler()</code> route (e.g. <code>"/api/ai"</code>).
+</ParamField>
+
+<ParamField name="position" type='"bottom-right" | "header" | "both"' defaultValue='"bottom-right"'>
+  Where the Ask AI launcher button renders.
+</ParamField>
+
+<ParamField name="mode" type='"popover" | "drawer"' defaultValue='"popover"'>
+  Floating bottom-right popover card or full-height side drawer.
+</ParamField>
+
+<ParamField name="providerLabel" type="string">
+  Optional badge text shown beside the panel title (e.g. <code>"Claude Sonnet"</code>, <code>"GPT-4o mini"</code>).
 </ParamField>
 
 <ParamField name="buttonLabel" type="string">
-  Custom label for the header button (defaults to the active locale's <code>ui.askAi</code> string).
+  Custom text on the launcher button (defaults to localized <code>ui.askAi</code>).
+</ParamField>
+
+<ParamField name="title" type="string">
+  Custom panel heading (defaults to localized <code>ui.aiTitle</code>).
+</ParamField>
+
+<ParamField name="welcomeMessage" type="string">
+  Intro text shown before the first message.
+</ParamField>
+
+<ParamField name="placeholder" type="string">
+  Custom placeholder inside the message textarea.
+</ParamField>
+
+<ParamField name="accent" type="string">
+  Optional CSS accent color override for the AI launcher, tool pills, and Send button.
+</ParamField>
+
+<ParamField name="suggestedQuestions" type="string[]">
+  Clickable starter prompts displayed in the empty state.
+</ParamField>
+
+<ParamField name="showShortcut" type="boolean" defaultValue="true">
+  Shows or hides the <code>⌘I</code> keyboard shortcut badge.
 </ParamField>

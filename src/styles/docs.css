@@ -2937,3 +2937,19 @@ dialog.adocs-ai-dialog::backdrop {
   display: flex;
   gap: 0.4rem;
 }
+
+.adocs-ai-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--_ai-accent) 34%, var(--adocs-border));
+  background: color-mix(in srgb, var(--_ai-accent) 10%, var(--adocs-surface));
+  color: var(--adocs-text-muted);
+  font-family: var(--adocs-font-mono);
+  font-size: 0.65rem;
+}
+.adocs-ai-thinking {
+  color: var(--adocs-text-subtle);
+  font-style: italic;
+}

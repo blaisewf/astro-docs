@@ -140,40 +140,20 @@ export type DocsAiProviderId =
   | "ollama"
   | "custom";
 
-export interface DocsAiCustomProvider {
-  id: string;
-  label: string;
-  endpoint: string;
-  defaultModel: string;
-  models?: string[];
-  requiresKey?: boolean;
-  keyPlaceholder?: string;
-  docsUrl?: string;
-}
-
 export interface DocsAiConfig {
   /** Enable the Ask AI widget & ⌘I shortcut (default: true when ai object is set). */
   enabled?: boolean;
+  /**
+   * Required server endpoint created with `createAiHandler({ provider, model, apiKey })`
+   * from `@blaisewf/astro-docs/ai` (e.g. `"/api/ai"`).
+   */
+  endpoint: string;
   /** Launcher placement: "bottom-right" floating button (default), "header", or "both". */
   position?: "bottom-right" | "header" | "both";
   /** Panel layout: floating bottom-right "popover" (default for bottom-right) or full-height "drawer". */
   mode?: "popover" | "drawer";
-  /** Default provider selected on first open (default: "openai"). */
-  defaultProvider?: DocsAiProviderId | (string & {});
-  /** Restrict or reorder selectable built-in providers (default: all 7 built-in providers). */
-  providers?: DocsAiProviderId[];
-  /** Register additional OpenAI-compatible providers (e.g. DeepSeek, Mistral, internal gateway). */
-  customProviders?: DocsAiCustomProvider[];
-  /** Optional default model override per provider (e.g. { openai: "gpt-4o-mini" }). */
-  defaultModels?: Record<string, string>;
-  /** Optional server-side proxy URL (OpenAI-compatible) so visitors don't need their own API key. */
-  proxyUrl?: string;
-  /** Optional custom system prompt appended to the built-in grounded documentation prompt. */
-  systemPrompt?: string;
-  /** Suggested starter questions displayed when the conversation is empty. */
-  suggestedQuestions?: string[];
-  /** Optional search.json endpoint used for client-side multi-page grounding (defaults to docs search endpoint). */
-  contextSearchEndpoint?: string;
+  /** Optional model/provider pill shown in the panel header (e.g. "GPT-4o mini", "Claude Sonnet"). */
+  providerLabel?: string;
   /** Label shown on the launcher button (defaults to localized ui.askAi). */
   buttonLabel?: string;
   /** Custom heading inside the AI panel (defaults to localized ui.aiTitle). */
@@ -182,10 +162,10 @@ export interface DocsAiConfig {
   welcomeMessage?: string;
   /** Custom composer input placeholder (defaults to localized ui.aiPlaceholder). */
   placeholder?: string;
-  /** Custom privacy note shown inside Provider & Key settings. */
-  privacyNote?: string;
   /** Optional CSS color override for the AI widget accent (defaults to theme --adocs-accent). */
   accent?: string;
+  /** Suggested starter questions displayed when the conversation is empty. */
+  suggestedQuestions?: string[];
   /** Display the ⌘I keyboard shortcut hint on the launcher & composer (default: true). */
   showShortcut?: boolean;
 }
@@ -220,8 +200,8 @@ export interface DocsConfig {
   i18n?: DocsI18nConfig;
   /** Optional overrides for built-in UI chrome strings. */
   ui?: Partial<DocsUiStrings>;
-  /** Built-in BYOK / multi-provider AI documentation assistant (OpenAI, Anthropic, Gemini, OpenRouter, Groq, Ollama, Custom). */
-  ai?: boolean | DocsAiConfig;
+  /** Built-in host-managed AI documentation assistant powered by `createAiHandler()` (`@blaisewf/astro-docs/ai`). */
+  ai?: DocsAiConfig | false;
   /** Base path where docs live (default: "/docs"). Use "/" for a dedicated docs site. */
   basePath?: string;
   /** Brand logo link destination (default: "/"). */

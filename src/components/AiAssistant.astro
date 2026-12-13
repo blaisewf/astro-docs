@@ -1,57 +1,25 @@
 ---
-import type { DocsAiConfig, DocsAiProviderId, DocsUiStrings } from "../lib/types";
+import type { DocsAiConfig, DocsUiStrings } from "../lib/types";
 
 interface Props {
   config: DocsAiConfig;
   ui: DocsUiStrings;
-  defaultContextEndpoint: string;
-  llmsTxtPath?: string;
   currentMarkdownPath?: string;
-  markdownSuffix?: string;
 }
 
-const {
-  config,
-  ui,
-  defaultContextEndpoint,
-  llmsTxtPath = "",
-  currentMarkdownPath = "",
-  markdownSuffix = "",
-} = Astro.props;
+const { config, ui, currentMarkdownPath = "" } = Astro.props;
 
-const BUILTIN_PROVIDERS: Array<{ id: DocsAiProviderId; label: string }> = [
-  { id: "openai", label: "OpenAI (GPT-4o / o4-mini)" },
-  { id: "anthropic", label: "Anthropic (Claude)" },
-  { id: "gemini", label: "Google Gemini" },
-  { id: "openrouter", label: "OpenRouter (300+ models)" },
-  { id: "groq", label: "Groq (Llama / Qwen)" },
-  { id: "ollama", label: "Ollama (Local · Free)" },
-  { id: "custom", label: "Custom OpenAI-Compatible" },
-];
-
-const filteredBuiltins = config.providers?.length
-  ? BUILTIN_PROVIDERS.filter((p) => config.providers?.includes(p.id))
-  : BUILTIN_PROVIDERS;
-
-const customList = (config.customProviders ?? []).map((p) => ({
-  id: p.id,
-  label: p.label,
-}));
-
-const providers = [...filteredBuiltins, ...customList];
 const position = config.position ?? "bottom-right";
 const mode = config.mode ?? (position === "header" ? "drawer" : "popover");
 const showFab = position === "bottom-right" || position === "both";
-const defaultProvider = config.defaultProvider ?? providers[0]?.id ?? "openai";
 const suggestions = config.suggestedQuestions ?? [];
-const contextEndpoint = config.contextSearchEndpoint ?? defaultContextEndpoint;
 const title = config.title ?? ui.aiTitle;
 const buttonLabel = config.buttonLabel ?? ui.askAi;
 const placeholder = config.placeholder ?? ui.aiPlaceholder;
-const privacyNote = config.privacyNote ?? ui.aiPrivacyNote;
+const providerLabel = config.providerLabel ?? "";
 const welcomeMessage =
   config.welcomeMessage ??
-  "Ask anything about this page or the entire documentation. Grounded automatically in the live docs index.";
+  "Ask anything about this documentation. The assistant searches the docs and reads clean Markdown mirrors automatically.";
 const showShortcut = config.showShortcut ?? true;
 const accentStyle = config.accent ? `--adocs-ai-accent:${config.accent};` : undefined;
 ---
@@ -79,26 +47,18 @@ const accentStyle = config.accent ? `--adocs-ai-accent:${config.accent};` : unde
   class:list={["adocs-ai-dialog", `adocs-ai-mode-${mode}`]}
   style={accentStyle}
   aria-labelledby="adocs-ai-title"
-  data-default-provider={defaultProvider}
-  data-proxy-url={config.proxyUrl ?? ""}
-  data-system-prompt={config.systemPrompt ?? ""}
-  data-context-endpoint={contextEndpoint}
-  data-llms-txt={llmsTxtPath}
+  data-endpoint={config.endpoint}
   data-current-md={currentMarkdownPath}
-  data-md-suffix={markdownSuffix}
-  data-default-models={config.defaultModels ? JSON.stringify(config.defaultModels) : ""}
-  data-custom-providers={config.customProviders?.length ? JSON.stringify(config.customProviders) : ""}
 >
   <header class="adocs-ai-head">
     <div class="adocs-ai-title-group">
       <span class="adocs-ai-spark" aria-hidden="true">✦</span>
       <h2 id="adocs-ai-title">{title}</h2>
-      <span class="adocs-ai-status" data-adocs-ai-status></span>
+      {providerLabel && (
+        <span class="adocs-ai-status" data-ready="true">{providerLabel}</span>
+      )}
     </div>
     <div class="adocs-ai-head-actions">
-      <button type="button" class="adocs-ai-mini-btn" data-adocs-ai-toggle-settings>
-        {ui.aiSettings}
-      </button>
       <button type="button" class="adocs-ai-mini-btn" data-adocs-ai-clear aria-label="Clear conversation">
         Clear
       </button>
@@ -110,73 +70,6 @@ const accentStyle = config.accent ? `--adocs-ai-accent:${config.accent};` : unde
       </button>
     </div>
   </header>
-
-  <section class="adocs-ai-settings" data-adocs-ai-settings hidden>
-    <div class="adocs-ai-field-grid">
-      <label class="adocs-ai-field">
-        <span>Provider</span>
-        <select data-adocs-ai-provider>
-          {providers.map((p) => (
-            <option value={p.id}>{p.label}</option>
-          ))}
-        </select>
-      </label>
-
-      <label class="adocs-ai-field">
-        <span>Model</span>
-        <input
-          type="text"
-          list="adocs-ai-models"
-          data-adocs-ai-model
-          autocomplete="off"
-        />
-        <datalist id="adocs-ai-models"></datalist>
-      </label>
-    </div>
-
-    <label class="adocs-ai-field" data-adocs-ai-baseurl-row hidden>
-      <span>Endpoint URL (OpenAI-compatible)</span>
-      <input
-        type="url"
-        data-adocs-ai-baseurl
-        placeholder="http://localhost:11434/v1/chat/completions"
-        autocomplete="off"
-      />
-    </label>
-
-    <label class="adocs-ai-field">
-      <span class="adocs-ai-key-label-row">
-        <span>API Key (BYOK)</span>
-        <a data-adocs-ai-key-link href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer">
-          Get key ↗
-        </a>
-      </span>
-      <div class="adocs-ai-key-wrap">
-        <input
-          type="password"
-          data-adocs-ai-key
-          placeholder="sk-..."
-          autocomplete="off"
-          spellcheck="false"
-        />
-        <button type="button" class="adocs-ai-mini-btn" data-adocs-ai-toggle-key>
-          Show
-        </button>
-      </div>
-    </label>
-
-    <div class="adocs-ai-settings-foot">
-      <p class="adocs-ai-privacy">{privacyNote}</p>
-      <div class="adocs-ai-settings-btns">
-        <button type="button" class="adocs-ai-mini-btn" data-adocs-ai-clear-key>
-          Clear key
-        </button>
-        <button type="button" class="adocs-ai-primary-btn" data-adocs-ai-save-settings>
-          Save
-        </button>
-      </div>
-    </div>
-  </section>
 
   <div class="adocs-ai-body">
     <div class="adocs-ai-empty" data-adocs-ai-empty>

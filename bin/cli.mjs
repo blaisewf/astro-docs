@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 
-const VERSION = "0.6.0";
+const VERSION = "0.7.0";
 
 const c = {
   reset: "\x1b[0m",
@@ -42,8 +42,10 @@ ${c.bold}Options:${c.reset}
   --pm <pm>            Package manager: pnpm | bun | npm | yarn (auto-detected)
   --base <path>        Docs mount path: / or /docs (default: /)
   --search <provider>  Search backend: json | pagefind (default: json)
+  --ai                 Include host-managed AI assistant (requires --ai-provider & --ai-model)
+  --ai-provider <id>   AI provider: openai | anthropic | gemini | openrouter | groq | ollama | custom
+  --ai-model <model>   AI model ID (e.g. gpt-4o-mini, claude-sonnet-4-20250514, gemini-2.5-flash)
   --no-math            Disable built-in LaTeX/KaTeX math setup
-  --no-ai              Disable built-in BYOK AI assistant drawer
   --no-llms            Disable llms.txt & index.md post-build generator
   --no-install         Skip running <pm> install
   --pkg-spec <spec>    Override @blaisewf/astro-docs version spec (for local testing)
@@ -61,7 +63,9 @@ function parseArgs(argv) {
     base: "/",
     search: "json",
     math: true,
-    ai: true,
+    ai: false,
+    aiProvider: "openai",
+    aiModel: "gpt-4o-mini",
     llms: true,
     install: true,
     yes: false,
@@ -80,6 +84,13 @@ function parseArgs(argv) {
     else if (arg === "--math") opts.math = true;
     else if (arg === "--no-ai") opts.ai = false;
     else if (arg === "--ai") opts.ai = true;
+    else if (arg === "--ai-provider" && argv[i + 1]) {
+      opts.ai = true;
+      opts.aiProvider = argv[++i];
+    } else if (arg === "--ai-model" && argv[i + 1]) {
+      opts.ai = true;
+      opts.aiModel = argv[++i];
+    }
     else if (arg === "--no-llms") opts.llms = false;
     else if (arg === "--llms") opts.llms = true;
     else if (arg === "--no-install") opts.install = false;
@@ -175,6 +186,30 @@ function buildFiles(cfg) {
   if (cfg.search === "pagefind") {
     devDeps.pagefind = "^1.3.0";
   }
+  if (cfg.ai) {
+    const envVarByProvider = {
+      openai: "OPENAI_API_KEY",
+      anthropic: "ANTHROPIC_API_KEY",
+      gemini: "GEMINI_API_KEY",
+      openrouter: "OPENROUTER_API_KEY",
+      groq: "GROQ_API_KEY",
+      ollama: "OLLAMA_API_KEY",
+      custom: "AI_API_KEY",
+    };
+    const envKey = envVarByProvider[cfg.aiProvider] || "OPENAI_API_KEY";
+    files["api/ai.ts"] = `import { createAiHandler } from "@blaisewf/astro-docs/ai";
+
+// Built-in docs prompt + tools (list_docs, search_docs, read_doc_page) are included automatically.
+// Set ${envKey} in your Vercel / hosting environment variables.
+export const POST = createAiHandler({
+  provider: ${JSON.stringify(cfg.aiProvider)},
+  model: ${JSON.stringify(cfg.aiModel)},
+  apiKey: process.env.${envKey},
+  basePath: ${JSON.stringify(base)},
+});
+`;
+  }
+
   if (cfg.llms) {
     devDeps["hast-util-from-html"] = "^2.0.3";
     devDeps["hast-util-to-mdast"] = "^10.1.1";
@@ -304,7 +339,9 @@ export const docsConfig = createDocsConfig({
   ai: ${
     cfg.ai
       ? `{
-    defaultProvider: "openai",
+    endpoint: "/api/ai",
+    position: "bottom-right",
+    mode: "popover",
     suggestedQuestions: [
       "How do I get started?",
       "Which components are available?",
@@ -429,6 +466,30 @@ export const GET = createRobotsEndpoint({
   sitemapPath: "/sitemap.xml",
 });
 `;
+
+  if (cfg.ai) {
+    const envVarByProvider = {
+      openai: "OPENAI_API_KEY",
+      anthropic: "ANTHROPIC_API_KEY",
+      gemini: "GEMINI_API_KEY",
+      openrouter: "OPENROUTER_API_KEY",
+      groq: "GROQ_API_KEY",
+      ollama: "OLLAMA_API_KEY",
+      custom: "AI_API_KEY",
+    };
+    const envKey = envVarByProvider[cfg.aiProvider] || "OPENAI_API_KEY";
+    files["api/ai.ts"] = `import { createAiHandler } from "@blaisewf/astro-docs/ai";
+
+// Built-in docs prompt + tools (list_docs, search_docs, read_doc_page) are included automatically.
+// Set ${envKey} in your Vercel / hosting environment variables.
+export const POST = createAiHandler({
+  provider: ${JSON.stringify(cfg.aiProvider)},
+  model: ${JSON.stringify(cfg.aiModel)},
+  apiKey: process.env.${envKey},
+  basePath: ${JSON.stringify(base)},
+});
+`;
+  }
 
   if (cfg.llms) {
     files["scripts/generate-readable.mjs"] = `import { fileURLToPath } from "node:url";
@@ -620,6 +681,8 @@ async function main() {
     search: opts.search,
     math: opts.math,
     ai: opts.ai,
+    aiProvider: opts.aiProvider,
+    aiModel: opts.aiModel,
     llms: opts.llms,
     pkgSpec: opts.pkgSpec,
   });

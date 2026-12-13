@@ -1,7 +1,7 @@
 {
   "name": "@blaisewf/astro-docs",
-  "version": "0.6.0",
-  "description": "Zero-bloat, dark-first documentation engine for Astro 5+ with one-command CLI scaffolder, multi-language i18n, BYOK multi-provider AI assistant, 26+ MDX components, LaTeX math, JSON/Pagefind search, and llms.txt export.",
+  "version": "0.7.0",
+  "description": "Zero-bloat, dark-first documentation engine for Astro 5+ with one-command CLI scaffolder, multi-language i18n, host-managed multi-provider AI assistant, 26+ MDX components, LaTeX math, JSON/Pagefind search, and llms.txt export.",
   "type": "module",
   "bin": {
     "astro-docs": "./bin/cli.mjs",
@@ -69,6 +69,7 @@
     "./components/Workflow.astro": "./src/components/Workflow.astro",
     "./search": "./src/lib/search.ts",
     "./i18n": "./src/lib/i18n.ts",
+    "./ai": "./src/lib/ai-handler.ts",
     "./endpoints": "./src/lib/endpoints.ts",
     "./code-theme": "./src/lib/code-theme.ts",
     "./rehype-image-paragraphs": "./src/lib/rehype-image-paragraphs.ts",

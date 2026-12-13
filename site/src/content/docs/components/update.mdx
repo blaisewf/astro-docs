@@ -15,7 +15,14 @@ import {
 
 ## Live demo
 
-<Update label="v0.6.0" date="Latest" description="Multi-language i18n + BYOK AI Assistant">
+<Update label="v0.7.0" date="Latest" description="Host-managed AI handler + customizable bottom-right widget">
+  Upgraded the AI assistant to be **host-provided** with zero key prompts for visitors and full visual customizability:
+  - **`createAiHandler()` (`@blaisewf/astro-docs/ai`)**: 3-line Web Fetch handler for **Vercel Functions, Cloudflare Pages Functions, and Astro API routes** supporting OpenAI, Anthropic, Gemini, OpenRouter, Groq, Ollama, and Custom endpoints with automatic env-var detection and normalized SSE streaming
+  - **Bottom-right floating widget**: Configurable `position` (`"bottom-right" | "header" | "both"`), `mode` (`"popover" | "drawer"`), `accent`, `title`, `providerLabel`, `welcomeMessage`, and `customProviders`
+  - **`llms.txt` + `index.md` grounding**: Feeds the LLM your clean Markdown mirrors (preserving code fences and raw LaTeX) automatically
+</Update>
+
+<Update label="v0.6.0" date="Release" description="Multi-language i18n + AI Assistant">
   Added two flagship capabilities while keeping zero runtime dependencies:
   - **Multi-language (`i18n`)**: Header language switcher, 8 built-in UI translation packs (`en`, `es`, `ca`, `fr`, `de`, `pt`, `ja`, `zh`), automatic `hreflang` SEO tags, full RTL mirroring (`dir: "rtl"`), and per-locale `search.json` endpoints
   - **BYOK Multi-Provider AI Assistant (`⌘I`)**: Slide-over streaming assistant supporting **OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, local Ollama, and Custom/Proxy endpoints** — automatically grounded in the current page + `search.json` index, with browser-only `localStorage` keys

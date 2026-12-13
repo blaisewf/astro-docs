@@ -13,7 +13,6 @@ export type {
   DocsLocaleConfig,
   DocsI18nConfig,
   DocsAiProviderId,
-  DocsAiCustomProvider,
   DocsAiConfig,
   DocsTocCallout,
   DocsConfig,
@@ -43,6 +42,9 @@ export {
   getAlternateLocaleLinks,
   filterEntriesByLocale,
 } from "./lib/i18n";
+
+export { createAiHandler, DOCS_AI_SYSTEM_PROMPT } from "./lib/ai-handler";
+export type { AiHandlerOptions, DocsAiToolDefinition } from "./lib/ai-handler";
 
 export { buildSearchIndex, createSearchEndpoint } from "./lib/search";
 export type { SearchIndexOptions } from "./lib/search";
