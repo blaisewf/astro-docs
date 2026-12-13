@@ -1,0 +1,131 @@
+---
+title: Introduction
+description: A zero-dependency Astro 5 documentation engine with 25+ interactive MDX components, instant ⌘K search, Schema.org SEO, and built-in llms.txt export.
+section: Getting Started
+order: 1
+---
+
+import {
+  Badge,
+  Callout,
+  Card,
+  CardGrid,
+  CodeGroup,
+  Kbd,
+  LinkCard,
+  SvgDiagram,
+  Workflow,
+} from "@blaisewf/astro-docs/components";
+
+<p>
+  <Badge variant="accent">v0.3.0</Badge>{" "}
+  <Badge variant="neutral">Astro 5</Badge>{" "}
+  <Badge variant="success">Zero runtime deps</Badge>{" "}
+  <Badge variant="info">MIT License</Badge>
+</p>
+
+**`@blaisewf/astro-docs`** is a complete, static-first documentation engine built directly on Astro 5 Content Collections, semantic HTML, native `<dialog>`, and lightweight Web Components. It delivers a Mintlify- and Fumadocs-caliber reading experience without pulling in React, Vue, Tailwind, or a third-party UI runtime.
+
+## Why `@blaisewf/astro-docs`?
+
+Most documentation frameworks force a tradeoff: either ship a 100 KB+ SPA runtime for interactive components, or give up modern primitives like tabbed code blocks, API reference layouts, command-palette search, and LLM-readable Markdown mirrors.
+
+`@blaisewf/astro-docs` compiles everything to static HTML + CSS at build time and pairs it with **~3 KB gzipped** of vanilla client JavaScript.
+
+<CardGrid cols={2}>
+  <Card title="25+ Zero-Dep MDX Components" href="/learn/components/">
+    Callouts, CodeGroup, Tabs, Accordions, FileTree, Steps, Workflow, SvgDiagram, ApiEndpoint, ParamField, and Changelog Updates — all pure Astro + native Web Components.
+  </Card>
+  <Card title="Instant ⌘K Search" href="/learn/search/">
+    Press <Kbd keys={["⌘", "K"]} /> anywhere. Choose between the built-in zero-config JSON search index or Pagefind for 1,000+ page corpora.
+  </Card>
+  <Card title="AI-Ready llms.txt & Markdown Mirrors" href="/learn/seo-and-llms/">
+    Generates per-page <code>index.md</code> mirrors, <code>/llms.txt</code>, <code>/llms-full.txt</code>, and a one-click <strong>Copy Markdown</strong> button in every header.
+  </Card>
+  <Card title="Drop-In Themeable" href="/learn/theming/">
+    Customize every surface, border, radius, font, and accent with typed <code>theme</code> tokens in <code>DocsConfig</code> or override <code>--adocs-*</code> CSS custom properties.
+  </Card>
+</CardGrid>
+
+## Architecture at a glance
+
+Everything starts from your Astro Content Collection (`src/content/docs/`) and a single typed `docsConfig` file:
+
+<SvgDiagram
+  title="Build & Runtime Pipeline"
+  description="Markdown and MDX content flows through Astro 5 Content Collections into static HTML, JSON/Pagefind search indices, Schema.org metadata, and plain-text Markdown mirrors."
+  nodes={[
+    { id: "content", label: "Markdown & MDX", detail: "src/content/docs/**", layer: 0 },
+    { id: "config", label: "DocsConfig", detail: "Navigation, SEO & theme", layer: 0 },
+    { id: "layout", label: "DocsLayout", detail: "3-column shell + TOC", layer: 1 },
+    { id: "html", label: "Static HTML", detail: "0 runtime framework JS", layer: 2 },
+    { id: "search", label: "Search Index", detail: "search.json / Pagefind", layer: 2 },
+    { id: "llms", label: "llms.txt + .md", detail: "LLM-ready Markdown", layer: 2 },
+  ]}
+  edges={[
+    { from: "content", to: "layout" },
+    { from: "config", to: "layout" },
+    { from: "layout", to: "html" },
+    { from: "layout", to: "search" },
+    { from: "layout", to: "llms" },
+  ]}
+/>
+
+## Quick install
+
+<CodeGroup labels={["npm", "pnpm", "bun"]}>
+
+```bash
+npm install @blaisewf/astro-docs @astrojs/mdx
+```
+
+```bash
+pnpm add @blaisewf/astro-docs @astrojs/mdx
+```
+
+```bash
+bun add @blaisewf/astro-docs @astrojs/mdx
+```
+
+</CodeGroup>
+
+<Callout variant="tip" title="Ad-blocker resilient by design">
+  Every CSS class, ID, and custom property in <code>@blaisewf/astro-docs</code> uses the <code>adocs-</code> prefix (never <code>ad-</code>), so EasyList cosmetic filters never accidentally hide your documentation layout.
+</Callout>
+
+## Typical adoption path
+
+<Workflow
+  title="From install to production in 4 steps"
+  steps={[
+    {
+      title: "Install & wire routes",
+      description: "Add the package, register Astro Content Collections, and create your catch-all route.",
+      href: "/learn/installation/",
+    },
+    {
+      title: "Define DocsConfig",
+      description: "Configure your sidebar groups, header links, search backend, and brand tokens.",
+      href: "/learn/configuration/",
+    },
+    {
+      title: "Author with MDX",
+      description: "Compose interactive guides using CodeGroup, Tabs, FileTree, ApiEndpoint, and Callouts.",
+      href: "/learn/components/",
+    },
+    {
+      title: "Ship static HTML",
+      description: "Deploy to Vercel, Cloudflare Pages, Netlify, or GitHub Pages with sitemap and llms.txt.",
+      href: "/learn/deployment/",
+    },
+  ]}
+/>
+
+## Next steps
+
+<LinkCard
+  title="Installation & Quick Start"
+  description="Go from an empty Astro 5 project to a fully working, searchable docs portal in under three minutes."
+  href="/learn/installation/"
+  badge="3 min"
+/>

@@ -77,12 +77,20 @@ const usePagefind = searchProvider === "pagefind";
 const pagefindIndexable =
   usePagefind && !isNoindex && entry.data.pagefind !== false;
 
-// Edit link (auto-detects .md/.mdx from entry.filePath or falls back to defaultFileExtension)
+// Edit link (auto-detects .md/.mdx and nested index files from entry.filePath)
 const detectedExt = entry.filePath?.match(/\.(md|mdx)$/i)?.[0];
 const defaultExt = config.defaultFileExtension ?? ".md";
+const isNestedIndex = Boolean(
+  entry.filePath &&
+    /\/index\.(md|mdx)$/i.test(entry.filePath) &&
+    entry.id !== "index" &&
+    !/\/index$/i.test(entry.id),
+);
 const editFile = /\.(md|mdx)$/i.test(entry.id)
   ? entry.id
-  : `${entry.id}${detectedExt ?? defaultExt}`;
+  : isNestedIndex
+    ? `${entry.id}/index${detectedExt ?? defaultExt}`
+    : `${entry.id}${detectedExt ?? defaultExt}`;
 const editUrl = config.editUrlBase
   ? `${config.editUrlBase.replace(/\/$/, "")}/${editFile}`
   : undefined;

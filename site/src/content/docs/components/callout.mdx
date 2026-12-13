@@ -1,0 +1,66 @@
+---
+title: Callout & Aside
+description: Left-accented semantic admonition blocks in four visual tones with Starlight-compatible Aside alias.
+section: Content & Editorial
+order: 16
+---
+
+import {
+  Aside,
+  Callout,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+
+`Callout` highlights critical warnings, helpful tips, caveats, and destructive risks without breaking prose rhythm. `Aside` is exported as a drop-in alias that supports the `type` prop for seamless migration from Starlight.
+
+## Live demo
+
+<Callout variant="info" title="Note">
+  Use <code>info</code> (or <code>note</code>) for architectural context, version compatibility notes, or links to deeper specs.
+</Callout>
+
+<Callout variant="tip" title="Pro Tip">
+  Use <code>tip</code> for shortcuts, performance wins, and recommended patterns that save the reader time.
+</Callout>
+
+<Callout variant="warning" title="Caution">
+  Use <code>warning</code> (or <code>caution</code>) for breaking changes, non-obvious edge cases, or behavioral gotchas.
+</Callout>
+
+<Callout variant="danger" title="Destructive Operation">
+  Use <code>danger</code> for irreversible actions, security warnings, or hardware safety gates.
+</Callout>
+
+### Using the `Aside` alias
+
+<Aside type="tip" title="Starlight-compatible syntax">
+  <code>&lt;Aside type="tip"&gt;</code> renders the exact same accessible markup as <code>&lt;Callout variant="tip"&gt;</code>.
+</Aside>
+
+## Usage
+
+```mdx
+import { Callout, Aside } from "@blaisewf/astro-docs/components";
+
+<Callout variant="warning" title="Breaking change in v2">
+  Update `searchEndpoint` to the nested `search.endpoint` configuration key.
+</Callout>
+
+<Aside type="tip">
+  If `title` is omitted, a sensible default title ("Note", "Tip", "Caution", "Warning", "Danger") is used.
+</Aside>
+```
+
+## Props
+
+<ParamField name="variant" type='"info" | "note" | "tip" | "caution" | "warning" | "danger"' defaultValue='"info"'>
+  Visual accent color and default title. <code>note</code> normalizes to <code>info</code>; <code>caution</code> normalizes to <code>warning</code>.
+</ParamField>
+
+<ParamField name="type" type='"info" | "note" | "tip" | "caution" | "warning" | "danger"'>
+  Drop-in alias for <code>variant</code> (supported on both <code>Callout</code> and <code>Aside</code>).
+</ParamField>
+
+<ParamField name="title" type="string">
+  Optional custom heading above the callout body.
+</ParamField>

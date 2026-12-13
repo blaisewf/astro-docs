@@ -1,0 +1,79 @@
+---
+title: Comparison
+description: Side-by-side decision matrix comparing two or more approaches with bulleted trade-offs and action links.
+section: Content & Editorial
+order: 20
+---
+
+import {
+  Comparison,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+
+Use `Comparison` whenever a reader must pick between two hosting models, SDKs, authentication modes, or search backends. Each option card stays visually balanced and terminates in a clear call-to-action link.
+
+## Live demo
+
+<Comparison
+  title="Dedicated subdomain vs. embedded subpath"
+  options={[
+    {
+      name: "Dedicated Subdomain (/)",
+      description: "Host docs at docs.yourdomain.com with basePath set to '/'.",
+      points: [
+        "Cleanest possible URLs (/installation/, /api/)",
+        "Independent deploy pipeline from your marketing site",
+        "Zero CSS or routing collisions with other frameworks",
+      ],
+      href: "/learn/deployment/",
+      action: "View subdomain setup",
+    },
+    {
+      name: "Embedded Subpath (/learn)",
+      description: "Co-locate docs alongside your Astro landing page in one repo.",
+      points: [
+        "Shared domain authority and single Vercel/Cloudflare project",
+        "Reuse shared brand assets, fonts, and navigation links",
+        "One git push updates both landing page and docs atomically",
+      ],
+      href: "/learn/project-structure/",
+      action: "View embedded setup",
+    },
+  ]}
+/>
+
+## Usage
+
+```mdx
+import { Comparison } from "@blaisewf/astro-docs/components";
+
+<Comparison
+  title="Choose a deployment model"
+  options={[
+    {
+      name: "Dedicated Subdomain",
+      description: "Host docs at docs.example.com.",
+      points: ["Short root URLs", "Independent deploys"],
+      href: "/learn/deployment/",
+      action: "Read guide",
+    },
+    {
+      name: "Embedded Subpath",
+      description: "Mount docs at example.com/learn.",
+      points: ["Single repository", "Shared domain"],
+      href: "/learn/project-structure/",
+      action: "Read guide",
+    },
+  ]}
+/>
+```
+
+## Props
+
+<ParamField name="title" type="string" required>
+  Accessible <code>aria-label</code> describing what the comparison evaluates.
+</ParamField>
+
+<ParamField name="options" type="ComparisonOption[]" required>
+  Array of objects containing <code>name</code>, <code>description</code>, <code>points: string[]</code>, <code>href</code>, and <code>action</code> (CTA label).
+</ParamField>

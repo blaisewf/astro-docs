@@ -1,0 +1,81 @@
+---
+title: Tabs & TabItem
+description: Keyboard-accessible tabbed content panels with WAI-ARIA roles, no-JS fallback headings, and URL hash deep-linking.
+section: Layout & Navigation
+order: 13
+---
+
+import {
+  Callout,
+  Kbd,
+  ParamField,
+  TabItem,
+  Tabs,
+} from "@blaisewf/astro-docs/components";
+
+`Tabs` and `TabItem` let readers switch between OS instructions, frameworks, or deployment targets inside a single clean container. Use `Tabs` for rich mixed prose + code panels; use [`CodeGroup`](/learn/components/code-group/) when every tab is a single fenced code block.
+
+## Live demo
+
+Try clicking tabs or focusing a tab and pressing <Kbd keys={["←"]} />, <Kbd keys={["→"]} />, <Kbd keys={["Home"]} />, or <Kbd keys={["End"]} />:
+
+<Tabs>
+  <TabItem label="macOS / Linux">
+    Install the package and scaffold your docs collection using your preferred Node package manager:
+    ```bash
+    npm install @blaisewf/astro-docs @astrojs/mdx
+    npm run dev
+    ```
+  </TabItem>
+  <TabItem label="Windows (PowerShell)">
+    Run the exact same setup from Windows Terminal or PowerShell 7+:
+    ```powershell
+    npm install @blaisewf/astro-docs @astrojs/mdx
+    npm run dev
+    ```
+  </TabItem>
+  <TabItem label="Docker">
+    Build a reproducible static container image with Node 20 Alpine:
+    ```dockerfile
+    FROM node:20-alpine
+    WORKDIR /app
+    COPY package*.json ./
+    RUN npm ci
+    COPY . .
+    RUN npm run build
+    ```
+  </TabItem>
+</Tabs>
+
+## Usage
+
+```mdx
+import { Tabs, TabItem } from "@blaisewf/astro-docs/components";
+
+<Tabs>
+  <TabItem label="macOS / Linux">
+    Run `npm install @blaisewf/astro-docs` in your terminal.
+  </TabItem>
+  <TabItem label="Windows">
+    Run `npm install @blaisewf/astro-docs` in PowerShell.
+  </TabItem>
+</Tabs>
+```
+
+## Accessibility & deep-linking
+
+- Implements full WAI-ARIA `tablist`, `tab`, and `tabpanel` semantics with roving `tabIndex`.
+- **Hash deep-linking**: If a visitor opens a URL with `#some-heading` located inside a hidden `TabItem`, `<docs-tabs>` automatically activates that tab and scrolls the target heading into view.
+- **No-JS fallback**: Each `TabItem` renders an `<h3 class="adocs-tab-fallback">` heading that stays visible when JavaScript is disabled and hides once the Web Component upgrades.
+
+<Callout variant="tip" title="Tabs vs. CodeGroup">
+  Prefer <code>CodeGroup</code> when every tab contains a single fenced code block — it eliminates vertical padding and puts a synced <strong>Copy</strong> button right in the tab bar.
+</Callout>
+
+## Props
+
+### `TabItem`
+
+<ParamField name="label" type="string" required>
+  Text displayed on the tab button (and as the progressive-enhancement fallback heading).
+</ParamField>

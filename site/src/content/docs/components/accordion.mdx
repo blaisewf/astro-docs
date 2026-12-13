@@ -1,0 +1,55 @@
+---
+title: Accordion & AccordionGroup
+description: Semantic zero-JavaScript expandable panels built on native <details> and <summary> elements.
+section: Layout & Navigation
+order: 14
+---
+
+import {
+  Accordion,
+  AccordionGroup,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+
+`Accordion` wraps native HTML `<details>` and `<summary>` elements with smooth chevron rotation, crisp dividers, and full keyboard accessibility — requiring **0 bytes of client JavaScript**. Group multiple related items inside `AccordionGroup` to join their borders seamlessly.
+
+## Live demo
+
+<AccordionGroup>
+  <Accordion title="Does @blaisewf/astro-docs require React or Tailwind?" open>
+    No. Every layout and component is authored in pure <code>.astro</code>, vanilla CSS custom properties, and tiny native Web Components. You can still use React, Svelte, Vue, or Tailwind anywhere else in your Astro project without conflicts.
+  </Accordion>
+  <Accordion title="Can I embed docs at /docs or /learn inside an existing site?">
+    Yes. Set <code>basePath: "/learn"</code> (or <code>"/docs"</code>) in <code>docs.config.ts</code> and mount your routes under <code>src/pages/learn/</code>. Your marketing landing page keeps complete control over <code>/</code>.
+  </Accordion>
+  <Accordion title="How does search work without an external SaaS service?">
+    Choose between the built-in static <code>search.json</code> endpoint (zero extra build tools, ideal up to ~200 pages) or Pagefind (<code>provider: "pagefind"</code>) for multi-thousand-page sites. Both power the exact same ⌘K command palette.
+  </Accordion>
+</AccordionGroup>
+
+## Usage
+
+```mdx
+import { Accordion, AccordionGroup } from "@blaisewf/astro-docs/components";
+
+<AccordionGroup>
+  <Accordion title="First question" open>
+    Starts expanded when `open` is passed.
+  </Accordion>
+  <Accordion title="Second question">
+    Starts collapsed by default and toggles natively on click or Space/Enter.
+  </Accordion>
+</AccordionGroup>
+```
+
+## Props
+
+### `Accordion`
+
+<ParamField name="title" type="string" required>
+  Clickable summary label displayed in the collapsed and expanded states.
+</ParamField>
+
+<ParamField name="open" type="boolean" defaultValue="false">
+  Set to <code>true</code> to render the panel expanded on initial page load.
+</ParamField>

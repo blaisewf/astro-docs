@@ -1846,3 +1846,394 @@ dialog.adocs-search-dialog {
     color: CanvasText;
   }
 }
+
+
+/* ===========================
+   v0.3.0 Components
+   =========================== */
+
+/* Badge */
+.adocs-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--adocs-border-strong);
+  background: var(--adocs-surface-elevated);
+  padding: 0.1rem 0.48rem;
+  font-family: var(--adocs-font-mono);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  color: var(--adocs-text-muted);
+  vertical-align: middle;
+}
+.adocs-badge[data-variant="accent"] {
+  border-color: color-mix(in srgb, var(--adocs-accent) 40%, transparent);
+  background: var(--adocs-accent-soft);
+  color: var(--adocs-accent);
+}
+.adocs-badge[data-variant="info"] {
+  border-color: rgba(96, 165, 250, 0.35);
+  background: rgba(96, 165, 250, 0.1);
+  color: #93c5fd;
+}
+.adocs-badge[data-variant="success"] {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(52, 211, 153, 0.1);
+  color: #6ee7b7;
+}
+.adocs-badge[data-variant="warning"] {
+  border-color: rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.1);
+  color: #fcd34d;
+}
+.adocs-badge[data-variant="danger"] {
+  border-color: rgba(248, 113, 113, 0.38);
+  background: rgba(248, 113, 113, 0.11);
+  color: #fca5a5;
+}
+
+/* Kbd */
+.adocs-kbd-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  vertical-align: middle;
+}
+.adocs-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 0.38rem;
+  border-radius: 5px;
+  border: 1px solid var(--adocs-border-strong);
+  border-bottom-width: 2px;
+  background: var(--adocs-surface-elevated);
+  font-family: var(--adocs-font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--adocs-text);
+  line-height: 1;
+}
+
+/* LinkCard */
+.adocs-prose a.adocs-link-card,
+.adocs-link-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block: 1rem;
+  padding: 1rem 1.2rem;
+  border-radius: var(--adocs-radius);
+  border: 1px solid var(--adocs-border);
+  background: var(--adocs-surface);
+  text-decoration: none;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.adocs-link-card:hover {
+  border-color: var(--adocs-border-strong);
+  background: var(--adocs-surface-elevated);
+}
+.adocs-link-card-main {
+  min-width: 0;
+}
+.adocs-link-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.adocs-link-card-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--adocs-text);
+}
+.adocs-prose p.adocs-link-card-desc,
+.adocs-link-card-desc {
+  margin: 0.3rem 0 0;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: var(--adocs-text-muted);
+}
+.adocs-link-card-arrow {
+  flex-shrink: 0;
+  color: var(--adocs-text-subtle);
+  transition: transform 160ms ease, color 160ms ease;
+}
+.adocs-link-card:hover .adocs-link-card-arrow {
+  color: var(--adocs-accent);
+  transform: translateX(3px);
+}
+
+/* Frame */
+.adocs-frame {
+  margin: 1.5rem 0;
+  border-radius: var(--adocs-radius);
+  border: 1px solid var(--adocs-border-strong);
+  background: var(--adocs-surface);
+  overflow: hidden;
+}
+.adocs-frame-body {
+  background: var(--adocs-bg);
+}
+.adocs-frame-padded {
+  padding: 1.25rem;
+}
+.adocs-frame-body > img {
+  margin: 0 auto;
+  border-radius: 6px;
+}
+.adocs-frame-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  border-top: 1px solid var(--adocs-border);
+  font-size: 0.78rem;
+  color: var(--adocs-text-muted);
+}
+.adocs-frame-hint {
+  font-family: var(--adocs-font-mono);
+  font-size: 0.68rem;
+  color: var(--adocs-text-subtle);
+}
+
+/* Update (Changelog entry) */
+.adocs-update {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--adocs-border);
+}
+@media (min-width: 720px) {
+  .adocs-update {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+}
+.adocs-update-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+.adocs-update-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--adocs-accent) 38%, transparent);
+  background: var(--adocs-accent-soft);
+  font-family: var(--adocs-font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--adocs-accent);
+}
+.adocs-update-date {
+  font-family: var(--adocs-font-mono);
+  font-size: 0.72rem;
+  color: var(--adocs-text-subtle);
+}
+.adocs-update-body {
+  min-width: 0;
+}
+.adocs-prose p.adocs-update-lead {
+  margin-top: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--adocs-text);
+}
+.adocs-update-body > :first-child {
+  margin-top: 0;
+}
+.adocs-update-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* ApiEndpoint */
+docs-api-endpoint.adocs-endpoint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block: 1.25rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--adocs-radius);
+  border: 1px solid var(--adocs-border-strong);
+  background: var(--adocs-surface);
+}
+.adocs-endpoint-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+.adocs-endpoint-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.adocs-endpoint-deprecated .adocs-endpoint-path {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+.adocs-http-method {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.18rem 0.5rem;
+  border-radius: 5px;
+  font-family: var(--adocs-font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+.adocs-http-method[data-method="GET"] {
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.adocs-http-method[data-method="POST"] {
+  background: rgba(96, 165, 250, 0.14);
+  color: #93c5fd;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+}
+.adocs-http-method[data-method="PUT"],
+.adocs-http-method[data-method="PATCH"] {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fcd34d;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+.adocs-http-method[data-method="DELETE"] {
+  background: rgba(248, 113, 113, 0.14);
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+}
+.adocs-http-method[data-method="WS"] {
+  background: rgba(167, 139, 250, 0.14);
+  color: #c4b5fd;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+}
+.adocs-prose code.adocs-endpoint-path {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 0.82rem;
+  color: var(--adocs-text);
+  overflow-wrap: anywhere;
+}
+.adocs-endpoint-base {
+  color: var(--adocs-text-subtle);
+}
+.adocs-endpoint-param {
+  color: var(--adocs-accent);
+  font-weight: 600;
+}
+
+/* ParamField & ResponseField */
+.adocs-param {
+  padding-block: 1rem;
+  border-top: 1px solid var(--adocs-border);
+}
+.adocs-param + .adocs-param {
+  margin-top: 0;
+}
+.adocs-param-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.adocs-prose code.adocs-param-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--adocs-text);
+  background: var(--adocs-surface-elevated);
+  border: 1px solid var(--adocs-border-strong);
+  padding: 0.12rem 0.42rem;
+  border-radius: 5px;
+}
+.adocs-param-type {
+  font-family: var(--adocs-font-mono);
+  font-size: 0.74rem;
+  color: var(--adocs-text-muted);
+}
+.adocs-param-default {
+  font-family: var(--adocs-font-mono);
+  font-size: 0.72rem;
+  color: var(--adocs-text-subtle);
+}
+.adocs-param-body {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--adocs-text-muted);
+}
+.adocs-param-body > :first-child {
+  margin-top: 0;
+}
+.adocs-param-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* CodeGroup */
+docs-code-group.adocs-code-group {
+  display: block;
+  margin-block: 1.4rem;
+  border-radius: var(--adocs-radius);
+  border: 1px solid var(--adocs-border-strong);
+  background: var(--adocs-surface);
+  overflow: hidden;
+}
+.adocs-code-group-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.65rem 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--adocs-border);
+  background: var(--adocs-surface-elevated);
+}
+.adocs-code-group-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+}
+.adocs-code-group-tabs [role="tab"] {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--adocs-text-muted);
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  font-family: var(--adocs-font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+.adocs-code-group-tabs [role="tab"]:hover {
+  color: var(--adocs-text);
+}
+.adocs-code-group-tabs [role="tab"][aria-selected="true"] {
+  background: var(--adocs-accent-soft);
+  border-color: color-mix(in srgb, var(--adocs-accent) 36%, transparent);
+  color: var(--adocs-accent);
+  font-weight: 600;
+}
+.adocs-prose .adocs-code-group-panels pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}

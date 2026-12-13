@@ -1,0 +1,9 @@
+---
+interface Props {
+  variant?: "neutral" | "accent" | "info" | "success" | "warning" | "danger";
+}
+
+const { variant = "neutral" } = Astro.props;
+---
+
+<span class="adocs-badge" data-variant={variant}><slot /></span>

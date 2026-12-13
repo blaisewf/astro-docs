@@ -8,7 +8,7 @@ export async function getStaticPaths() {
   return entries
     .filter((entry) => entry.id !== "index")
     .map((entry) => ({
-      params: { slug: entry.id },
+      params: { slug: entry.id.replace(/\/index$/, "") },
       props: { entry },
     }));
 }

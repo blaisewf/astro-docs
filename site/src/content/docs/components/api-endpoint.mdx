@@ -1,0 +1,85 @@
+---
+title: ApiEndpoint
+description: Color-coded HTTP and WebSocket endpoint header cards with {param} path highlighting, auth/deprecated pills, and one-click URL copy.
+section: API Reference
+order: 28
+---
+
+import {
+  ApiEndpoint,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+
+`ApiEndpoint` gives REST and WebSocket API reference pages a clean, unmistakable method + route header. Path segments wrapped in `{braces}` are automatically highlighted in your theme's `--adocs-accent` color, and clicking **Copy** copies the full resolved endpoint URL (`baseUrl + path`) to the clipboard.
+
+## Live demo
+
+<ApiEndpoint
+  method="GET"
+  baseUrl="https://api.example.com"
+  path="/v1/projects/{projectId}/deployments"
+  auth="Bearer Token"
+/>
+
+<ApiEndpoint
+  method="POST"
+  baseUrl="https://api.example.com"
+  path="/v1/projects/{projectId}/webhooks"
+  auth="OAuth2 · write:webhooks"
+/>
+
+<ApiEndpoint
+  method="PATCH"
+  baseUrl="https://api.example.com"
+  path="/v1/projects/{projectId}/domains/{domain}"
+  auth="Bearer Token"
+/>
+
+<ApiEndpoint
+  method="DELETE"
+  baseUrl="https://api.example.com"
+  path="/v1/tokens/{tokenId}"
+  deprecated
+/>
+
+<ApiEndpoint
+  method="WS"
+  baseUrl="wss://stream.example.com"
+  path="/v1/telemetry/{deviceId}"
+  auth="Signed URL"
+/>
+
+## Usage
+
+```mdx
+import { ApiEndpoint } from "@blaisewf/astro-docs/components";
+
+<ApiEndpoint
+  method="POST"
+  baseUrl="https://api.example.com"
+  path="/v1/projects/{projectId}/webhooks"
+  auth="Bearer Token"
+/>
+```
+
+## Props
+
+<ParamField name="method" type='"GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "WS"' required>
+  HTTP verb or WebSocket protocol badge. Each method gets a distinct, accessible semantic pill color.
+</ParamField>
+
+<ParamField name="path" type="string" required>
+  Route path. Any dynamic parameters wrapped in curly braces (e.g. <code>&#123;projectId&#125;</code>) are automatically highlighted.
+</ParamField>
+
+<ParamField name="baseUrl" type="string">
+  Optional origin prepended to <code>path</code> in muted monospace text and included when clicking <strong>Copy</strong>.
+</ParamField>
+
+<ParamField name="auth" type="string">
+  Optional authentication requirement pill aligned to the right (e.g. <code>"Bearer Token"</code>, <code>"API Key"</code>).
+</ParamField>
+
+<ParamField name="deprecated" type="boolean" defaultValue="false">
+  Marks the endpoint with a red <strong>Deprecated</strong> badge and applies subtle strikethrough styling to the route path.
+</ParamField>

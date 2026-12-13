@@ -1,0 +1,23 @@
+---
+import ParamField from "./ParamField.astro";
+
+interface Props {
+  name: string;
+  type: string;
+  required?: boolean;
+  deprecated?: boolean;
+  defaultValue?: string;
+}
+
+const { name, type, required, deprecated, defaultValue } = Astro.props;
+---
+
+<ParamField
+  name={name}
+  type={type}
+  required={required}
+  deprecated={deprecated}
+  defaultValue={defaultValue}
+>
+  <slot />
+</ParamField>

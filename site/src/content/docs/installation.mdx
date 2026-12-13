@@ -1,0 +1,257 @@
+---
+title: Installation & Quick Start
+description: Install @blaisewf/astro-docs in an Astro 5 project, wire Content Collections, enable MDX, and ship instant ⌘K search.
+section: Getting Started
+order: 2
+---
+
+import {
+  Callout,
+  Checklist,
+  CodeGroup,
+  FileTree,
+  LinkCard,
+  Steps,
+} from "@blaisewf/astro-docs/components";
+
+`@blaisewf/astro-docs` requires **Astro 5 (`astro >= 5.0.0`)** and has **zero runtime dependencies**. It works identically whether you mount your documentation at `/` (a dedicated docs subdomain) or embed it under `/docs` or `/learn` inside an existing marketing site.
+
+## Prerequisites
+
+- Node.js `18.17+` or `20+`
+- Astro `^5.0.0`
+- Optional: `@astrojs/mdx` (`^4.3.0` for Astro 5) to use interactive components inside `.mdx` pages
+
+## Step-by-step setup
+
+<Steps>
+
+1. ### Install the package
+
+   Install `@blaisewf/astro-docs` alongside `@astrojs/mdx`:
+
+   <CodeGroup labels={["npm", "pnpm", "bun"]}>
+
+   ```bash
+   npm install @blaisewf/astro-docs @astrojs/mdx
+   ```
+
+   ```bash
+   pnpm add @blaisewf/astro-docs @astrojs/mdx
+   ```
+
+   ```bash
+   bun add @blaisewf/astro-docs @astrojs/mdx
+   ```
+
+   </CodeGroup>
+
+2. ### Enable MDX in `astro.config.mjs`
+
+   Register `mdx()` and set `site` so canonical links, OpenGraph tags, and sitemaps resolve to absolute URLs.
+
+   ```js
+   // astro.config.mjs
+   import { defineConfig } from "astro/config";
+   import mdx from "@astrojs/mdx";
+
+   export default defineConfig({
+     output: "static",
+     site: "https://docs.example.com",
+     integrations: [mdx()],
+     markdown: {
+       shikiConfig: {
+         theme: "github-dark-default",
+       },
+     },
+   });
+   ```
+
+3. ### Define the `docs` Content Collection
+
+   Create `src/content.config.ts` using Astro 5's `glob()` loader to pick up both `.md` and `.mdx` files:
+
+   ```ts
+   // src/content.config.ts
+   import { defineCollection, z } from "astro:content";
+   import { glob } from "astro/loaders";
+
+   export const collections = {
+     docs: defineCollection({
+       loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/docs" }),
+       schema: z.object({
+         title: z.string(),
+         description: z.string(),
+         section: z.string().optional(),
+         order: z.number().optional(),
+         pagefind: z.boolean().optional(),
+         noindex: z.boolean().optional(),
+       }),
+     }),
+   };
+   ```
+
+4. ### Create `src/docs.config.ts`
+
+   Centralize your branding, navigation tree, search settings, and color theme using `createDocsConfig()`:
+
+   ```ts
+   // src/docs.config.ts
+   import { createDocsConfig } from "@blaisewf/astro-docs";
+
+   export const docsConfig = createDocsConfig({
+     siteName: "Acme",
+     badge: "Docs",
+     basePath: "/docs",
+     siteUrl: "https://docs.example.com",
+     navigation: [
+       {
+         title: "Getting Started",
+         items: [
+           { label: "Introduction", href: "/docs/" },
+           { label: "Quick Start", href: "/docs/quick-start/" },
+         ],
+       },
+     ],
+   });
+   ```
+
+5. ### Wire the Astro pages & search endpoint
+
+   Create three tiny files under `src/pages/docs/` (or `src/pages/` if `basePath` is `"/"`):
+
+   <CodeGroup labels={["index.astro", "[...slug].astro", "search.json.ts"]}>
+
+   ```astro
+   ---
+   // src/pages/docs/index.astro
+   import { getEntry, render } from "astro:content";
+   import DocsLayout from "@blaisewf/astro-docs/layout";
+   import { docsConfig } from "../../docs.config";
+
+   const entry = await getEntry("docs", "index");
+   if (!entry) throw new Error("Missing src/content/docs/index.mdx");
+   const { Content, headings } = await render(entry);
+   ---
+
+   <DocsLayout config={docsConfig} entry={entry} headings={headings}>
+     <Content />
+   </DocsLayout>
+   ```
+
+   ```astro
+   ---
+   // src/pages/docs/[...slug].astro
+   import { getCollection, render } from "astro:content";
+   import DocsLayout from "@blaisewf/astro-docs/layout";
+   import { docsConfig } from "../../docs.config";
+
+   export async function getStaticPaths() {
+     const entries = await getCollection("docs");
+     return entries
+       .filter((entry) => entry.id !== "index")
+       .map((entry) => ({
+         params: { slug: entry.id.replace(/\/index$/, "") },
+         props: { entry },
+       }));
+   }
+
+   const { entry } = Astro.props;
+   const { Content, headings } = await render(entry);
+   ---
+
+   <DocsLayout config={docsConfig} entry={entry} headings={headings}>
+     <Content />
+   </DocsLayout>
+   ```
+
+   ```ts
+   // src/pages/docs/search.json.ts
+   import { getCollection } from "astro:content";
+   import { createSearchEndpoint } from "@blaisewf/astro-docs/search";
+
+   export const GET = createSearchEndpoint(() => getCollection("docs"), {
+     basePath: "/docs",
+   });
+   ```
+
+   </CodeGroup>
+
+6. ### Write your first page & start Astro
+
+   Add `src/content/docs/index.mdx` and run `npm run dev`.
+
+   ```mdx
+   ---
+   title: Introduction
+   description: Welcome to the Acme documentation.
+   section: Getting Started
+   order: 1
+   ---
+
+   import { Callout } from "@blaisewf/astro-docs/components";
+
+   <Callout variant="tip" title="You are live">
+     Press Ctrl+K (or ⌘K on macOS) to test instant client-side search.
+   </Callout>
+   ```
+
+</Steps>
+
+## Resulting directory layout
+
+<FileTree
+  title="Minimal Astro Docs Project"
+  items={[
+    { name: "astro.config.mjs", description: "Registers mdx() and site URL" },
+    {
+      name: "src",
+      open: true,
+      children: [
+        { name: "content.config.ts", description: "Content Collection schema" },
+        { name: "docs.config.ts", description: "Navigation, search & theme", highlighted: true },
+        {
+          name: "content/docs",
+          open: true,
+          children: [
+            { name: "index.mdx", description: "Docs landing page" },
+            { name: "quick-start.mdx", description: "First guide" },
+          ],
+        },
+        {
+          name: "pages/docs",
+          open: true,
+          children: [
+            { name: "index.astro", description: "Renders index.mdx" },
+            { name: "[...slug].astro", description: "Renders all nested slugs" },
+            { name: "search.json.ts", description: "Static search index endpoint" },
+          ],
+        },
+      ],
+    },
+  ]}
+/>
+
+<Callout variant="info" title="Dedicated root docs site?">
+  Set <code>basePath: "/"</code> in <code>docs.config.ts</code> and place <code>index.astro</code>, <code>[...slug].astro</code>, and <code>search.json.ts</code> directly inside <code>src/pages/</code>.
+</Callout>
+
+## Verification checklist
+
+<Checklist
+  title="Confirm your setup works"
+  items={[
+    "Run `npm run dev` and open `/docs/` in your browser.",
+    "Press ⌘K or Ctrl+K and verify instant search results appear.",
+    "Shrink your viewport below 1024px and open the mobile drawer + On This Page dropdown.",
+    "Run `npm run build` and confirm zero Astro or TypeScript errors.",
+  ]}
+/>
+
+## Continue reading
+
+<LinkCard
+  title="Project Structure & Package Exports"
+  description="Understand every subpath export, how nested MDX slugs map to URLs, and how to organize large multi-product doc trees."
+  href="/learn/project-structure/"
+/>

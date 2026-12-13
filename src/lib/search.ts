@@ -28,9 +28,11 @@ export function buildSearchIndex(
       );
       const body = raw
         .replace(/```[\s\S]*?```/g, " ")
+        .replace(/^import\s[\s\S]*?from\s+["'][^"']+["'];?\s*$/gm, " ")
         .replace(/^import\s+.*$/gm, " ")
+        .replace(/^export\s+(?:const|let|var|default)\s+.*$/gm, " ")
         .replace(/<[^>]+>/g, " ")
-        .replace(/[#>*`|_\-\[\]()]/g, " ")
+        .replace(/[#>*`|_\-\[\](){}]/g, " ")
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, maxBodyChars);

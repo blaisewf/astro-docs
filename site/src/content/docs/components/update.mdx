@@ -1,0 +1,56 @@
+---
+title: Update (Changelog)
+description: Sticky-label timeline entries for product changelogs, version releases, and migration announcements.
+section: Content & Editorial
+order: 22
+---
+
+import {
+  Badge,
+  ParamField,
+  Update,
+} from "@blaisewf/astro-docs/components";
+
+`Update` renders a crisp two-column changelog layout inspired by modern API platforms: a sticky version/release badge + date column on the left, and rich Markdown/MDX release notes on the right. On mobile viewports (`< 720px`), the header stacks cleanly above the release notes.
+
+## Live demo
+
+<Update label="v0.3.0" date="Latest" description="API & DX expansion">
+  Added nine zero-dependency components to cover every modern documentation workflow:
+  - **Code & API**: `CodeGroup`, `ApiEndpoint`, `ParamField`, and `ResponseField`
+  - **Editorial & Navigation**: `Badge`, `Kbd`, `LinkCard`, `Frame`, and `Update`
+  - **MDX Search**: Upgraded `buildSearchIndex()` to strip multi-line MDX imports and JSX exports cleanly
+</Update>
+
+<Update label="v0.2.1" date="Patch" description="Ad-blocker resilience">
+  Renamed every internal CSS class, element ID, and CSS custom property from `ad-*` to `adocs-*` so EasyList cosmetic rules never hide documentation layouts. Added explicit canvas background on `html.adocs-root`.
+</Update>
+
+<Update label="v0.2.0" date="Release" description="16+ MDX primitives & SEO">
+  Introduced Pagefind support, `createSitemapEndpoint`, `createRobotsEndpoint`, `generateReadableDocs()` for `llms.txt` + per-page `index.md` mirrors, and the core interactive component kit (`Tabs`, `FileTree`, `SvgDiagram`, `Command`, `Accordion`, `Workflow`, `Comparison`, `Checklist`).
+</Update>
+
+## Usage
+
+```mdx
+import { Update } from "@blaisewf/astro-docs/components";
+
+<Update label="v0.3.0" date="December 2026" description="API & DX expansion">
+  - Added `CodeGroup`, `ApiEndpoint`, `ParamField`, and `ResponseField`.
+  - Upgraded MDX search indexing to strip multi-line import statements.
+</Update>
+```
+
+## Props
+
+<ParamField name="label" type="string" required>
+  Version tag or milestone pill (e.g. <code>"v0.3.0"</code>, <code>"2026-Q4"</code>, <code>"Breaking"</code>). Sticks softly while scrolling long release entries on desktop.
+</ParamField>
+
+<ParamField name="date" type="string">
+  Optional monospace date or release stage rendered next to or underneath the label.
+</ParamField>
+
+<ParamField name="description" type="string">
+  Optional short summary subtitle in the left rail (e.g. <code>"API &amp; DX expansion"</code>).
+</ParamField>

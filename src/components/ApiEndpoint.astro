@@ -1,0 +1,74 @@
+---
+interface Props {
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "WS";
+  path: string;
+  /** Optional base URL shown dimly before path (e.g. "https://api.acme.dev"). */
+  baseUrl?: string;
+  /** Optional auth badge (e.g. "Bearer", "API Key", "Public"). */
+  auth?: string;
+  deprecated?: boolean;
+}
+
+const { method, path, baseUrl, auth, deprecated = false } = Astro.props;
+const fullUrl = baseUrl ? `${baseUrl.replace(/\/$/, "")}${path}` : path;
+
+// Split path to highlight {param} and :param segments cleanly
+const paramRe = /^(\{[^}]+\}|:[a-zA-Z0-9_]+)$/;
+const segments = path
+  .split(/(\{[^}]+\}|:[a-zA-Z0-9_]+)/g)
+  .filter(Boolean)
+  .map((text) => ({ text, isParam: paramRe.test(text) }));
+---
+
+<docs-api-endpoint class:list={["adocs-endpoint", { "adocs-endpoint-deprecated": deprecated }]} data-url={fullUrl}>
+  <div class="adocs-endpoint-left">
+    <span class="adocs-http-method" data-method={method}>{method}</span>
+    <code class="adocs-endpoint-path">{baseUrl && <span class="adocs-endpoint-base">{baseUrl.replace(/\/$/, "")}</span>}{segments.map((seg) =>
+        seg.isParam ? (
+          <span class="adocs-endpoint-param">{seg.text}</span>
+        ) : (
+          <span>{seg.text}</span>
+        ),
+      )}</code>
+  </div>
+  <div class="adocs-endpoint-right">
+    {deprecated && <span class="adocs-badge" data-variant="danger">Deprecated</span>}
+    {auth && <span class="adocs-badge" data-variant="neutral">{auth}</span>}
+    <button type="button" class="adocs-copy-btn" aria-label="Copy endpoint URL" hidden>
+      <span data-copy-label>Copy</span>
+    </button>
+  </div>
+  <span class="adocs-sr-only" role="status"></span>
+</docs-api-endpoint>
+
+<script>
+  class DocsApiEndpoint extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = "true";
+      const btn = this.querySelector<HTMLButtonElement>("button");
+      const label = this.querySelector<HTMLElement>("[data-copy-label]");
+      const status = this.querySelector<HTMLElement>("[role='status']");
+      if (!btn || !label || !status) return;
+      btn.hidden = false;
+      let reset: ReturnType<typeof setTimeout> | undefined;
+      btn.addEventListener("click", async () => {
+        clearTimeout(reset);
+        try {
+          await navigator.clipboard.writeText(this.dataset.url ?? "");
+          label.textContent = "Copied";
+          status.textContent = "Endpoint copied.";
+        } catch {
+          label.textContent = "Failed";
+        }
+        reset = setTimeout(() => {
+          label.textContent = "Copy";
+          status.textContent = "";
+        }, 1800);
+      });
+    }
+  }
+  if (!customElements.get("docs-api-endpoint")) {
+    customElements.define("docs-api-endpoint", DocsApiEndpoint);
+  }
+</script>

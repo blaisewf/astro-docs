@@ -1,0 +1,117 @@
+---
+title: ParamField & ResponseField
+description: Structured API parameter, component prop, and JSON response schema rows with types, locations, required/deprecated flags, and defaults.
+section: API Reference
+order: 29
+---
+
+import {
+  ApiEndpoint,
+  CodeGroup,
+  ParamField,
+  ResponseField,
+} from "@blaisewf/astro-docs/components";
+
+Pair `ParamField` and `ResponseField` with [`ApiEndpoint`](/learn/components/api-endpoint/) and [`CodeGroup`](/learn/components/code-group/) to author crystal-clear REST API, GraphQL, CLI flag, or SDK reference documentation — with zero custom CSS.
+
+## Complete live API reference example
+
+<ApiEndpoint
+  method="POST"
+  baseUrl="https://api.example.com"
+  path="/v1/projects/{projectId}/deployments"
+  auth="Bearer Token"
+/>
+
+### Path & Body Parameters
+
+<ParamField name="projectId" type="string" location="path" required>
+  Unique project identifier prefixed with <code>proj_</code>.
+</ParamField>
+
+<ParamField name="gitRef" type="string" location="body" defaultValue='"main"'>
+  Branch name, tag, or full 40-character commit SHA to build and deploy.
+</ParamField>
+
+<ParamField name="environment" type='"production" | "preview"' location="body" defaultValue='"preview"'>
+  Target deployment environment. Production deployments automatically alias custom domains upon healthy build completion.
+</ParamField>
+
+<ParamField name="forceRebuild" type="boolean" location="body" defaultValue="false" deprecated>
+  Legacy cache bypass flag. Use <code>cacheStrategy: "bypass"</code> instead.
+</ParamField>
+
+### Response Schema (`201 Created`)
+
+<ResponseField name="id" type="string" required>
+  Deployment identifier (e.g. <code>dpl_01J9Z4K8M2</code>).
+</ResponseField>
+
+<ResponseField name="url" type="string" required>
+  Immutable preview URL served over HTTPS once the build finishes.
+</ResponseField>
+
+<ResponseField name="status" type='"queued" | "building" | "ready" | "error"' required>
+  Current lifecycle state of the deployment job.
+</ResponseField>
+
+<CodeGroup labels={["201 Created", "401 Unauthorized"]}>
+
+```json
+{
+  "id": "dpl_01J9Z4K8M2",
+  "url": "https://dpl-01j9z4k8m2.example.dev",
+  "status": "queued"
+}
+```
+
+```json
+{
+  "error": "unauthorized",
+  "message": "Missing or invalid Bearer token."
+}
+```
+
+</CodeGroup>
+
+## Usage
+
+```mdx
+import { ParamField, ResponseField } from "@blaisewf/astro-docs/components";
+
+<ParamField name="projectId" type="string" location="path" required>
+  Unique project identifier prefixed with `proj_`.
+</ParamField>
+
+<ResponseField name="status" type='"queued" | "ready" | "error"' required>
+  Current lifecycle state of the deployment job.
+</ResponseField>
+```
+
+## Props
+
+Both `ParamField` and `ResponseField` accept the same clean interface:
+
+<ParamField name="name" type="string" required>
+  Parameter, prop, or response field identifier rendered in bold monospace.
+</ParamField>
+
+<ParamField name="type" type="string" required>
+  Type signature pill (e.g. <code>"string"</code>, <code>"number"</code>, <code>'"json" | "pagefind"'</code>).
+</ParamField>
+
+<ParamField name="location" type='"path" | "query" | "header" | "body" | "cookie" | "prop"'>
+  Optional location tag indicating where the caller passes the parameter.
+</ParamField>
+
+<ParamField name="required" type="boolean" defaultValue="false">
+  Displays a red <code>required</code> badge next to the parameter name.
+</ParamField>
+
+<ParamField name="deprecated" type="boolean" defaultValue="false">
+  Displays an amber <code>deprecated</code> badge and subtle strikethrough on the parameter name.
+</ParamField>
+
+<ParamField name="defaultValue" type="string">
+  Displays a muted <code>default: &lt;value&gt;</code> chip when the parameter has a fallback value.
+</ParamField>

@@ -1,5 +1,17 @@
 import { readFile, writeFile, readdir } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+async function importPeer(specifier) {
+  try {
+    return await import(specifier);
+  } catch {
+    const req = createRequire(join(process.cwd(), "package.json"));
+    const resolved = req.resolve(specifier);
+    return await import(pathToFileURL(resolved).href);
+  }
+}
 
 const hasClass = (node, name) => node.properties?.className?.includes(name);
 const find = (node, predicate) =>
@@ -29,6 +41,14 @@ function clean(node, canonical) {
     props.role === "status"
   ) {
     return null;
+  }
+  if (node.tagName === "docs-api-endpoint") {
+    const methodNode = find(node, (child) => hasClass(child, "adocs-http-method"));
+    const method = methodNode ? text(methodNode).trim() : "";
+    const url = props.dataUrl ?? "";
+    return element("p", [
+      element("code", [plain(method ? `${method} ${url}` : url)]),
+    ]);
   }
   if (node.tagName === "docs-command") {
     return element("pre", [
@@ -111,10 +131,10 @@ export async function generateReadableDocs(options) {
     { toMarkdown },
     { gfmTableToMarkdown },
   ] = await Promise.all([
-    import("hast-util-from-html"),
-    import("hast-util-to-mdast"),
-    import("mdast-util-to-markdown"),
-    import("mdast-util-gfm-table"),
+    importPeer("hast-util-from-html"),
+    importPeer("hast-util-to-mdast"),
+    importPeer("mdast-util-to-markdown"),
+    importPeer("mdast-util-gfm-table"),
   ]);
 
   const normalizedBase =

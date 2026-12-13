@@ -1,0 +1,36 @@
+---
+import { isExternalHref } from "../lib/types";
+
+interface Props {
+  title: string;
+  description?: string;
+  href: string;
+  badge?: string;
+  external?: boolean;
+}
+
+const { title, description, href, badge } = Astro.props;
+const external = Astro.props.external ?? isExternalHref(href);
+---
+
+<a
+  href={href}
+  target={external ? "_blank" : undefined}
+  rel={external ? "noreferrer" : undefined}
+  class="adocs-link-card"
+>
+  <div class="adocs-link-card-main">
+    <div class="adocs-link-card-head">
+      <span class="adocs-link-card-title">{title}</span>
+      {badge && <span class="adocs-badge" data-variant="accent">{badge}</span>}
+    </div>
+    {description && <p class="adocs-link-card-desc">{description}</p>}
+  </div>
+  <svg class="adocs-link-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    {external ? (
+      <Fragment><path d="M7 7h10v10" /><path d="M7 17 17 7" /></Fragment>
+    ) : (
+      <Fragment><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></Fragment>
+    )}
+  </svg>
+</a>

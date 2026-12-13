@@ -1,0 +1,16 @@
+---
+interface Props {
+  /** Optional list of keys rendered as separated keycaps (e.g. ["⌘", "K"]). */
+  keys?: string[];
+}
+
+const { keys } = Astro.props;
+---
+
+{keys && keys.length > 0 ? (
+  <span class="adocs-kbd-group">
+    {keys.map((key) => <kbd class="adocs-kbd">{key}</kbd>)}
+  </span>
+) : (
+  <kbd class="adocs-kbd"><slot /></kbd>
+)}

@@ -1,0 +1,154 @@
+---
+title: SEO, JSON-LD & llms.txt
+description: Built-in canonical links, OpenGraph cards, Schema.org JSON-LD, sitemap/robots endpoints, Copy Markdown, and automated llms.txt export.
+section: Core Architecture
+order: 7
+---
+
+import {
+  Callout,
+  CodeGroup,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+
+Modern documentation serves two audiences equally well: **search engines** (Google, Bing, Kagi) and **AI coding assistants** (Claude, Cursor, Codex, ChatGPT). `@blaisewf/astro-docs` includes first-class tooling for both out of the box.
+
+## Automatic SEO & Schema.org JSON-LD
+
+Whenever `siteUrl` (or `seo.siteUrl`) is configured in `docs.config.ts`, `DocsLayout` automatically emits:
+
+- Canonical `<link rel="canonical" href="...">`
+- OpenGraph (`og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`, optional `og:image`)
+- Twitter Card (`summary_large_image` when `seo.ogImage` is set)
+- Structured Data (`<script type="application/ld+json">`) containing a `@graph` with:
+  - `WebSite`
+  - `TechArticle` (headline, description, publisher, language)
+  - `BreadcrumbList` (automatically generated for non-root pages)
+
+```ts
+export const docsConfig = createDocsConfig({
+  siteName: "Acme",
+  seo: {
+    siteUrl: "https://docs.acme.dev",
+    ogImage: "/opengraph-image.png",
+    ogImageAlt: "Acme Developer Documentation",
+    publisherName: "Acme Inc.",
+    publisherUrl: "https://acme.dev",
+    sitemapPath: "/sitemap.xml",
+    structuredData: true,
+  },
+  navigation: [/* ... */],
+});
+```
+
+## Sitemap & Robots Endpoints
+
+Use `createSitemapEndpoint` and `createRobotsEndpoint` from `@blaisewf/astro-docs/endpoints` to generate `sitemap.xml` and `robots.txt` statically during `astro build`:
+
+<CodeGroup labels={["src/pages/sitemap.xml.ts", "src/pages/robots.txt.ts"]}>
+
+```ts
+import { getCollection } from "astro:content";
+import { createSitemapEndpoint } from "@blaisewf/astro-docs/endpoints";
+
+export const GET = createSitemapEndpoint(() => getCollection("docs"), {
+  siteUrl: "https://docs.acme.dev",
+  basePath: "/docs",
+  extraUrls: ["/"],
+  excludeIds: ["404"],
+});
+```
+
+```ts
+import { createRobotsEndpoint } from "@blaisewf/astro-docs/endpoints";
+
+export const GET = createRobotsEndpoint({
+  siteUrl: "https://docs.acme.dev",
+  sitemapPath: "/sitemap.xml",
+});
+```
+
+</CodeGroup>
+
+## AI-Readable Markdown (`llms.txt` & Copy Markdown)
+
+When you enable `readableDocs` in `docs.config.ts` and run `generateReadableDocs()` after `astro build`, every documentation page gains:
+
+1. A plain-text Markdown mirror at `<page-url>/index.md` (try clicking **Copy Markdown** at the top right of this very page!)
+2. `<link rel="alternate" type="text/markdown">` and `<link rel="describedby" href="/llms.txt">` discovery tags in `<head>`
+3. A directory index at `/llms.txt` following the [llmstxt.org](https://llmstxt.org) convention
+4. A single concatenated corpus at `/llms-full.txt` for bulk context ingestion
+
+Install the optional HTML-to-Markdown peer dependencies (only needed at build time):
+
+```bash
+npm install -D hast-util-from-html hast-util-to-mdast mdast-util-to-markdown mdast-util-gfm-table
+```
+
+<CodeGroup labels={["scripts/generate-readable.mjs", "package.json", "src/docs.config.ts"]}>
+
+```js
+import { fileURLToPath } from "node:url";
+import { generateReadableDocs } from "@blaisewf/astro-docs/readable-docs";
+
+const distDir = fileURLToPath(new URL("../dist", import.meta.url));
+
+const result = await generateReadableDocs({
+  distDir,
+  siteTitle: "Acme Documentation",
+  summary: "Developer guides, SDK references, and API specs for Acme.",
+  notes: "Append index.md to any page URL for clean Markdown.",
+  basePath: "/docs",
+});
+
+console.log(`Generated ${result.count} Markdown mirrors + llms.txt`);
+```
+
+```json
+{
+  "scripts": {
+    "build": "astro build && node scripts/generate-readable.mjs"
+  }
+}
+```
+
+```ts
+export const docsConfig = createDocsConfig({
+  siteName: "Acme",
+  readableDocs: {
+    llmsTxtPath: "/llms.txt",
+    markdownSuffix: "index.md",
+    showFooterLink: true,
+    footerLinkLabel: "Read as Markdown",
+  },
+  navigation: [/* ... */],
+});
+```
+
+</CodeGroup>
+
+### `generateReadableDocs()` options
+
+<ParamField name="distDir" type="string" required>
+  Absolute filesystem path to Astro's built <code>dist/</code> output directory.
+</ParamField>
+
+<ParamField name="siteTitle" type="string" required>
+  Top-level H1 heading written into <code>llms.txt</code> and <code>llms-full.txt</code>.
+</ParamField>
+
+<ParamField name="summary" type="string">
+  Blockquote summary placed immediately below the title in <code>llms.txt</code>.
+</ParamField>
+
+<ParamField name="notes" type="string">
+  Optional usage instructions for AI agents consuming <code>llms.txt</code>.
+</ParamField>
+
+<ParamField name="basePath" type="string" defaultValue='"/"'>
+  Filters which built HTML routes are converted into Markdown mirrors (useful when docs are mounted at <code>/docs</code> or <code>/learn</code> inside a marketing site).
+</ParamField>
+
+<Callout variant="tip" title="Try it live right now">
+  This documentation portal dogfoods <code>generateReadableDocs()</code>. Inspect <a href="/llms.txt">/llms.txt</a> or click <strong>Copy Markdown</strong> next to this page's title.
+</Callout>

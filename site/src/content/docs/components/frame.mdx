@@ -1,0 +1,74 @@
+---
+title: Frame
+description: Framed showcase container for screenshots, diagrams, UI previews, and custom HTML visuals with captions and corner hints.
+section: Layout & Navigation
+order: 15
+---
+
+import {
+  Frame,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+
+`Frame` gives images, UI mockups, and inline SVG visuals a subtle studio mat, hairline border, and semantic `<figcaption>` footer so media sits cleanly inside technical prose instead of floating edge-to-edge.
+
+## Live demo
+
+<Frame
+  caption="Responsive 3-column reading shell: persistent navigation rail, 760px prose measure, and sticky scroll-spy table of contents."
+  hint="1360 × 760"
+>
+  <svg viewBox="0 0 640 260" width="640" height="260" style="width:100%;height:auto;border-radius:6px;background:#0d0c0b;border:1px solid rgba(244,241,234,0.12)" role="img" aria-label="Three-column docs shell diagram">
+    <rect x="0" y="0" width="640" height="34" fill="#141311" />
+    <line x1="0" y1="34" x2="640" y2="34" stroke="rgba(244,241,234,0.1)" />
+    <circle cx="20" cy="17" r="4" fill="#ff5a1f" />
+    <rect x="34" y="13" width="68" height="8" rx="3" fill="rgba(244,241,234,0.75)" />
+    <rect x="230" y="9" width="180" height="16" rx="4" fill="#1c1a17" stroke="rgba(244,241,234,0.14)" />
+    <rect x="562" y="9" width="60" height="16" rx="4" fill="#ff5a1f" />
+    <rect x="0" y="35" width="132" height="225" fill="#100f0d" />
+    <line x1="132" y1="34" x2="132" y2="260" stroke="rgba(244,241,234,0.08)" />
+    <rect x="16" y="54" width="64" height="6" rx="2" fill="rgba(244,241,234,0.3)" />
+    <rect x="12" y="70" width="108" height="20" rx="4" fill="rgba(255,90,31,0.14)" />
+    <rect x="20" y="77" width="76" height="6" rx="2" fill="#f4f1ea" />
+    <rect x="20" y="102" width="84" height="6" rx="2" fill="rgba(244,241,234,0.4)" />
+    <rect x="20" y="122" width="70" height="6" rx="2" fill="rgba(244,241,234,0.4)" />
+    <rect x="164" y="56" width="190" height="14" rx="3" fill="#f4f1ea" />
+    <rect x="164" y="80" width="290" height="7" rx="2" fill="rgba(244,241,234,0.35)" />
+    <rect x="164" y="96" width="248" height="7" rx="2" fill="rgba(244,241,234,0.35)" />
+    <rect x="164" y="122" width="310" height="72" rx="6" fill="#141311" stroke="rgba(244,241,234,0.12)" />
+    <rect x="180" y="138" width="140" height="7" rx="2" fill="#ff5a1f" />
+    <rect x="180" y="155" width="230" height="6" rx="2" fill="rgba(244,241,234,0.45)" />
+    <rect x="180" y="170" width="180" height="6" rx="2" fill="rgba(244,241,234,0.45)" />
+    <line x1="506" y1="34" x2="506" y2="260" stroke="rgba(244,241,234,0.08)" />
+    <rect x="522" y="54" width="60" height="6" rx="2" fill="rgba(244,241,234,0.3)" />
+    <line x1="522" y1="70" x2="522" y2="128" stroke="rgba(244,241,234,0.12)" />
+    <line x1="522" y1="70" x2="522" y2="88" stroke="#ff5a1f" stroke-width="2" />
+    <rect x="532" y="75" width="76" height="6" rx="2" fill="#f4f1ea" />
+    <rect x="532" y="96" width="68" height="6" rx="2" fill="rgba(244,241,234,0.38)" />
+    <rect x="532" y="116" width="72" height="6" rx="2" fill="rgba(244,241,234,0.38)" />
+  </svg>
+</Frame>
+
+## Usage
+
+```mdx
+import { Frame } from "@blaisewf/astro-docs/components";
+
+<Frame caption="Dashboard telemetry view in live capture mode." hint="macOS · 2x">
+  <img src="/images/telemetry.png" alt="Telemetry dashboard" />
+</Frame>
+```
+
+## Props
+
+<ParamField name="caption" type="string">
+  Optional semantic <code>&lt;figcaption&gt;</code> rendered in the footer bar below the framed content.
+</ParamField>
+
+<ParamField name="hint" type="string">
+  Optional monospace tag aligned to the right side of the caption bar (e.g. viewport dimensions, platform, or scale).
+</ParamField>
+
+<ParamField name="padded" type="boolean" defaultValue="true">
+  Adds generous breathing room around the inner media. Set <code>padded=&#123;false&#125;</code> for full-bleed screenshots.
+</ParamField>

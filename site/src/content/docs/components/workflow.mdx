@@ -1,0 +1,71 @@
+---
+title: Workflow
+description: Horizontal numbered pipeline strip for high-level lifecycle stages with optional click-through links.
+section: Content & Editorial
+order: 19
+---
+
+import {
+  ParamField,
+  Workflow,
+} from "@blaisewf/astro-docs/components";
+
+Whereas [`Steps`](/learn/components/steps/) is built for detailed, multi-paragraph tutorials, `Workflow` presents a scannable **horizontal 3–5 stage overview** at the top of a guide so readers immediately understand the end-to-end journey.
+
+## Live demo
+
+<Workflow
+  title="Release publishing pipeline"
+  steps={[
+    {
+      title: "Author & check",
+      description: "Write MDX guides and run astro check to validate props and links.",
+      href: "/learn/installation/",
+    },
+    {
+      title: "Static build",
+      description: "Compile HTML, search.json, sitemap.xml, and llms.txt into dist/.",
+      href: "/learn/seo-and-llms/",
+    },
+    {
+      title: "Edge deploy",
+      description: "Push to main for zero-cold-start global CDN delivery.",
+      href: "/learn/deployment/",
+    },
+  ]}
+/>
+
+## Usage
+
+```mdx
+import { Workflow } from "@blaisewf/astro-docs/components";
+
+<Workflow
+  title="Release publishing pipeline"
+  steps={[
+    {
+      title: "Author & check",
+      description: "Write MDX guides and run astro check.",
+      href: "/learn/installation/",
+    },
+    {
+      title: "Static build",
+      description: "Compile HTML, search.json, and llms.txt.",
+    },
+    {
+      title: "Edge deploy",
+      description: "Publish static output to Vercel or Cloudflare Pages.",
+    },
+  ]}
+/>
+```
+
+## Props
+
+<ParamField name="title" type="string" required>
+  Uppercase section eyebrow and accessible <code>aria-label</code> for the pipeline strip.
+</ParamField>
+
+<ParamField name="steps" type="WorkflowStep[]" required>
+  Array of <code>&#123; title: string; description: string; href?: string &#125;</code> objects. Steps are automatically numbered <code>01</code>, <code>02</code>, <code>03</code>, etc., and arrange into a responsive multi-column grid on desktop.
+</ParamField>

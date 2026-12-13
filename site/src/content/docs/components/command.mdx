@@ -1,0 +1,52 @@
+---
+title: Command
+description: Terminal-styled shell command block supporting Bash, Sh, Zsh, PowerShell, and Cmd with accessible clipboard feedback.
+section: Code, Files & Diagrams
+order: 24
+---
+
+import {
+  Command,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+
+`Command` renders a dedicated terminal card with a shell icon, high-contrast Shiki highlighting, and an accessible clipboard button that announces copy status to screen readers via `role="status"`.
+
+## Live demo
+
+<Command
+  shell="bash"
+  title="Install & Verify"
+  command="npm install @blaisewf/astro-docs && npm run build"
+/>
+
+<Command
+  shell="powershell"
+  command="npx astro check && npm run build"
+/>
+
+## Usage
+
+```mdx
+import { Command } from "@blaisewf/astro-docs/components";
+
+<Command
+  shell="bash"
+  title="Install & Verify"
+  command="npm install @blaisewf/astro-docs && npm run build"
+/>
+```
+
+## Props
+
+<ParamField name="command" type="string" required>
+  Exact shell command string rendered by Shiki and copied verbatim to the clipboard.
+</ParamField>
+
+<ParamField name="shell" type='"bash" | "sh" | "zsh" | "powershell" | "cmd"' defaultValue='"bash"'>
+  Shell syntax grammar used for Shiki highlighting and default header title.
+</ParamField>
+
+<ParamField name="title" type="string">
+  Optional header label override. Defaults to <code>"Bash"</code>, <code>"Shell"</code>, <code>"Zsh"</code>, <code>"PowerShell"</code>, or <code>"Command Prompt"</code> based on <code>shell</code>.
+</ParamField>

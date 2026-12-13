@@ -380,7 +380,12 @@ window.addEventListener("keydown", (event) => {
 document
   .querySelectorAll<HTMLPreElement>(".adocs-prose pre:not(.adocs-command-code):not(.docs-command-code)")
   .forEach((pre) => {
-    if (pre.parentElement?.classList.contains("adocs-code-wrap")) return;
+    if (
+      pre.parentElement?.classList.contains("adocs-code-wrap") ||
+      pre.closest("docs-code-group")
+    ) {
+      return;
+    }
     const wrap = document.createElement("div");
     wrap.className = "adocs-code-wrap";
     const bar = document.createElement("div");

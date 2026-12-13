@@ -1,0 +1,21 @@
+---
+interface Props {
+  caption?: string;
+  hint?: string;
+  padded?: boolean;
+}
+
+const { caption, hint, padded = true } = Astro.props;
+---
+
+<figure class="adocs-frame">
+  <div class:list={["adocs-frame-body", { "adocs-frame-padded": padded }]}>
+    <slot />
+  </div>
+  {(caption || hint) && (
+    <figcaption class="adocs-frame-caption">
+      {caption && <span>{caption}</span>}
+      {hint && <span class="adocs-frame-hint">{hint}</span>}
+    </figcaption>
+  )}
+</figure>

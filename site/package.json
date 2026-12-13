@@ -5,15 +5,20 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
-    "build": "astro build",
+    "build": "astro build && node scripts/generate-readable.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
+    "@astrojs/mdx": "^4.3.13",
     "@blaisewf/astro-docs": "file:..",
     "astro": "^5.16.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.6",
+    "hast-util-from-html": "^2.1.0",
+    "hast-util-to-mdast": "^10.1.4",
+    "mdast-util-gfm-table": "^2.0.1",
+    "mdast-util-to-markdown": "^2.2.6",
     "typescript": "^5.9.3"
   }
 }

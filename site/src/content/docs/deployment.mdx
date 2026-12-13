@@ -1,0 +1,120 @@
+---
+title: Deployment
+description: Ship your static Astro docs to Vercel, Cloudflare Pages, Netlify, or GitHub Pages with clean URLs and zero server requirements.
+section: Core Architecture
+order: 8
+---
+
+import {
+  Callout,
+  CodeGroup,
+  Tabs,
+  TabItem,
+} from "@blaisewf/astro-docs/components";
+
+Because `@blaisewf/astro-docs` compiles entirely to static HTML, CSS, JS, and JSON inside `dist/`, it deploys anywhere static files are hosted — with zero Node server, edge functions, or cold starts.
+
+## Hosting providers
+
+<Tabs>
+  <TabItem label="Vercel">
+    Add a `vercel.json` in your docs app directory (or root) and connect your repository to Vercel.
+    ```json
+    {
+      "$schema": "https://openapi.vercel.sh/vercel.json",
+      "framework": "astro",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist"
+    }
+    ```
+    If your docs live in a monorepo subfolder (like `apps/docs` or `site`), set **Root Directory** in Vercel Project Settings to that folder.
+  </TabItem>
+  <TabItem label="Cloudflare Pages">
+    Configure Cloudflare Pages with:
+    - **Build command**: `npm run build`
+    - **Build output directory**: `dist`
+    - **Node version**: `NODE_VERSION=20`
+
+    Cloudflare Pages serves trailing-slash directories (`/docs/installation/index.html`) automatically with global edge caching.
+  </TabItem>
+  <TabItem label="Netlify">
+    Drop a `netlify.toml` beside `package.json`:
+    ```toml
+    [build]
+      command = "npm run build"
+      publish = "dist"
+    ```
+  </TabItem>
+  <TabItem label="GitHub Pages">
+    Use Astro's official `withastro/action@v3` workflow:
+    ```yaml
+    name: Deploy Docs
+    on:
+      push:
+        branches: [main]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    jobs:
+      build:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - uses: withastro/action@v3
+      deploy:
+        needs: build
+        runs-on: ubuntu-latest
+        environment:
+          name: github-pages
+          url: ${{ steps.deployment.outputs.page_url }}
+        steps:
+          - id: deployment
+            uses: actions/deploy-pages@v4
+    ```
+  </TabItem>
+</Tabs>
+
+## Dedicated vs. embedded routes
+
+`@blaisewf/astro-docs` supports two routing patterns cleanly:
+
+<CodeGroup labels={["Dedicated Subdomain (/)", "Embedded Path (/docs or /learn)"]}>
+
+```ts
+// Hosted at https://docs.acme.dev/
+export const docsConfig = createDocsConfig({
+  siteName: "Acme",
+  basePath: "/",
+  homeHref: "/",
+  search: { provider: "json", endpoint: "/search.json" },
+  navigation: [
+    {
+      title: "Start",
+      items: [{ label: "Introduction", href: "/" }],
+    },
+  ],
+});
+```
+
+```ts
+// Hosted alongside a marketing landing page at https://acme.dev/learn/
+export const docsConfig = createDocsConfig({
+  siteName: "Acme",
+  basePath: "/learn",
+  homeHref: "/",
+  search: { provider: "json", endpoint: "/learn/search.json" },
+  navigation: [
+    {
+      title: "Start",
+      items: [{ label: "Introduction", href: "/learn/" }],
+    },
+  ],
+});
+```
+
+</CodeGroup>
+
+<Callout variant="tip" title="Redirects when renaming a base path">
+  If you ever migrate from <code>/docs</code> to <code>/learn</code>, add permanent <code>308</code> redirects in <code>vercel.json</code> (or <code>_redirects</code> on Cloudflare/Netlify) covering both <code>/docs</code>, <code>/docs/</code>, and <code>/docs/:path*</code> so bookmarks and search links never break.
+</Callout>

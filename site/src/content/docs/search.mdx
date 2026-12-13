@@ -1,0 +1,136 @@
+---
+title: Search (JSON & Pagefind)
+description: Zero-dependency instant ⌘K command-palette search using either the built-in static JSON index or Pagefind for large documentation sites.
+section: Core Architecture
+order: 6
+---
+
+import {
+  Callout,
+  CodeGroup,
+  Comparison,
+  Kbd,
+} from "@blaisewf/astro-docs/components";
+
+Every documentation page ships with an accessible native `<dialog>` command palette. Press <Kbd keys={["⌘", "K"]} /> on macOS, <Kbd keys={["Ctrl", "K"]} /> on Windows/Linux, or <Kbd keys={["/"]} /> while reading to open it instantly.
+
+Use <Kbd keys={["↑"]} /> / <Kbd keys={["↓"]} /> to move through matches, <Kbd keys={["↵"]} /> to navigate, and <Kbd keys={["Esc"]} /> to close cleanly.
+
+## Choosing a search provider
+
+<Comparison
+  title="Built-in JSON Search vs Pagefind"
+  options={[
+    {
+      name: "Built-in JSON Index",
+      description: "Zero extra build steps or binaries. Best for sites with up to ~200 pages.",
+      points: [
+        "Instant weighted ranking across titles, headings, sections, and body prose",
+        "Auto-strips MDX imports, JSX tags, and fenced code blocks",
+        "Generated directly by Astro at build time via createSearchEndpoint()",
+        "Works offline and in astro dev without a post-build step",
+      ],
+      href: "#built-in-json-search",
+      action: "Configure JSON search",
+    },
+    {
+      name: "Pagefind",
+      description: "Chunked WebAssembly full-text index. Best for 200+ pages or multi-language sites.",
+      points: [
+        "Lazy-loads only the dictionary chunks needed for each query",
+        "Indexes rendered HTML automatically with data-pagefind-body",
+        "Per-page opt-out via frontmatter pagefind: false",
+        "Highlights matched excerpts with native <mark> tags",
+      ],
+      href: "#pagefind-search",
+      action: "Configure Pagefind",
+    },
+  ]}
+/>
+
+## Built-in JSON Search
+
+This is the default provider (`provider: "json"`).
+
+<CodeGroup labels={["src/pages/docs/search.json.ts", "src/docs.config.ts"]}>
+
+```ts
+import { getCollection } from "astro:content";
+import { createSearchEndpoint } from "@blaisewf/astro-docs/search";
+
+export const GET = createSearchEndpoint(() => getCollection("docs"), {
+  basePath: "/docs",
+  maxBodyChars: 1600,
+  excludeIds: ["404"],
+});
+```
+
+```ts
+export const docsConfig = createDocsConfig({
+  siteName: "Acme",
+  basePath: "/docs",
+  search: {
+    provider: "json",
+    endpoint: "/docs/search.json",
+    placeholder: "Search guides, components, and API…",
+    emptyStatus: "Type to search guides, concepts, and reference.",
+    noResultsText: "No matching pages found.",
+  },
+  navigation: [/* ... */],
+});
+```
+
+</CodeGroup>
+
+### Ranking weights
+
+The built-in scorer evaluates each search token independently and rewards exact prefix matches:
+
+- **Title match**: highest weight (exact + substring)
+- **H2 / H3 heading match**: second highest — ideal for finding props, flags, or subsections
+- **Description & Section match**: medium weight
+- **Body excerpt match**: baseline match with a highlighted snippet centered around the first hit
+
+## Pagefind Search
+
+When your documentation grows beyond a couple hundred pages, switch to Pagefind without changing a single layout or component:
+
+<CodeGroup labels={["src/docs.config.ts", "package.json"]}>
+
+```ts
+export const docsConfig = createDocsConfig({
+  siteName: "Acme",
+  search: {
+    provider: "pagefind",
+    endpoint: "/pagefind/pagefind.js",
+    placeholder: "Search 500+ docs pages…",
+  },
+  navigation: [/* ... */],
+});
+```
+
+```json
+{
+  "scripts": {
+    "build": "astro build && npx pagefind --site dist"
+  }
+}
+```
+
+</CodeGroup>
+
+`DocsLayout` automatically attaches `data-pagefind-body` to `<main>`, `data-pagefind-meta="title"` to `<h1>`, and `data-pagefind-ignore` to breadcrumbs, copy buttons, and pagination footers so search results stay crisp and noise-free.
+
+<Callout variant="info" title="Exclude individual pages from search">
+  Add <code>pagefind: false</code> to frontmatter to skip Pagefind indexing for a specific page, or <code>noindex: true</code> to exclude it from both JSON search, Pagefind, and sitemaps.
+</Callout>
+
+## Disabling search
+
+To hide the search bar and disable keyboard shortcuts completely:
+
+```ts
+search: {
+  enabled: false,
+}
+```

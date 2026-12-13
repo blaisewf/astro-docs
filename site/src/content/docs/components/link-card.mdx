@@ -1,0 +1,72 @@
+---
+title: LinkCard
+description: Compact horizontal navigation card for cross-linking related guides, downloads, and external resources.
+section: Layout & Navigation
+order: 12
+---
+
+import {
+  CardGrid,
+  LinkCard,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+
+`LinkCard` is a single-row, high-density cross-reference card inspired by modern developer portals. It pairs cleanly with standalone "Next step" banners or inside a 2-column `<CardGrid>`.
+
+## Live demo
+
+<LinkCard
+  title="Explore CodeGroup"
+  description="Display multi-language or multi-package-manager snippets inside a unified tabbed shell with one-click copy."
+  href="/learn/components/code-group/"
+  badge="New in v0.3"
+/>
+
+<CardGrid cols={2}>
+  <LinkCard
+    title="Theming & Tokens"
+    description="Customize colors, typography, and corner radii."
+    href="/learn/theming/"
+  />
+  <LinkCard
+    title="View on npm"
+    description="Inspect package metadata, exports, and provenance."
+    href="https://www.npmjs.com/package/@blaisewf/astro-docs"
+    badge="npm"
+  />
+</CardGrid>
+
+## Usage
+
+```mdx
+import { LinkCard } from "@blaisewf/astro-docs/components";
+
+<LinkCard
+  title="Explore CodeGroup"
+  description="Multi-language snippets inside a unified tabbed shell."
+  href="/learn/components/code-group/"
+  badge="New in v0.3"
+/>
+```
+
+## Props
+
+<ParamField name="title" type="string" required>
+  Primary link title rendered in medium-weight foreground ink.
+</ParamField>
+
+<ParamField name="href" type="string" required>
+  Destination URL. External <code>http(s)://</code> and <code>mailto:</code> links are auto-detected.
+</ParamField>
+
+<ParamField name="description" type="string">
+  Optional muted subtitle rendered underneath the title.
+</ParamField>
+
+<ParamField name="badge" type="string">
+  Optional compact monospace pill shown right beside the title (e.g. <code>"New"</code>, <code>"3 min"</code>, <code>"Beta"</code>).
+</ParamField>
+
+<ParamField name="external" type="boolean">
+  Explicitly force external link icon and <code>target="_blank"</code> behavior.
+</ParamField>

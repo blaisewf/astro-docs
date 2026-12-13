@@ -3,9 +3,13 @@ import "../styles/landing.css";
 
 const REPO_URL = "https://github.com/blaisewf/astro-docs";
 const NPM_URL = "https://www.npmjs.com/package/@blaisewf/astro-docs";
-const RELEASE_URL = "https://github.com/blaisewf/astro-docs/releases/tag/v0.2.1";
+const RELEASE_URL = "https://github.com/blaisewf/astro-docs/releases/tag/v0.3.0";
 
 const componentChips = [
+  "CodeGroup",
+  "ApiEndpoint",
+  "ParamField",
+  "ResponseField",
   "Callout / Aside",
   "Tabs & TabItem",
   "Command",
@@ -17,9 +21,11 @@ const componentChips = [
   "Checklist",
   "Accordion",
   "Card & CardGrid",
+  "LinkCard",
+  "Badge & Kbd",
+  "Frame",
+  "Update",
   "Path & PathList",
-  "DocsNavigation",
-  "Copy Markdown",
 ];
 
 const snippets = [
@@ -103,7 +109,7 @@ export const GET = createSearchEndpoint(() => getCollection("docs"), {
     <title>@blaisewf/astro-docs — Editorial Open-Source Docs Engine for Astro 5+</title>
     <meta
       name="description"
-      content="Zero-dependency open-source documentation engine for Astro 5+ with 16+ MDX primitives, dual JSON or Pagefind ⌘K search, Schema.org JSON-LD, and native llms.txt export."
+      content="Zero-dependency open-source documentation engine for Astro 5+ with 25+ interactive MDX components, dual JSON or Pagefind ⌘K search, Schema.org JSON-LD, and native llms.txt export."
     />
     <meta name="theme-color" content="#0d0c0b" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -149,7 +155,7 @@ export const GET = createSearchEndpoint(() => getCollection("docs"), {
           <div class="hero-meta-row">
             <a href={RELEASE_URL} target="_blank" rel="noreferrer" class="issue-link">
               <span class="issue-dot" aria-hidden="true"></span>
-              <span>Release v0.2.1 · MIT Open Source · Provenance Verified ↗</span>
+              <span>Release v0.3.0 · MIT Open Source · Provenance Verified ↗</span>
             </a>
             <span>Astro 5+ Content Collections</span>
           </div>
@@ -163,8 +169,8 @@ export const GET = createSearchEndpoint(() => getCollection("docs"), {
             <div>
               <p class="hero-copy">
                 A zero-dependency documentation engine for open-source teams and technical
-                products. Ship a 3-column shell, 16+ MDX primitives, dual JSON or Pagefind
-                <code>⌘K</code> search, and <code>llms.txt</code> mirrors — with zero SaaS lock-in.
+                products. Ship a 3-column shell, 25+ interactive MDX components, dual JSON or
+                Pagefind <code>⌘K</code> search, and <code>llms.txt</code> mirrors — with zero SaaS lock-in.
               </p>
               <div class="hero-cta-row">
                 <a href="/learn/installation/" class="btn btn-vermilion btn-lg">Start Building →</a>
@@ -184,7 +190,7 @@ export const GET = createSearchEndpoint(() => getCollection("docs"), {
                 <div class="spec-lbl">Gzipped client JS runtime</div>
               </div>
               <div class="spec-cell">
-                <div class="spec-val">16+</div>
+                <div class="spec-val">25+</div>
                 <div class="spec-lbl">Zero-dep MDX primitives</div>
               </div>
               <div class="spec-cell">
@@ -473,10 +479,10 @@ export const GET = createSearchEndpoint(() => getCollection("docs"), {
 
             <article class="swiss-cell span-2">
               <div>
-                <h3>16+ accessible MDX &amp; Astro primitives</h3>
+                <h3>25+ accessible MDX &amp; Astro primitives</h3>
                 <p>
                   Import everything from <code>@blaisewf/astro-docs/components</code>. Inline SVG
-                  icons, responsive mobile breakpoints, and forced-colors high-contrast support.
+                  icons, multi-tab CodeGroups, API endpoint schemas, and forced-colors high-contrast support.
                 </p>
               </div>
               <div class="tag-cloud">

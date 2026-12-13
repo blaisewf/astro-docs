@@ -1,0 +1,72 @@
+---
+title: SvgDiagram
+description: Data-driven layered DAG architecture diagrams that automatically switch between desktop horizontal and mobile vertical SVG layouts.
+section: Code, Files & Diagrams
+order: 27
+---
+
+import {
+  ParamField,
+  SvgDiagram,
+} from "@blaisewf/astro-docs/components";
+
+`SvgDiagram` computes crisp, zero-runtime layered directed graphs directly at build time. Instead of shipping a 400 KB client diagramming library like Mermaid, it outputs two tailored `<svg>` viewBoxes: a **left-to-right horizontal flow on desktop** and a **top-to-bottom vertical flow on mobile** (`< 720px`) — both with full accessible `role="img"` descriptions and automatic text wrapping.
+
+## Live demo
+
+Resize your browser window (or view on a phone) to watch the diagram pivot automatically from horizontal to vertical:
+
+<SvgDiagram
+  title="Search Query Lifecycle"
+  description="Keyboard shortcut opens the native dialog, loads the chosen search provider, ranks matching documents, and navigates directly to the chosen anchor."
+  nodes={[
+    { id: "kbd", label: "⌘K / Ctrl+K", detail: "Opens native <dialog>", layer: 0 },
+    { id: "json", label: "JSON Index", detail: "search.json (<200 pages)", layer: 1 },
+    { id: "pf", label: "Pagefind WASM", detail: "Chunked (200+ pages)", layer: 1 },
+    { id: "rank", label: "Ranked List", detail: "Arrow ↑↓ + Enter nav", layer: 2 },
+  ]}
+  edges={[
+    { from: "kbd", to: "json" },
+    { from: "kbd", to: "pf" },
+    { from: "json", to: "rank" },
+    { from: "pf", to: "rank" },
+  ]}
+/>
+
+## Usage
+
+```mdx
+import { SvgDiagram } from "@blaisewf/astro-docs/components";
+
+<SvgDiagram
+  title="Request Pipeline"
+  description="Incoming requests pass through authentication before reaching the API router."
+  nodes={[
+    { id: "client", label: "Client SDK", detail: "HTTPS / WebSocket", layer: 0 },
+    { id: "auth", label: "Edge Auth", detail: "Bearer JWT check", layer: 1 },
+    { id: "api", label: "Core Router", detail: "Rate limit + dispatch", layer: 2 },
+  ]}
+  edges={[
+    { from: "client", to: "auth" },
+    { from: "auth", to: "api" },
+  ]}
+/>
+```
+
+## Props
+
+<ParamField name="title" type="string" required>
+  Diagram header rendered as <code>&lt;figcaption&gt;</code> and included in the SVG's accessible label.
+</ParamField>
+
+<ParamField name="description" type="string" required>
+  Plain-language summary rendered beneath the diagram and read to screen readers alongside all node labels.
+</ParamField>
+
+<ParamField name="nodes" type="DiagramNode[]" required>
+  Array of <code>&#123; id: string; label: string; detail?: string; layer?: number &#125;</code>. Nodes sharing the same <code>layer</code> stack in parallel within that column (desktop) or row (mobile).
+</ParamField>
+
+<ParamField name="edges" type="DiagramEdge[]" required>
+  Array of <code>&#123; from: string; to: string &#125;</code> pairs referencing node IDs, rendered as smooth cubic Bézier arrows.
+</ParamField>

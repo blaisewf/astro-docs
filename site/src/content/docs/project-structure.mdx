@@ -1,0 +1,110 @@
+---
+title: Project Structure
+description: Understand package subpath exports, content slug resolution, nested index pages, and multi-section organization.
+section: Getting Started
+order: 3
+---
+
+import {
+  Callout,
+  FileTree,
+  Path,
+  PathList,
+} from "@blaisewf/astro-docs/components";
+
+`@blaisewf/astro-docs` exposes clean, tree-shakeable ESM subpath exports so your Astro build only bundles what your pages actually import.
+
+## Package export map
+
+| Subpath | Purpose |
+| --- | --- |
+| `@blaisewf/astro-docs` | `createDocsConfig`, TypeScript types (`DocsConfig`, `DocGroup`, `DocsThemeTokens`, `FileTreeEntry`, `DiagramNode`, `DiagramEdge`), URL helpers (`docHrefFromId`, `normalizeBasePath`) |
+| `@blaisewf/astro-docs/layout` | `DocsLayout.astro` — the full 3-column responsive shell, topbar, mobile drawer, ToC, and search dialog |
+| `@blaisewf/astro-docs/components` | Barrel export of all 25+ zero-dependency Astro components (plus individual deep imports like `@blaisewf/astro-docs/components/CodeGroup.astro`) |
+| `@blaisewf/astro-docs/search` | `buildSearchIndex` and `createSearchEndpoint` for static `search.json` generation |
+| `@blaisewf/astro-docs/endpoints` | `createSitemapEndpoint` and `createRobotsEndpoint` for `sitemap.xml` and `robots.txt` |
+| `@blaisewf/astro-docs/readable-docs` | Post-build `generateReadableDocs()` generator for per-page `index.md`, `/llms.txt`, and `/llms-full.txt` |
+| `@blaisewf/astro-docs/code-theme` | High-contrast accessible Shiki theme (`codeTheme`) |
+| `@blaisewf/astro-docs/rehype-image-paragraphs` | Rehype plugin that unwraps standalone images from `<p>` tags |
+| `@blaisewf/astro-docs/styles` | Raw `docs.css` stylesheet (automatically imported by `DocsLayout`) |
+
+## Recommended folder conventions
+
+For larger documentation sites (20+ pages), mirror your sidebar categories with subdirectories inside `src/content/docs/`:
+
+<FileTree
+  title="Recommended Multi-Section Layout"
+  items={[
+    {
+      name: "src",
+      open: true,
+      children: [
+        { name: "docs.config.ts", description: "Single source of truth for navigation & theme" },
+        {
+          name: "content/docs",
+          open: true,
+          children: [
+            { name: "index.mdx", description: "Maps to {basePath}/" },
+            { name: "installation.mdx", description: "Maps to {basePath}/installation/" },
+            {
+              name: "components",
+              open: true,
+              highlighted: true,
+              children: [
+                { name: "index.mdx", description: "Maps to {basePath}/components/" },
+                { name: "callout.mdx", description: "Maps to {basePath}/components/callout/" },
+                { name: "code-group.mdx", description: "Maps to {basePath}/components/code-group/" },
+              ],
+            },
+            {
+              name: "api",
+              children: [
+                { name: "authentication.mdx", description: "Maps to {basePath}/api/authentication/" },
+                { name: "webhooks.mdx", description: "Maps to {basePath}/api/webhooks/" },
+              ],
+            },
+          ],
+        },
+        {
+          name: "pages",
+          open: true,
+          children: [
+            { name: "sitemap.xml.ts", description: "createSitemapEndpoint()" },
+            { name: "robots.txt.ts", description: "createRobotsEndpoint()" },
+          ],
+        },
+      ],
+    },
+  ]}
+/>
+
+## How URLs and Edit Links resolve
+
+`docHrefFromId(entry.id, basePath)` automatically strips file extensions (`.md`, `.mdx`) and trailing `/index` segments so directory indexes work cleanly:
+
+<PathList>
+  <Path value="src/content/docs/index.mdx" kind="file" description="Resolves to /learn/ (or / when basePath is '/')." />
+  <Path value="src/content/docs/components/index.mdx" kind="file" description="Resolves to /learn/components/ — Edit on GitHub automatically targets components/index.mdx." />
+  <Path value="src/content/docs/components/tabs.mdx" kind="file" description="Resolves to /learn/components/tabs/." />
+</PathList>
+
+<Callout variant="warning" title="Keep navigation hrefs aligned">
+  Previous/Next pagination and active sidebar highlighting compare the normalized URL of each entry against <code>config.navigation</code>. Include trailing slashes (e.g. <code>/learn/components/tabs/</code>) for crisp consistency.
+</Callout>
+
+## Named layout slots
+
+`DocsLayout.astro` exposes three optional named slots for injecting custom markup without forking the layout:
+
+| Slot | Where it renders | Common use |
+| --- | --- | --- |
+| `head` | Inside `<head>` right before `</head>` | Custom fonts, analytics scripts, extra meta tags |
+| `sidebar-footer` | Bottom of the desktop left sidebar | Version switcher, Discord badge, sponsor card |
+| `toc-footer` | Below the right-hand "On this page" callout | Feedback widget, release newsletter, status link |
+
+```astro
+<DocsLayout config={docsConfig} entry={entry} headings={headings}>
+  <link slot="head" rel="stylesheet" href="/custom-fonts.css" />
+  <Content />
+</DocsLayout>
+```

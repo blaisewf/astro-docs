@@ -1,0 +1,162 @@
+---
+title: Components Overview
+description: Browse all 25+ zero-dependency Astro & MDX components included in @blaisewf/astro-docs, complete with live interactive demos and props references.
+section: Layout & Navigation
+order: 10
+---
+
+import {
+  Badge,
+  Callout,
+  CardGrid,
+  LinkCard,
+} from "@blaisewf/astro-docs/components";
+
+Every component ships inside `@blaisewf/astro-docs/components` with **zero framework dependencies**. Interactive primitives (`CodeGroup`, `Tabs`, `Command`, `FileTree`, `ApiEndpoint`) use tiny native Custom Elements (`<docs-*>`) that progressively enhance cleanly even when JavaScript is disabled.
+
+```mdx
+import {
+  Callout,
+  Card,
+  CardGrid,
+  CodeGroup,
+  Tabs,
+  TabItem,
+  ApiEndpoint,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+```
+
+<Callout variant="tip" title="Barrel or deep imports">
+  You can import multiple components from <code>@blaisewf/astro-docs/components</code> or deep-import individual <code>.astro</code> files like <code>@blaisewf/astro-docs/components/CodeGroup.astro</code>.
+</Callout>
+
+## Layout & Navigation
+
+Structural cards, tabs, collapsible drawers, and media frames for organizing dense guides.
+
+<CardGrid cols={2}>
+  <LinkCard
+    title="Card & CardGrid"
+    description="Responsive 2-column and 3-column static or clickable feature cards with automatic external-link icons."
+    href="/learn/components/cards/"
+  />
+  <LinkCard
+    title="LinkCard"
+    description="Compact horizontal cross-reference banner with optional status badge and animated chevron."
+    href="/learn/components/link-card/"
+    badge="New"
+  />
+  <LinkCard
+    title="Tabs & TabItem"
+    description="Keyboard-accessible tabbed panels with ArrowLeft/ArrowRight navigation and URL hash deep-linking."
+    href="/learn/components/tabs/"
+  />
+  <LinkCard
+    title="Accordion & AccordionGroup"
+    description="Zero-JS semantic <details>/<summary> expandable sections for FAQs and troubleshooting."
+    href="/learn/components/accordion/"
+  />
+  <LinkCard
+    title="Frame"
+    description="Bordered visual showcase container for screenshots, diagrams, and interactive embeds with captions."
+    href="/learn/components/frame/"
+    badge="New"
+  />
+</CardGrid>
+
+## Content & Editorial
+
+Prose enhancers, visual status pills, decision tables, checklists, and release changelogs.
+
+<CardGrid cols={2}>
+  <LinkCard
+    title="Callout & Aside"
+    description="Left-accented admonition blocks in 4 semantic tones (info/note, tip, warning/caution, danger)."
+    href="/learn/components/callout/"
+  />
+  <LinkCard
+    title="Badge & Kbd"
+    description="Inline semantic status pills in 6 variants and crisp keycap keyboard shortcut combinations."
+    href="/learn/components/badge-and-kbd/"
+    badge="New"
+  />
+  <LinkCard
+    title="Steps"
+    description="Vertical numbered timeline that automatically styles ordered Markdown lists into guided tutorials."
+    href="/learn/components/steps/"
+  />
+  <LinkCard
+    title="Workflow"
+    description="Horizontal numbered pipeline strip for high-level lifecycle overviews with optional step links."
+    href="/learn/components/workflow/"
+  />
+  <LinkCard
+    title="Comparison"
+    description="Side-by-side decision matrix comparing two or more approaches with feature bullets and CTAs."
+    href="/learn/components/comparison/"
+  />
+  <LinkCard
+    title="Checklist"
+    description="Interactive browser-native verification checkboxes for release or setup procedures."
+    href="/learn/components/checklist/"
+  />
+  <LinkCard
+    title="Update (Changelog)"
+    description="Sticky-label release entry layout for product changelogs, migrations, and version announcements."
+    href="/learn/components/update/"
+    badge="New"
+  />
+</CardGrid>
+
+## Code, Files & Diagrams
+
+Developer-focused primitives for multi-language code snippets, shells, directory trees, and responsive SVGs.
+
+<CardGrid cols={2}>
+  <LinkCard
+    title="CodeGroup"
+    description="Multi-tabbed syntax-highlighted code blocks with keyboard navigation and one-click active-tab copy."
+    href="/learn/components/code-group/"
+    badge="New"
+  />
+  <LinkCard
+    title="Command"
+    description="Terminal-styled shell block for Bash, Zsh, Sh, PowerShell, and Cmd with clipboard feedback."
+    href="/learn/components/command/"
+  />
+  <LinkCard
+    title="FileTree"
+    description="Collapsible folder & file explorer with highlighted rows, inline annotations, and plain-text copy."
+    href="/learn/components/file-tree/"
+  />
+  <LinkCard
+    title="Path & PathList"
+    description="Inline folder and file path indicators with monospace typography and supporting descriptions."
+    href="/learn/components/path/"
+  />
+  <LinkCard
+    title="SvgDiagram"
+    description="Data-driven layered DAG architecture diagrams that automatically pivot between desktop horizontal and mobile vertical layouts."
+    href="/learn/components/svg-diagram/"
+  />
+</CardGrid>
+
+## API Reference
+
+Purpose-built components for REST, WebSocket, GraphQL, and SDK reference documentation.
+
+<CardGrid cols={2}>
+  <LinkCard
+    title="ApiEndpoint"
+    description="Color-coded HTTP/WS method badge (GET, POST, PUT, PATCH, DELETE, WS), {param} path highlighting, auth pill, and copy button."
+    href="/learn/components/api-endpoint/"
+    badge="New"
+  />
+  <LinkCard
+    title="ParamField & ResponseField"
+    description="Structured parameter and response schema rows with type badges, required/deprecated flags, defaults, and nested descriptions."
+    href="/learn/components/param-field/"
+    badge="New"
+  />
+</CardGrid>

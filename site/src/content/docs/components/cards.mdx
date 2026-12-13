@@ -1,0 +1,76 @@
+---
+title: Card & CardGrid
+description: Responsive 2-column and 3-column grids of static or interactive cards with automatic internal/external link icons.
+section: Layout & Navigation
+order: 11
+---
+
+import {
+  Card,
+  CardGrid,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+
+Use `Card` inside `CardGrid` to surface landing-page entry points, feature summaries, or related guides. When `href` is provided, `Card` renders as an accessible `<a>` element with subtle elevation and accent border transitions on hover; otherwise it renders as a static `<section>`.
+
+## Live demo (2-column clickable grid)
+
+<CardGrid cols={2}>
+  <Card title="Installation Guide" href="/learn/installation/">
+    Install <code>@blaisewf/astro-docs</code> and configure Content Collections in under three minutes.
+  </Card>
+  <Card title="GitHub Repository" href="https://github.com/blaisewf/astro-docs">
+    External URLs automatically switch to the top-right external arrow icon and open safely in a new tab.
+  </Card>
+</CardGrid>
+
+## Live demo (3-column static feature cards)
+
+<CardGrid cols={3}>
+  <Card title="Static HTML">
+    Compiles cleanly to static files with zero server runtime required.
+  </Card>
+  <Card title="Accessible by default">
+    Keyboard focus rings, semantic headings, and native dialog controls everywhere.
+  </Card>
+  <Card title="Themeable">
+    Override any surface, border, radius, or accent via typed config tokens.
+  </Card>
+</CardGrid>
+
+## Usage
+
+```mdx
+import { Card, CardGrid } from "@blaisewf/astro-docs/components";
+
+<CardGrid cols={2}>
+  <Card title="Installation Guide" href="/learn/installation/">
+    Install @blaisewf/astro-docs and configure Content Collections.
+  </Card>
+  <Card title="GitHub Repository" href="https://github.com/blaisewf/astro-docs">
+    External links open in a new tab with rel="noreferrer".
+  </Card>
+</CardGrid>
+```
+
+## Props
+
+### `CardGrid`
+
+<ParamField name="cols" type="2 | 3" defaultValue="2">
+  Number of columns on viewports <code>&ge; 640px</code> (<code>cols=&#123;3&#125;</code> switches to 3 columns at <code>&ge; 900px</code>). Always stacks cleanly to 1 column on narrow phones.
+</ParamField>
+
+### `Card`
+
+<ParamField name="title" type="string" required>
+  Card heading text rendered at the top of the card.
+</ParamField>
+
+<ParamField name="href" type="string">
+  Optional link URL. When omitted, the card renders as a non-interactive <code>&lt;section&gt;</code>.
+</ParamField>
+
+<ParamField name="icon" type='"arrow-right" | "external-link" | "none"'>
+  Overrides the automatic corner icon. Defaults to <code>"external-link"</code> for <code>http(s)://</code> URLs, <code>"arrow-right"</code> for internal links, and <code>"none"</code> for static cards.
+</ParamField>

@@ -1,0 +1,136 @@
+---
+interface Props {
+  /** Tab labels matching the order of fenced code blocks inside <CodeGroup>. */
+  labels?: string[];
+}
+
+const { labels } = Astro.props;
+---
+
+<docs-code-group
+  class="adocs-code-group"
+  data-labels={labels ? JSON.stringify(labels) : undefined}
+>
+  <div class="adocs-code-group-bar" hidden>
+    <div class="adocs-code-group-tabs" role="tablist" aria-label="Code examples"></div>
+    <button type="button" class="adocs-copy-btn" data-cg-copy aria-label="Copy active code block">
+      <span data-copy-label>Copy</span>
+    </button>
+  </div>
+  <div class="adocs-code-group-panels">
+    <slot />
+  </div>
+  <span class="adocs-sr-only" role="status"></span>
+</docs-code-group>
+
+<script>
+  class DocsCodeGroup extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = "true";
+
+      const bar = this.querySelector<HTMLElement>(".adocs-code-group-bar");
+      const tabList = this.querySelector<HTMLElement>(".adocs-code-group-tabs");
+      const copyBtn = this.querySelector<HTMLButtonElement>("[data-cg-copy]");
+      const copyLabel = copyBtn?.querySelector<HTMLElement>("[data-copy-label]");
+      const status = this.querySelector<HTMLElement>("[role='status']");
+      const container = this.querySelector<HTMLElement>(".adocs-code-group-panels");
+      if (!bar || !tabList || !container) return;
+
+      // Support either raw <pre> blocks or already-wrapped .adocs-code-wrap blocks
+      const blocks = Array.from(container.children).filter(
+        (el): el is HTMLElement =>
+          el.tagName === "PRE" || el.classList.contains("adocs-code-wrap") || el.querySelector("pre") !== null,
+      );
+      if (blocks.length === 0) return;
+
+      let customLabels: string[] = [];
+      try {
+        if (this.dataset.labels) customLabels = JSON.parse(this.dataset.labels);
+      } catch {
+        customLabels = [];
+      }
+
+      bar.hidden = false;
+      const uid = `adocs-cg-${Math.random().toString(36).slice(2, 9)}`;
+      let activeIndex = 0;
+
+      const getPre = (block: HTMLElement): HTMLElement | null =>
+        block.tagName === "PRE" ? block : block.querySelector("pre");
+
+      const activate = (index: number, focus = false) => {
+        activeIndex = index;
+        blocks.forEach((block, i) => {
+          block.hidden = i !== index;
+          const tab = tabList.children[i] as HTMLButtonElement | undefined;
+          if (!tab) return;
+          tab.setAttribute("aria-selected", String(i === index));
+          tab.tabIndex = i === index ? 0 : -1;
+          if (focus && i === index) tab.focus();
+        });
+      };
+
+      blocks.forEach((block, index) => {
+        const pre = getPre(block);
+        // Mark pre so the global code-bar script doesn't double-wrap it
+        if (pre) pre.classList.add("adocs-command-code");
+        // If already wrapped by global script, unwrap its inner bar
+        const innerBar = block.querySelector<HTMLElement>(":scope > .adocs-code-bar");
+        if (innerBar) innerBar.hidden = true;
+
+        const label =
+          customLabels[index] ||
+          block.dataset.label ||
+          pre?.dataset.language ||
+          `Tab ${index + 1}`;
+
+        block.id = `${uid}-panel-${index}`;
+        block.setAttribute("role", "tabpanel");
+        block.setAttribute("aria-labelledby", `${uid}-tab-${index}`);
+
+        const tab = document.createElement("button");
+        tab.type = "button";
+        tab.id = `${uid}-tab-${index}`;
+        tab.textContent = label;
+        tab.setAttribute("role", "tab");
+        tab.setAttribute("aria-controls", block.id);
+        tab.addEventListener("click", () => activate(index));
+        tab.addEventListener("keydown", (event) => {
+          let next = index;
+          if (event.key === "ArrowRight") next = (index + 1) % blocks.length;
+          else if (event.key === "ArrowLeft")
+            next = (index - 1 + blocks.length) % blocks.length;
+          else if (event.key === "Home") next = 0;
+          else if (event.key === "End") next = blocks.length - 1;
+          else return;
+          event.preventDefault();
+          activate(next, true);
+        });
+        tabList.append(tab);
+      });
+
+      activate(0);
+
+      let reset: ReturnType<typeof setTimeout> | undefined;
+      copyBtn?.addEventListener("click", async () => {
+        clearTimeout(reset);
+        const pre = getPre(blocks[activeIndex]);
+        const code = pre?.querySelector("code")?.textContent ?? pre?.textContent ?? "";
+        try {
+          await navigator.clipboard.writeText(code.trimEnd());
+          if (copyLabel) copyLabel.textContent = "Copied";
+          if (status) status.textContent = "Code copied.";
+        } catch {
+          if (copyLabel) copyLabel.textContent = "Failed";
+        }
+        reset = setTimeout(() => {
+          if (copyLabel) copyLabel.textContent = "Copy";
+          if (status) status.textContent = "";
+        }, 1800);
+      });
+    }
+  }
+  if (!customElements.get("docs-code-group")) {
+    customElements.define("docs-code-group", DocsCodeGroup);
+  }
+</script>

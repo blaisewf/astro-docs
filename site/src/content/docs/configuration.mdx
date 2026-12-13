@@ -1,0 +1,159 @@
+---
+title: Configuration (DocsConfig)
+description: Complete typed reference for createDocsConfig(), navigation groups, header actions, search providers, SEO, and readableDocs.
+section: Core Architecture
+order: 4
+---
+
+import {
+  Callout,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+
+Every aspect of `DocsLayout` is configured through a single typed object created with `createDocsConfig()`. Pass that object to `<DocsLayout config={docsConfig} ... />` in your Astro route files.
+
+## Full example
+
+```ts
+import { createDocsConfig } from "@blaisewf/astro-docs";
+
+export const docsConfig = createDocsConfig({
+  siteName: "Acme",
+  badge: "v2.0",
+  lang: "en",
+  basePath: "/docs",
+  homeHref: "/",
+  logo: { src: "/logo.svg", alt: "Acme", width: 24, height: 24 },
+  search: {
+    provider: "json",
+    endpoint: "/docs/search.json",
+    placeholder: "Search guides, API, and SDK…",
+  },
+  seo: {
+    siteUrl: "https://docs.acme.dev",
+    ogImage: "/og.png",
+    publisherName: "Acme Corp",
+    sitemapPath: "/sitemap.xml",
+    structuredData: true,
+  },
+  readableDocs: {
+    llmsTxtPath: "/llms.txt",
+    showFooterLink: true,
+  },
+  editUrlBase: "https://github.com/acme/docs/edit/main/src/content/docs",
+  defaultFileExtension: ".mdx",
+  footerNote: "MIT License · Acme Docs",
+  headerLinks: [
+    { label: "GitHub", href: "https://github.com/acme/acme", icon: "github", desktopOnly: true },
+    { label: "Get Started", href: "/docs/installation/", primary: true },
+  ],
+  navigation: [
+    {
+      title: "Getting Started",
+      items: [
+        { label: "Introduction", href: "/docs/" },
+        { label: "Installation", href: "/docs/installation/", badge: "New" },
+      ],
+    },
+  ],
+});
+```
+
+## Core options
+
+<ParamField name="siteName" type="string" required>
+  Project or product name displayed in the top navigation bar and appended to document <code>&lt;title&gt;</code> tags.
+</ParamField>
+
+<ParamField name="navigation" type="DocGroup[]" required>
+  Ordered array of sidebar groups (<code>&#123; title, items: DocLink[] &#125;</code>). Internal links automatically drive the active-link indicator, breadcrumbs, and Previous / Next pagination cards.
+</ParamField>
+
+<ParamField name="badge" type="string" defaultValue='"Docs"'>
+  Compact pill rendered beside <code>siteName</code> that links to the documentation home page. Pass <code>""</code> to hide the pill completely.
+</ParamField>
+
+<ParamField name="basePath" type="string" defaultValue='"/docs"'>
+  URL prefix where documentation lives. Use <code>"/"</code> for a dedicated docs subdomain, or <code>"/learn"</code> / <code>"/docs"</code> when embedded inside a larger Astro site.
+</ParamField>
+
+<ParamField name="homeHref" type="string" defaultValue='"/"'>
+  Destination when clicking the brand logo in the header.
+</ParamField>
+
+<ParamField name="lang" type="string" defaultValue='"en"'>
+  HTML <code>lang</code> attribute and Schema.org <code>inLanguage</code> metadata value.
+</ParamField>
+
+<ParamField name="logo" type="{ src: string; alt?: string; width?: number; height?: number }">
+  Optional SVG or raster logo rendered before <code>siteName</code>. Also used as the fallback favicon unless <code>favicon</code> is specified.
+</ParamField>
+
+<ParamField name="favicon" type="string">
+  Explicit favicon URL emitted as <code>&lt;link rel="icon"&gt;</code>.
+</ParamField>
+
+<ParamField name="headerLinks" type="DocHeaderLink[]">
+  Right-aligned header actions. Supports <code>primary</code> (high-contrast CTA button), <code>desktopOnly</code> (hidden below <code>640px</code> to keep the mobile topbar clean), <code>external</code>, and <code>icon</code> (<code>"external" | "download" | "github"</code>).
+</ParamField>
+
+<ParamField name="sidebarFooterLinks" type="DocHeaderLink[]">
+  Compact links anchored at the bottom of both the desktop sidebar and the mobile navigation drawer.
+</ParamField>
+
+<ParamField name="tocCallout" type="DocsTocCallout">
+  Optional callout card rendered beneath the right-hand "On this page" table of contents (<code>title</code>, <code>body?</code>, <code>href?</code>, <code>linkLabel?</code>, <code>external?</code>).
+</ParamField>
+
+## Authoring & Footer options
+
+<ParamField name="editUrlBase" type="string">
+  Base URL for the "Edit this page on GitHub" footer link. Automatically detects <code>.md</code> vs <code>.mdx</code> and nested <code>index.mdx</code> files from Astro 5's <code>entry.filePath</code>.
+</ParamField>
+
+<ParamField name="defaultFileExtension" type='".md" | ".mdx"' defaultValue='".md"'>
+  Fallback file extension when <code>entry.filePath</code> is unavailable.
+</ParamField>
+
+<ParamField name="footerNote" type="string">
+  Small monospace metadata note aligned to the right side of the article footer.
+</ParamField>
+
+<ParamField name="loadDefaultFonts" type="boolean" defaultValue="true">
+  Loads Inter and JetBrains Mono from Google Fonts. Set to <code>false</code> when self-hosting fonts via the <code>head</code> slot.
+</ParamField>
+
+## Sub-configurations
+
+<ParamField name="search" type="DocsSearchConfig">
+  Configure search enablement, provider (<code>"json" | "pagefind"</code>), endpoint URL, placeholder, and empty/no-results strings. See <a href="/learn/search/">Search (JSON &amp; Pagefind)</a>.
+</ParamField>
+
+<ParamField name="seo" type="DocsSeoConfig">
+  Canonical URLs, OpenGraph/Twitter image cards, sitemap link tag, and Schema.org <code>WebSite</code> + <code>TechArticle</code> + <code>BreadcrumbList</code> JSON-LD. See <a href="/learn/seo-and-llms/">SEO, JSON-LD &amp; llms.txt</a>.
+</ParamField>
+
+<ParamField name="readableDocs" type="boolean | DocsReadableConfig">
+  Enables <code>&lt;link rel="alternate" type="text/markdown"&gt;</code>, <code>&lt;link rel="describedby" href="/llms.txt"&gt;</code>, the <strong>Copy Markdown</strong> header button, and the footer Markdown link.
+</ParamField>
+
+<ParamField name="theme" type="DocsThemeTokens">
+  Typed color, surface, border, typography, and radius overrides applied as inline CSS variables on <code>&lt;html&gt;</code>. See <a href="/learn/theming/">Theming &amp; CSS Tokens</a>.
+</ParamField>
+
+## Page frontmatter schema
+
+Each `.md` or `.mdx` document accepts the following frontmatter properties:
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | Yes | Page `<h1>` heading and `<title>` prefix |
+| `description` | `string` | Yes | Lead subtitle below `<h1>` and `<meta name="description">` |
+| `section` | `string` | No | Overrides the breadcrumb eyebrow (defaults to matching sidebar group title) |
+| `order` | `number` | No | Controls ordering in `search.json` |
+| `pagefind` | `boolean` | No | Set `false` to exclude a single page from Pagefind indexing |
+| `noindex` | `boolean` | No | Emits `<meta name="robots" content="noindex" />` and omits from sitemap/readable links |
+
+<Callout variant="tip" title="Zero-config breadcrumbs">
+  You do not need to duplicate <code>section</code> in every frontmatter block. If omitted, <code>DocsLayout</code> automatically looks up the sidebar group title matching the current page URL.
+</Callout>

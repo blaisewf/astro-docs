@@ -1,0 +1,58 @@
+---
+title: Checklist
+description: Interactive browser-native verification checkboxes for onboarding, hardware calibration, and release sign-offs.
+section: Content & Editorial
+order: 21
+---
+
+import {
+  Checklist,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+
+`Checklist` renders interactive native `<input type="checkbox">` rows styled with your `--adocs-accent` color — perfect for pre-flight verification lists, troubleshooting steps, and release checklists.
+
+## Live demo
+
+Click any item below to check it off:
+
+<Checklist
+  title="Production launch checklist"
+  helpText="Verify every item before tagging your release."
+  items={[
+    "Set siteUrl in docs.config.ts for canonical URLs and JSON-LD.",
+    "Verify /sitemap.xml, /robots.txt, and /llms.txt return HTTP 200.",
+    "Test ⌘K search and mobile navigation drawer at 390px viewport width.",
+    "Confirm zero console errors or broken links across all navigation groups.",
+  ]}
+/>
+
+## Usage
+
+```mdx
+import { Checklist } from "@blaisewf/astro-docs/components";
+
+<Checklist
+  title="Production launch checklist"
+  helpText="Verify every item before tagging your release."
+  items={[
+    "Set siteUrl in docs.config.ts.",
+    "Verify /sitemap.xml and /llms.txt return HTTP 200.",
+    "Test mobile layout at 390px.",
+  ]}
+/>
+```
+
+## Props
+
+<ParamField name="title" type="string" required>
+  Heading and accessible region label for the checklist card.
+</ParamField>
+
+<ParamField name="items" type="string[]" required>
+  Ordered list of verification statements rendered as interactive checkbox labels.
+</ParamField>
+
+<ParamField name="helpText" type="string" defaultValue='"Check these as you go. Progress stays on this page while it is open."'>
+  Optional muted helper caption shown beneath the checklist heading. Pass <code>""</code> to hide it.
+</ParamField>

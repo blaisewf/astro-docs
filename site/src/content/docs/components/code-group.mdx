@@ -1,0 +1,104 @@
+---
+title: CodeGroup
+description: Multi-tabbed syntax-highlighted code blocks with keyboard navigation, auto-detected language labels, and an active-tab Copy button.
+section: Code, Files & Diagrams
+order: 23
+---
+
+import {
+  Callout,
+  CodeGroup,
+  Kbd,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+
+`CodeGroup` merges multiple fenced Markdown code blocks into one sleek, tabbed code window — ideal for showing package managers (`npm` / `pnpm` / `bun`), multi-language SDK snippets (`TypeScript` / `Python` / `cURL`), or paired configuration files.
+
+It uses the native `<docs-code-group>` Web Component: switching tabs with mouse or <Kbd keys={["←"]} /> / <Kbd keys={["→"]} /> updates the visible `<pre>` and automatically binds the header **Copy** button to whichever code block is currently active.
+
+## Live demo — Package managers
+
+<CodeGroup labels={["npm", "pnpm", "bun"]}>
+
+```bash
+npm install @blaisewf/astro-docs @astrojs/mdx
+```
+
+```bash
+pnpm add @blaisewf/astro-docs @astrojs/mdx
+```
+
+```bash
+bun add @blaisewf/astro-docs @astrojs/mdx
+```
+
+</CodeGroup>
+
+## Live demo — Multi-language SDK request
+
+<CodeGroup labels={["TypeScript", "cURL", "Python"]}>
+
+```ts
+const response = await fetch("https://api.example.com/v1/projects/proj_01", {
+  headers: {
+    Authorization: `Bearer ${process.env.API_TOKEN}`,
+    Accept: "application/json",
+  },
+});
+
+const project = await response.json();
+console.log(project.status);
+```
+
+```bash
+curl -sS https://api.example.com/v1/projects/proj_01 \
+  -H "Authorization: Bearer $API_TOKEN" \
+  -H "Accept: application/json"
+```
+
+```python
+import os, requests
+
+res = requests.get(
+    "https://api.example.com/v1/projects/proj_01",
+    headers={"Authorization": f"Bearer {os.environ['API_TOKEN']}"},
+    timeout=10,
+)
+print(res.json()["status"])
+```
+
+</CodeGroup>
+
+## Usage
+
+Place standard fenced Markdown code blocks directly inside `<CodeGroup>` with blank lines between them. If you omit `labels`, `<docs-code-group>` automatically infers tab labels from each `<pre>` element's `data-language` attribute!
+
+````mdx
+import { CodeGroup } from "@blaisewf/astro-docs/components";
+
+<CodeGroup labels={["npm", "pnpm", "bun"]}>
+
+```bash
+npm install @blaisewf/astro-docs
+```
+
+```bash
+pnpm add @blaisewf/astro-docs
+```
+
+```bash
+bun add @blaisewf/astro-docs
+```
+
+</CodeGroup>
+````
+
+<Callout variant="info" title="No double copy buttons">
+  <code>docs.ts</code> automatically skips auto-wrapping fenced <code>&lt;pre&gt;</code> blocks inside <code>&lt;docs-code-group&gt;</code>, so you get one unified Copy button in the tab bar instead of duplicated controls.
+</Callout>
+
+## Props
+
+<ParamField name="labels" type="string[]">
+  Optional custom labels corresponding to each fenced code block in order (e.g. <code>["TypeScript", "cURL", "Python"]</code>). Falls back to each block's Shiki <code>data-language</code> attribute or <code>"Snippet N"</code>.
+</ParamField>

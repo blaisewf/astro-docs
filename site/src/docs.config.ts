@@ -2,7 +2,7 @@ import { createDocsConfig } from "@blaisewf/astro-docs";
 
 export const docsConfig = createDocsConfig({
   siteName: "astro-docs",
-  badge: "v0.2",
+  badge: "v0.3",
   basePath: "/learn",
   homeHref: "/",
   siteUrl: "https://docs.pascalaznar.tech",
@@ -10,13 +10,27 @@ export const docsConfig = createDocsConfig({
   search: {
     provider: "json",
     endpoint: "/learn/search.json",
-    placeholder: "Search guides, DocsConfig, theming, components…",
+    placeholder: "Search guides, components, DocsConfig, tokens…",
+  },
+  seo: {
+    siteUrl: "https://docs.pascalaznar.tech",
+    publisherName: "Pascal Aznar",
+    publisherUrl: "https://pascalaznar.tech",
+    sitemapPath: "/sitemap.xml",
+    structuredData: true,
+  },
+  readableDocs: {
+    llmsTxtPath: "/llms.txt",
+    showFooterLink: true,
+    footerLinkLabel: "Read as Markdown",
   },
   editUrlBase:
     "https://github.com/blaisewf/astro-docs/edit/main/site/src/content/docs",
-  footerNote: "MIT License · @blaisewf/astro-docs",
+  defaultFileExtension: ".mdx",
+  footerNote: "MIT License · @blaisewf/astro-docs v0.3",
   headerLinks: [
     { label: "Home", href: "/", desktopOnly: true },
+    { label: "Components", href: "/learn/components/", desktopOnly: true },
     {
       label: "GitHub",
       href: "https://github.com/blaisewf/astro-docs",
@@ -24,7 +38,18 @@ export const docsConfig = createDocsConfig({
       icon: "github",
       desktopOnly: true,
     },
-    { label: "Install", href: "/learn/installation/", primary: true },
+    { label: "Quick Start", href: "/learn/installation/", primary: true },
+  ],
+  sidebarFooterLinks: [
+    {
+      label: "npm package",
+      href: "https://www.npmjs.com/package/@blaisewf/astro-docs",
+      external: true,
+    },
+    {
+      label: "llms.txt",
+      href: "/llms.txt",
+    },
   ],
   navigation: [
     {
@@ -32,27 +57,63 @@ export const docsConfig = createDocsConfig({
       items: [
         { label: "Introduction", href: "/learn/" },
         { label: "Installation & Quick Start", href: "/learn/installation/" },
+        { label: "Project Structure", href: "/learn/project-structure/" },
       ],
     },
     {
-      title: "Customization",
+      title: "Core Architecture",
       items: [
         { label: "Configuration (DocsConfig)", href: "/learn/configuration/" },
         { label: "Theming & CSS Tokens", href: "/learn/theming/" },
-        { label: "Instant Offline Search", href: "/learn/search/" },
+        { label: "Search (JSON & Pagefind)", href: "/learn/search/" },
+        { label: "SEO, JSON-LD & llms.txt", href: "/learn/seo-and-llms/" },
+        { label: "Deployment", href: "/learn/deployment/" },
       ],
     },
     {
-      title: "Authoring & Shipping",
+      title: "Layout & Navigation",
       items: [
-        { label: "Components", href: "/learn/components/", badge: "16+" },
-        { label: "Deployment", href: "/learn/deployment/" },
+        { label: "Components Overview", href: "/learn/components/", badge: "25+" },
+        { label: "Card & CardGrid", href: "/learn/components/cards/" },
+        { label: "LinkCard", href: "/learn/components/link-card/", badge: "New" },
+        { label: "Tabs & TabItem", href: "/learn/components/tabs/" },
+        { label: "Accordion & Group", href: "/learn/components/accordion/" },
+        { label: "Frame", href: "/learn/components/frame/", badge: "New" },
+      ],
+    },
+    {
+      title: "Content & Editorial",
+      items: [
+        { label: "Callout & Aside", href: "/learn/components/callout/" },
+        { label: "Badge & Kbd", href: "/learn/components/badge-and-kbd/", badge: "New" },
+        { label: "Steps", href: "/learn/components/steps/" },
+        { label: "Workflow", href: "/learn/components/workflow/" },
+        { label: "Comparison", href: "/learn/components/comparison/" },
+        { label: "Checklist", href: "/learn/components/checklist/" },
+        { label: "Update (Changelog)", href: "/learn/components/update/", badge: "New" },
+      ],
+    },
+    {
+      title: "Code, Files & Diagrams",
+      items: [
+        { label: "CodeGroup", href: "/learn/components/code-group/", badge: "New" },
+        { label: "Command", href: "/learn/components/command/" },
+        { label: "FileTree", href: "/learn/components/file-tree/" },
+        { label: "Path & PathList", href: "/learn/components/path/" },
+        { label: "SvgDiagram", href: "/learn/components/svg-diagram/" },
+      ],
+    },
+    {
+      title: "API Reference",
+      items: [
+        { label: "ApiEndpoint", href: "/learn/components/api-endpoint/", badge: "New" },
+        { label: "ParamField & ResponseField", href: "/learn/components/param-field/", badge: "New" },
       ],
     },
   ],
   tocCallout: {
-    title: "Zero runtime dependencies",
-    body: "3.07 KB gzipped client JS with native <dialog> search, 16+ MDX primitives, and llms.txt export.",
+    title: "v0.3.0 · Zero runtime deps",
+    body: "25+ interactive MDX components, native <dialog> ⌘K search, Pagefind support, and built-in llms.txt export.",
     href: "https://github.com/blaisewf/astro-docs",
     linkLabel: "Star on GitHub →",
     external: true,

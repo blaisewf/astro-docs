@@ -1,0 +1,34 @@
+---
+interface Props {
+  name: string;
+  type: string;
+  /** Where the parameter lives (e.g. "path", "query", "body", "header", "prop"). */
+  location?: string;
+  required?: boolean;
+  deprecated?: boolean;
+  defaultValue?: string;
+}
+
+const {
+  name,
+  type,
+  location,
+  required = false,
+  deprecated = false,
+  defaultValue,
+} = Astro.props;
+---
+
+<div class="adocs-param">
+  <div class="adocs-param-head">
+    <code class="adocs-param-name">{name}</code>
+    <span class="adocs-param-type">{type}</span>
+    {location && <span class="adocs-badge" data-variant="neutral">{location}</span>}
+    {required && <span class="adocs-badge" data-variant="danger">required</span>}
+    {deprecated && <span class="adocs-badge" data-variant="warning">deprecated</span>}
+    {defaultValue !== undefined && (
+      <span class="adocs-param-default">default: <code>{defaultValue}</code></span>
+    )}
+  </div>
+  <div class="adocs-param-body"><slot /></div>
+</div>

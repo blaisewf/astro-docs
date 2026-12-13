@@ -1,0 +1,69 @@
+---
+title: Path & PathList
+description: Structured folder and file path callouts with clear icons, monospace paths, and supporting descriptions.
+section: Code, Files & Diagrams
+order: 26
+---
+
+import {
+  ParamField,
+  Path,
+  PathList,
+} from "@blaisewf/astro-docs/components";
+
+When you want to call out two or three critical file paths without rendering a full directory tree, wrap `Path` rows inside `PathList`.
+
+## Live demo
+
+<PathList>
+  <Path
+    value="src/docs.config.ts"
+    kind="file"
+    description="Central configuration for site name, navigation groups, search, SEO, and theme tokens."
+  />
+  <Path
+    value="src/content/docs/"
+    kind="folder"
+    description="Markdown and MDX documentation source files loaded via Astro 5 Content Collections."
+  />
+  <Path
+    value="dist/llms.txt"
+    kind="file"
+    description="Auto-generated AI-readable directory index produced by generateReadableDocs()."
+  />
+</PathList>
+
+## Usage
+
+```mdx
+import { Path, PathList } from "@blaisewf/astro-docs/components";
+
+<PathList>
+  <Path
+    value="src/docs.config.ts"
+    kind="file"
+    description="Central navigation and theme configuration."
+  />
+  <Path
+    value="src/content/docs/"
+    kind="folder"
+    description="Markdown and MDX documentation source files."
+  />
+</PathList>
+```
+
+## Props
+
+### `Path`
+
+<ParamField name="value" type="string" required>
+  Filesystem or repository path rendered in monospace typography.
+</ParamField>
+
+<ParamField name="kind" type='"folder" | "file"' defaultValue='"folder"'>
+  Selects the folder or document icon displayed in the left gutter.
+</ParamField>
+
+<ParamField name="description" type="string">
+  Optional muted explanation printed below the path value.
+</ParamField>

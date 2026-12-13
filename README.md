@@ -1,22 +1,27 @@
 # @blaisewf/astro-docs
 
-Zero-bloat, Fumadocs & Mintlify inspired documentation engine for **Astro 5+** Content Collections.
+Zero-dependency, editorial-grade documentation engine for **Astro 5+** Content Collections.
 
-Live showcase & documentation: https://docs.pascalaznar.tech
+- Live showcase & interactive documentation: **https://docs.pascalaznar.tech/learn/**
+- Package registry: **https://www.npmjs.com/package/@blaisewf/astro-docs**
 
 ## Features
 
-- **Zero runtime dependencies** — pure Astro components, scoped CSS variables, and lightweight vanilla TypeScript.
-- **3-column responsive shell** — sticky sidebar with active left indicator rail & scroll persistence, prose column with breadcrumbs & Previous/Next pagination, right-hand scroll-spy ToC, and a native `<dialog>` mobile drawer + `<noscript>` fallback.
-- **Dual search backends (`Ctrl K` / `⌘ K`)** — built-in zero-dependency JSON search (`createSearchEndpoint`) OR Pagefind (`search: { provider: "pagefind" }`), complete with `↑`/`↓`/`↵` keyboard navigation.
-- **16+ reusable MDX / Astro components** — `Callout` / `Aside`, `Card`, `CardGrid`, `Steps`, `Tabs` & `TabItem`, `Accordion` & `AccordionGroup`, `Command`, `FileTree`, `Path` & `PathList`, `Workflow`, `Comparison`, `Checklist`, and `SvgDiagram`.
-- **SEO & LLM-ready by default** — canonical URLs, OpenGraph/Twitter tags, Schema.org `WebSite` + `TechArticle` + `BreadcrumbList` JSON-LD, `createSitemapEndpoint`, `createRobotsEndpoint`, one-click **Copy Markdown**, and optional `generateReadableDocs` (`index.md`, `/llms.txt`, `/llms-full.txt`).
-- **Any mount path** — run as a dedicated docs domain (`basePath: "/"`) or embedded under `/docs` inside an existing marketing site.
+- **Zero runtime dependencies** — pure `.astro` components, scoped `--adocs-*` CSS custom properties (ad-blocker safe), and tiny native Web Components (~3 KB gzipped).
+- **3-column responsive shell** — sticky left navigation with active rail & scroll persistence, 760px prose column with breadcrumbs & Previous/Next pagination, sticky right-hand scroll-spy ToC, and a native `<dialog>` mobile drawer + `<noscript>` fallback.
+- **Dual search backends (`Ctrl K` / `⌘ K`)** — built-in zero-dependency static JSON search (`createSearchEndpoint`) OR Pagefind (`search: { provider: "pagefind" }`) with full `↑` / `↓` / `↵` / `Esc` keyboard navigation.
+- **25+ interactive MDX & Astro components**:
+  - **Layout & Navigation**: `Card`, `CardGrid`, `LinkCard`, `Tabs`, `TabItem`, `Accordion`, `AccordionGroup`, `Frame`, `DocsNavigation`
+  - **Content & Editorial**: `Callout`, `Aside`, `Badge`, `Kbd`, `Steps`, `Workflow`, `Comparison`, `Checklist`, `Update`
+  - **Code, Files & Diagrams**: `CodeGroup`, `Command`, `FileTree`, `Path`, `PathList`, `SvgDiagram`
+  - **API Reference**: `ApiEndpoint`, `ParamField`, `ResponseField`
+- **SEO & AI-agent ready** — canonical links, OpenGraph/Twitter tags, Schema.org `WebSite` + `TechArticle` + `BreadcrumbList` JSON-LD, `createSitemapEndpoint`, `createRobotsEndpoint`, one-click **Copy Markdown**, and `generateReadableDocs()` (`index.md`, `/llms.txt`, `/llms-full.txt`).
+- **Any mount path** — run as a dedicated docs domain (`basePath: "/"`) or embedded under `/docs` or `/learn` inside an existing site.
 
 ## Quick Start
 
 ```bash
-npm install @blaisewf/astro-docs
+npm install @blaisewf/astro-docs @astrojs/mdx
 ```
 
 ### 1. Define `src/docs.config.ts`
@@ -29,6 +34,8 @@ export const docsConfig = createDocsConfig({
   badge: "Docs",
   basePath: "/docs",
   siteUrl: "https://docs.acme.dev",
+  search: { provider: "json", endpoint: "/docs/search.json" },
+  readableDocs: true,
   navigation: [
     {
       title: "Getting Started",
@@ -56,10 +63,12 @@ import { docsConfig } from "../../docs.config";
 
 export async function getStaticPaths() {
   const entries = await getCollection("docs");
-  return entries.map((entry) => ({
-    params: { slug: entry.id === "index" ? undefined : entry.id },
-    props: { entry },
-  }));
+  return entries
+    .filter((entry) => entry.id !== "index")
+    .map((entry) => ({
+      params: { slug: entry.id.replace(/\/index$/, "") },
+      props: { entry },
+    }));
 }
 
 const { entry } = Astro.props;
@@ -94,23 +103,34 @@ search: { provider: "pagefind" }
 import {
   Accordion,
   AccordionGroup,
+  ApiEndpoint,
   Aside,
+  Badge,
   Callout,
   Card,
   CardGrid,
   Checklist,
+  CodeGroup,
   Command,
   Comparison,
   FileTree,
+  Frame,
+  Kbd,
+  LinkCard,
+  ParamField,
   Path,
   PathList,
+  ResponseField,
   Steps,
   SvgDiagram,
-  Tabs,
   TabItem,
+  Tabs,
+  Update,
   Workflow,
 } from "@blaisewf/astro-docs/components";
 ```
+
+Explore live interactive demos and prop tables for every component at **https://docs.pascalaznar.tech/learn/components/**.
 
 ## Optional LLM / Readable Markdown Export
 
@@ -123,6 +143,7 @@ const result = await generateReadableDocs({
   distDir: fileURLToPath(new URL("../dist/", import.meta.url)),
   siteTitle: "Acme Documentation",
   summary: "Guides and API reference for Acme.",
+  basePath: "/docs",
 });
 console.log(`Generated ${result.count} Markdown pages, llms.txt, and llms-full.txt.`);
 ```

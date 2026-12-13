@@ -1,0 +1,155 @@
+---
+title: Theming & CSS Tokens
+description: Customize surfaces, typography, borders, radii, and accent colors using DocsConfig.theme or --adocs-* CSS custom properties.
+section: Core Architecture
+order: 5
+---
+
+import {
+  Callout,
+  CodeGroup,
+  Tabs,
+  TabItem,
+} from "@blaisewf/astro-docs/components";
+
+`@blaisewf/astro-docs` ships with a crisp dark palette designed for long technical reading sessions, and exposes every design token via CSS custom properties prefixed with `--adocs-*`.
+
+## Configuring via `DocsConfig.theme`
+
+The fastest way to match your brand is passing the typed `theme` object in `src/docs.config.ts`. `DocsLayout` injects these tokens directly onto `<html class="adocs-root">`:
+
+```ts
+export const docsConfig = createDocsConfig({
+  siteName: "astro-docs",
+  navigation: [/* ... */],
+  theme: {
+    bg: "#0d0c0b",
+    surface: "#141311",
+    surfaceElevated: "#1c1a17",
+    border: "rgba(244, 241, 234, 0.09)",
+    borderStrong: "rgba(244, 241, 234, 0.16)",
+    text: "#f4f1ea",
+    textBody: "#d6d0c4",
+    textMuted: "#9a9387",
+    textSubtle: "#6e685f",
+    accent: "#ff5a1f",
+    accentSoft: "rgba(255, 90, 31, 0.12)",
+    accentText: "#fffaf5",
+    radius: "8px",
+  },
+});
+```
+
+## Complete CSS token reference
+
+| `theme` key | CSS custom property | Default value | Role |
+| --- | --- | --- | --- |
+| `bg` | `--adocs-bg` | `#09090b` | Page canvas background |
+| `surface` | `--adocs-surface` | `#111114` | Cards, callouts, code blocks, dialogs |
+| `surfaceElevated` | `--adocs-surface-elevated` | `#18181c` | Hover surfaces, headers, nested panels |
+| `border` | `--adocs-border` | `rgba(255, 255, 255, 0.08)` | Subtle hairlines & structural dividers |
+| `borderStrong` | `--adocs-border-strong` | `rgba(255, 255, 255, 0.15)` | Interactive borders & active inputs |
+| `text` | `--adocs-text` | `#fafafa` | Headings, active nav items, strong text |
+| `textBody` | `--adocs-text-body` | `#d4d4d8` | Primary body prose |
+| `textMuted` | `--adocs-text-muted` | `#a1a1aa` | Descriptions, metadata, table headers |
+| `textSubtle` | `--adocs-text-subtle` | `#71717a` | Eyebrows, muted captions, placeholders |
+| `accent` | `--adocs-accent` | `#fafafa` | Primary CTA, active borders, step badges |
+| `accentSoft` | `--adocs-accent-soft` | `rgba(255, 255, 255, 0.08)` | Active nav pill & soft badge fill |
+| `accentText` | `--adocs-accent-text` | `#09090b` | Foreground text on solid `--adocs-accent` |
+| `calloutAccent` | `--adocs-callout` | `#3b82f6` | Default info/note callout accent |
+| `radius` | `--adocs-radius` | `8px` | Corner radius for cards, tabs, and inputs |
+| `fontSans` | `--adocs-font-sans` | `Inter, system-ui, …` | UI and prose font stack |
+| `fontMono` | `--adocs-font-mono` | `JetBrains Mono, …` | Code blocks, paths, badges, and shortcuts |
+| `headerHeight` | `--adocs-header-h` | `56px` | Sticky header height & scroll anchor offset |
+
+## Starter palette presets
+
+<Tabs>
+  <TabItem label="Swiss Editorial (Ink & Vermilion)">
+    The palette powering this site — warm charcoal paper, cream ink, and high-energy vermilion accents.
+    ```ts
+    theme: {
+      bg: "#0d0c0b",
+      surface: "#141311",
+      surfaceElevated: "#1c1a17",
+      border: "rgba(244, 241, 234, 0.09)",
+      text: "#f4f1ea",
+      textBody: "#d6d0c4",
+      textMuted: "#9a9387",
+      accent: "#ff5a1f",
+      accentSoft: "rgba(255, 90, 31, 0.12)",
+      accentText: "#fffaf5",
+      radius: "8px",
+    }
+    ```
+  </TabItem>
+  <TabItem label="Monochrome Precision">
+    Zero-hue neutral obsidian for developer tools, hardware utilities, and CLIs.
+    ```ts
+    theme: {
+      bg: "#09090b",
+      surface: "#111114",
+      surfaceElevated: "#18181c",
+      accent: "#fafafa",
+      accentSoft: "rgba(255, 255, 255, 0.08)",
+      accentText: "#09090b",
+      radius: "8px",
+    }
+    ```
+  </TabItem>
+  <TabItem label="Deep Cobalt">
+    Cool slate surfaces with crisp electric-blue highlights for API and infrastructure platforms.
+    ```ts
+    theme: {
+      bg: "#070b14",
+      surface: "#0d1322",
+      surfaceElevated: "#141d31",
+      border: "rgba(148, 163, 184, 0.14)",
+      text: "#f8fafc",
+      textBody: "#cbd5e1",
+      textMuted: "#94a3b8",
+      accent: "#38bdf8",
+      accentSoft: "rgba(56, 189, 248, 0.12)",
+      accentText: "#04101d",
+      radius: "8px",
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+## Self-hosting custom fonts
+
+Disable Google Fonts in `docs.config.ts` and inject your own `@font-face` declarations via the `head` slot:
+
+<CodeGroup labels={["docs.config.ts", "Layout head slot"]}>
+
+```ts
+export const docsConfig = createDocsConfig({
+  siteName: "Acme",
+  loadDefaultFonts: false,
+  theme: {
+    fontSans: '"Satoshi", system-ui, sans-serif',
+    fontMono: '"Berkeley Mono", ui-monospace, monospace',
+  },
+  navigation: [/* ... */],
+});
+```
+
+```astro
+<DocsLayout config={docsConfig} entry={entry} headings={headings}>
+  <style slot="head" is:inline>
+    @font-face {
+      font-family: "Satoshi";
+      src: url("/fonts/satoshi.woff2") format("woff2");
+      font-display: swap;
+    }
+  </style>
+  <Content />
+</DocsLayout>
+```
+
+</CodeGroup>
+
+<Callout variant="info" title="Why the adocs- prefix matters">
+  Popular ad blockers ship EasyList cosmetic rules targeting class names like <code>.ad-body</code>, <code>.ad-header</code>, and <code>.ad-sidebar</code>. All classes and CSS variables in <code>@blaisewf/astro-docs</code> use the safe <code>adocs-</code> namespace so pages never render blank for visitors with content blockers enabled.
+</Callout>

@@ -1,0 +1,56 @@
+---
+title: Badge & Kbd
+description: Inline semantic status pills in six color tones and tactile keycap keyboard shortcut combinations.
+section: Content & Editorial
+order: 17
+---
+
+import {
+  Badge,
+  Kbd,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+
+`Badge` communicates lifecycle status, version labels, and capabilities inline inside headings, tables, or paragraphs. `Kbd` renders crisp tactile keycaps with automatic `+` separators for multi-key shortcuts.
+
+## Live demo — `Badge`
+
+<p style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+  <Badge variant="neutral">Neutral</Badge>
+  <Badge variant="accent">v0.3.0</Badge>
+  <Badge variant="info">Preview</Badge>
+  <Badge variant="success">Stable</Badge>
+  <Badge variant="warning">Beta</Badge>
+  <Badge variant="danger">Deprecated</Badge>
+</p>
+
+## Live demo — `Kbd`
+
+- Open instant search: <Kbd keys={["⌘", "K"]} /> on macOS or <Kbd keys={["Ctrl", "K"]} /> on Windows/Linux
+- Quick focus search from anywhere: <Kbd>/</Kbd>
+- Navigate search results: <Kbd keys={["↑"]} /> / <Kbd keys={["↓"]} /> then <Kbd keys={["↵"]} />
+- Save and reload preview: <Kbd keys={["Ctrl", "Shift", "R"]} />
+
+## Usage
+
+```mdx
+import { Badge, Kbd } from "@blaisewf/astro-docs/components";
+
+API status: <Badge variant="success">Stable</Badge> <Badge variant="accent">v2</Badge>
+
+Press <Kbd keys={["⌘", "K"]} /> to search or <Kbd>Esc</Kbd> to close.
+```
+
+## Props
+
+### `Badge`
+
+<ParamField name="variant" type='"neutral" | "accent" | "info" | "success" | "warning" | "danger"' defaultValue='"neutral"'>
+  Semantic color tone. <code>"accent"</code> inherits your configured <code>--adocs-accent</code> and <code>--adocs-accent-soft</code> theme tokens.
+</ParamField>
+
+### `Kbd`
+
+<ParamField name="keys" type="string[]">
+  Array of key labels joined automatically with subtle <code>+</code> separators (e.g. <code>keys=&#123;["⌘", "Shift", "P"]&#125;</code>). When omitted, renders its default <code>&lt;slot /&gt;</code> as a single keycap.
+</ParamField>

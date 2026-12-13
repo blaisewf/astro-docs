@@ -1,0 +1,23 @@
+---
+interface Props {
+  /** Release tag or version label (e.g. "v0.3.0"). */
+  label: string;
+  /** Optional release date (e.g. "Dec 13, 2026"). */
+  date?: string;
+  /** Optional short summary title for this release. */
+  description?: string;
+}
+
+const { label, date, description } = Astro.props;
+---
+
+<section class="adocs-update" aria-label={label}>
+  <div class="adocs-update-rail">
+    <span class="adocs-update-pill">{label}</span>
+    {date && <time class="adocs-update-date">{date}</time>}
+  </div>
+  <div class="adocs-update-body">
+    {description && <p class="adocs-update-lead">{description}</p>}
+    <slot />
+  </div>
+</section>

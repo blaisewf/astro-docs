@@ -1,0 +1,63 @@
+---
+title: Steps
+description: Vertical numbered timeline that transforms standard ordered Markdown lists into guided multi-step tutorials.
+section: Content & Editorial
+order: 18
+---
+
+import {
+  Steps,
+} from "@blaisewf/astro-docs/components";
+
+`Steps` uses pure CSS counters (`counter-reset: adocs-step`) and a vertical hairline track to turn any ordered Markdown list into a scannable, step-by-step guide — complete with nested headings, code blocks, and callouts.
+
+## Live demo
+
+<Steps>
+
+1. ### Create your configuration file
+
+   Define your project name, navigation groups, and theme overrides in `src/docs.config.ts`.
+
+   ```ts
+   import { createDocsConfig } from "@blaisewf/astro-docs";
+
+   export const docsConfig = createDocsConfig({
+     siteName: "Acme",
+     navigation: [],
+   });
+   ```
+
+2. ### Add Markdown or MDX pages
+
+   Place your content under `src/content/docs/`. Frontmatter `title` and `description` power page headers, search, and OpenGraph cards automatically.
+
+3. ### Build and preview locally
+
+   Run `npm run build && npm run preview` to verify static HTML output, `search.json`, and `sitemap.xml`.
+
+</Steps>
+
+## Usage
+
+Write a standard ordered Markdown list (`1.`, `2.`, `3.`) inside `<Steps>` with blank lines around the component tags so MDX parses the list properly:
+
+```mdx
+import { Steps } from "@blaisewf/astro-docs/components";
+
+<Steps>
+
+1. ### First step
+
+   Explain what the reader should do first.
+
+2. ### Second step
+
+   Include fenced code blocks or callouts indented by 3 spaces.
+
+</Steps>
+```
+
+## Props
+
+`Steps` takes no props — simply wrap an ordered Markdown list (`<ol>`) inside its default `<slot />`.

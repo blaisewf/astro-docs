@@ -1,0 +1,85 @@
+---
+title: FileTree
+description: Interactive collapsible directory tree with highlighted paths, inline annotations, and one-click plain-text copy.
+section: Code, Files & Diagrams
+order: 25
+---
+
+import {
+  FileTree,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+
+`FileTree` visualizes project scaffolds, build artifacts, and monorepo boundaries with collapsible native `<details>` folders, highlighted focus rows, inline file descriptions, and a **Copy** button that exports an indented plain-text directory listing.
+
+## Live demo
+
+<FileTree
+  title="astro-docs Workspace"
+  items={[
+    { name: "package.json", description: "Zero runtime dependencies, ESM subpath exports" },
+    {
+      name: "src",
+      open: true,
+      children: [
+        { name: "layouts/DocsLayout.astro", description: "3-column responsive shell", highlighted: true },
+        {
+          name: "components",
+          open: true,
+          children: [
+            { name: "CodeGroup.astro", description: "Multi-tab syntax-highlighted blocks", highlighted: true },
+            { name: "ApiEndpoint.astro", description: "HTTP/WS method + {param} path card" },
+            { name: "FileTree.astro", description: "Recursive collapsible explorer" },
+            { name: "SvgDiagram.astro", description: "Responsive desktop/mobile DAGs" },
+          ],
+        },
+        {
+          name: "lib",
+          children: [
+            { name: "search.ts", description: "Weighted static JSON search indexer" },
+            { name: "endpoints.ts", description: "sitemap.xml & robots.txt factories" },
+            { name: "readable-docs.mjs", description: "llms.txt & index.md generator" },
+          ],
+        },
+      ],
+    },
+  ]}
+/>
+
+## Usage
+
+```mdx
+import { FileTree } from "@blaisewf/astro-docs/components";
+
+<FileTree
+  title="Project Structure"
+  items={[
+    { name: "astro.config.mjs", description: "Astro + MDX config" },
+    {
+      name: "src",
+      open: true,
+      children: [
+        { name: "docs.config.ts", highlighted: true, description: "Docs settings" },
+        { name: "content/docs/index.mdx", description: "Home page" },
+      ],
+    },
+  ]}
+/>
+```
+
+## Props
+
+<ParamField name="items" type="FileTreeEntry[]" required>
+  Recursive array of entries. Each <code>FileTreeEntry</code> accepts:
+  <ul>
+    <li><code>name: string</code> — file or folder label</li>
+    <li><code>children?: FileTreeEntry[]</code> — when present, renders as a collapsible folder</li>
+    <li><code>open?: boolean</code> — expands the folder by default</li>
+    <li><code>highlighted?: boolean</code> — accents the row with a left indicator bar</li>
+    <li><code>description?: string</code> — inline muted annotation beside the entry</li>
+  </ul>
+</ParamField>
+
+<ParamField name="title" type="string" defaultValue='"File structure"'>
+  Header caption and accessible <code>aria-label</code> for the tree figure.
+</ParamField>
