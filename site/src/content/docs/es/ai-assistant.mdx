@@ -14,7 +14,7 @@ import {
 
 Cuando activas el componente de IA en `@blaisewf/astro-docs`, puedes elegir entre **dos modos integrados**:
 
-1. **IA local en el navegador (`runtime: "browser"`)** — **¡Activa en vivo en esta misma página!** Pulsa **✦ Preguntar a IA** abajo a la derecha (o <Kbd keys={["⌘", "I"]} />). Cero servidores, cero claves API y 100% privada: detecta automáticamente el hardware del usuario (**Chrome Built-in AI**, **WebGPU + FP16/FP32** vía WebLLM o **CPU/WASM** vía Transformers.js) y elige el modelo pequeño ideal (`SmolLM2 135M`, `SmolLM2 360M`, `Qwen2.5 0.5B` o `Qwen2.5 1.5B`), cacheándolo en el navegador y alimentándolo desde `/llms.txt` + `index.md`.
+1. **IA local en el navegador (`runtime: "browser"`)** — **¡Activa en vivo en esta misma página!** Pulsa **✦ Preguntar a IA** abajo a la derecha (o <Kbd keys={["⌘", "I"]} />). Cero servidores, cero claves API y 100% privada: detecta automáticamente el hardware del usuario (**Chrome Built-in AI**, **WebGPU + FP16/FP32** vía WebLLM o **CPU/WASM** vía Transformers.js) y elige el modelo pequeño ideal (`SmolLM2 135M`, `SmolLM2 360M`, `Qwen3 0.6B` o `Qwen3 1.7B`), cacheándolo en el navegador y alimentándolo desde `/llms.txt` + `index.md`.
 2. **IA en servidor del host (`runtime: "server"`)** — Quien aloja la documentación elige el **proveedor**, el **modelo** y su **clave API** en `createAiHandler()`, mientras que **las tools y el system prompt ya forman parte de la librería**:
 
 - **`list_docs()`**: lee `/llms.txt` para conocer el índice completo de páginas
@@ -48,7 +48,7 @@ import { createAiHandler } from "@blaisewf/astro-docs/ai";
 // El prompt maestro y las tools (list_docs, search_docs, read_doc_page) ya vienen integrados.
 export const POST = createAiHandler({
   provider: "openai", // "openai" | "anthropic" | "gemini" | "openrouter" | "groq" | "ollama" | "custom"
-  model: "gpt-4o-mini",
+  model: "gpt-6.1-terra", // o "claude-sonnet-5-5" | "gemini-4-hydrogen" | "qwen/qwen3.8-27b"
   apiKey: process.env.OPENAI_API_KEY,
   basePath: "/learn",
   allowedOrigins: ["https://docs.tudominio.com"],
@@ -63,7 +63,7 @@ export const docsConfig = createDocsConfig({
     endpoint: "/api/ai",
     position: "bottom-right", // "bottom-right" | "header" | "both"
     mode: "popover",          // "popover" | "drawer"
-    providerLabel: "GPT-4o mini",
+    providerLabel: "GPT-6.1 Terra",
     accent: "#ff5a1f",
     suggestedQuestions: [
       "¿Cómo instalo y configuro la búsqueda?",

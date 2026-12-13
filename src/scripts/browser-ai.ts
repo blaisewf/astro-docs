@@ -30,8 +30,8 @@ interface BuiltInLanguageModelApi {
   create?: (opts?: { systemPrompt?: string }) => Promise<BuiltInSession>;
 }
 
-const WEBLLM_CDN = "https://esm.run/@mlc-ai/web-llm@0.2.79";
-const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1";
+const WEBLLM_CDN = "https://esm.run/@mlc-ai/web-llm";
+const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3";
 
 export async function detectHardware(): Promise<HardwareProfile> {
   const nav = navigator as Navigator & {
@@ -142,9 +142,9 @@ export function selectBrowserModel(
       return {
         engine: "webllm",
         tier: "quality",
-        modelId: `Qwen2.5-1.5B-Instruct-${q}-MLC`,
-        label: "Qwen2.5 1.5B",
-        sizeLabel: hw.hasShaderF16 ? "~950 MB" : "~1.1 GB",
+        modelId: `Qwen3-1.7B-${q}-MLC`,
+        label: "Qwen3 1.7B",
+        sizeLabel: hw.hasShaderF16 ? "~1.0 GB" : "~1.2 GB",
         accelLabel: "WebGPU",
       };
     }
@@ -152,9 +152,9 @@ export function selectBrowserModel(
       return {
         engine: "webllm",
         tier: "balanced",
-        modelId: `Qwen2.5-0.5B-Instruct-${q}-MLC`,
-        label: "Qwen2.5 0.5B",
-        sizeLabel: hw.hasShaderF16 ? "~390 MB" : "~480 MB",
+        modelId: `Qwen3-0.6B-${q}-MLC`,
+        label: "Qwen3 0.6B",
+        sizeLabel: hw.hasShaderF16 ? "~420 MB" : "~510 MB",
         accelLabel: "WebGPU",
       };
     }
@@ -173,9 +173,9 @@ export function selectBrowserModel(
     return {
       engine: "transformers",
       tier: "balanced",
-      modelId: "onnx-community/Qwen2.5-0.5B-Instruct",
-      label: "Qwen2.5 0.5B (CPU)",
-      sizeLabel: "~350 MB",
+      modelId: "onnx-community/Qwen3-0.6B-ONNX",
+      label: "Qwen3 0.6B (CPU)",
+      sizeLabel: "~400 MB",
       accelLabel: "WASM CPU",
     };
   }

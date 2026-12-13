@@ -168,7 +168,7 @@ export interface DocsAiConfig {
   position?: "bottom-right" | "header" | "both";
   /** Panel layout: floating bottom-right "popover" (default for bottom-right) or full-height "drawer". */
   mode?: "popover" | "drawer";
-  /** Optional model/provider pill shown in the panel header (e.g. "GPT-4o mini", "On-Device AI"). */
+  /** Optional model/provider pill shown in the panel header (e.g. "GPT-6.1 Terra", "Claude Sonnet 5.5", "On-Device AI"). */
   providerLabel?: string;
   /** Label shown on the launcher button (defaults to localized ui.askAi). */
   buttonLabel?: string;

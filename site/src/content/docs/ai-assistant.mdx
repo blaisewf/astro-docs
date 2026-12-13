@@ -24,10 +24,10 @@ When enabled, `@blaisewf/astro-docs` renders a customizable floating **✦ Ask A
 
 1. **On-Device Browser AI (`runtime: "browser"`)** — **Live on this site right now!** Click **✦ Ask AI** in the bottom-right corner or press <Kbd keys={["⌘", "I"]} />. Zero server, zero API key, 100% private. Automatically detects the visitor's hardware (Chrome Built-in AI, WebGPU + FP16/FP32, RAM, mobile vs desktop) and selects the right tiny model:
    - **Chrome Built-in AI (Gemini Nano)** → `0 MB` download, instant
-   - **Desktop WebGPU (`>= 8 GB RAM`)** → `Qwen2.5 1.5B` (~950 MB, WebLLM WebGPU)
-   - **Laptop WebGPU (`4–8 GB RAM`)** → `Qwen2.5 0.5B` (~390 MB, WebLLM WebGPU)
+   - **Desktop WebGPU (`>= 8 GB RAM`)** → `Qwen3 1.7B` (~1.0 GB, WebLLM WebGPU)
+   - **Laptop WebGPU (`4–8 GB RAM`)** → `Qwen3 0.6B` (~420 MB, WebLLM WebGPU)
    - **Mobile WebGPU** → `SmolLM2 360M` (~220 MB, WebLLM WebGPU)
-   - **No WebGPU (any CPU/browser)** → `SmolLM2 135M` (~95 MB, Transformers.js WASM)
+   - **No WebGPU (any CPU/browser)** → `SmolLM2 135M` (~95 MB) or `Qwen3 0.6B` (~400 MB) via Transformers.js WASM
 2. **Host-Managed Server AI (`runtime: "server"`)** — You choose your **provider**, **model**, and **server-side API key** in `createAiHandler()`, while the library supplies the complete system prompt (`DOCS_AI_SYSTEM_PROMPT`) and **three built-in agentic docs tools**:
    - `list_docs()` — reads `/llms.txt` to inspect every page title, summary, and URL
    - `search_docs(query)` — searches your static `search.json` index for matching guides
@@ -59,14 +59,14 @@ export const docsConfig = createDocsConfig({
 
 ## Option B — Host-Managed Server AI (Your Provider & Key)
 
-| Provider (`provider`) | Example `model` | Host env var |
+| Provider (`provider`) | Example `model` (current) | Host env var |
 | --- | --- | --- |
-| `"openai"` | `"gpt-4o-mini"`, `"gpt-4o"`, `"o4-mini"` | `OPENAI_API_KEY` |
-| `"anthropic"` | `"claude-sonnet-4-20250514"`, `"claude-3-5-haiku-latest"` | `ANTHROPIC_API_KEY` |
-| `"gemini"` | `"gemini-2.5-flash"`, `"gemini-2.5-pro"` | `GEMINI_API_KEY` |
-| `"openrouter"` | `"openai/gpt-4o-mini"`, `"anthropic/claude-sonnet-4"` | `OPENROUTER_API_KEY` |
-| `"groq"` | `"llama-3.3-70b-versatile"` | `GROQ_API_KEY` |
-| `"ollama"` | `"llama3.2"`, `"qwen2.5-coder:7b"` | *(none needed locally)* |
+| `"openai"` | `"gpt-6.1-terra"`, `"gpt-6.2-sol"`, `"gpt-6-luna"`, `"gpt-6.3-astra"` | `OPENAI_API_KEY` |
+| `"anthropic"` | `"claude-sonnet-5-5"`, `"claude-haiku-5-5"`, `"claude-opus-5-5"` | `ANTHROPIC_API_KEY` |
+| `"gemini"` | `"gemini-4-hydrogen"`, `"gemini-4-neon"`, `"gemini-3.8-flash"` | `GEMINI_API_KEY` |
+| `"openrouter"` | `"openai/gpt-6.1-terra"`, `"anthropic/claude-sonnet-5-5"`, `"google/gemini-4-hydrogen"` | `OPENROUTER_API_KEY` |
+| `"groq"` | `"qwen/qwen3.8-27b"`, `"meta-llama/llama-4-scout-17b-16e-instruct"` | `GROQ_API_KEY` |
+| `"ollama"` | `"qwen3:4b"`, `"gemma4:e2b"`, `"qwen3:0.6b"` | *(none needed locally)* |
 | `"custom"` | Any OpenAI-compatible model + `baseUrl` | `AI_API_KEY` |
 
 ## Setup in 2 steps
@@ -84,7 +84,7 @@ export const docsConfig = createDocsConfig({
 
    export const POST = createAiHandler({
      provider: "openai",
-     model: "gpt-4o-mini",
+     model: "gpt-6.1-terra",
      apiKey: process.env.OPENAI_API_KEY,
      basePath: "/docs",
      allowedOrigins: ["https://docs.acme.dev"],
@@ -96,7 +96,7 @@ export const docsConfig = createDocsConfig({
 
    export const onRequestPost = createAiHandler({
      provider: "anthropic",
-     model: "claude-sonnet-4-20250514",
+     model: "claude-sonnet-5-5",
      apiKey: (env) => env?.ANTHROPIC_API_KEY,
      basePath: "/docs",
    });
@@ -108,7 +108,7 @@ export const docsConfig = createDocsConfig({
    export const prerender = false;
    export const POST = createAiHandler({
      provider: "gemini",
-     model: "gemini-2.5-flash",
+     model: "gemini-4-hydrogen",
      apiKey: process.env.GEMINI_API_KEY,
      basePath: "/docs",
    });
@@ -130,7 +130,7 @@ export const docsConfig = createDocsConfig({
        mode: "popover",          // "popover" (floating card) | "drawer" (side sheet)
        buttonLabel: "Ask AI",
        title: "Acme Docs Assistant",
-       providerLabel: "GPT-4o mini",
+       providerLabel: "GPT-6.1 Terra",
        accent: "#ff5a1f",
        suggestedQuestions: [
          "How do I install and configure search?",
@@ -157,7 +157,7 @@ export const docsConfig = createDocsConfig({
 </ParamField>
 
 <ParamField name="model" type="string" required>
-  Model ID for the chosen provider (e.g. <code>"gpt-4o-mini"</code>, <code>"claude-sonnet-4-20250514"</code>, <code>"gemini-2.5-flash"</code>).
+  Model ID for the chosen provider (e.g. <code>"gpt-6.1-terra"</code>, <code>"claude-sonnet-5-5"</code>, <code>"gemini-4-hydrogen"</code>, <code>"qwen/qwen3.8-27b"</code>).
 </ParamField>
 
 <ParamField name="apiKey" type="string | ((env) => string | undefined)" required>
@@ -219,7 +219,7 @@ export const docsConfig = createDocsConfig({
 </ParamField>
 
 <ParamField name="providerLabel" type="string">
-  Optional badge text shown beside the panel title (e.g. <code>"Claude Sonnet"</code>, <code>"GPT-4o mini"</code>).
+  Optional badge text shown beside the panel title (e.g. <code>"Claude Sonnet 5.5"</code>, <code>"GPT-6.1 Terra"</code>, <code>"Gemini 4 Hydrogen"</code>).
 </ParamField>
 
 <ParamField name="buttonLabel" type="string">

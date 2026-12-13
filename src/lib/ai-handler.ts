@@ -14,7 +14,7 @@ export interface DocsAiToolDefinition {
 export interface AiHandlerOptions {
   /** Required AI provider chosen by the docs host. */
   provider: DocsAiProviderId;
-  /** Required model ID for the chosen provider (e.g. "gpt-4o-mini", "claude-sonnet-4-20250514", "gemini-2.5-flash"). */
+  /** Required model ID for the chosen provider (e.g. "gpt-6.1-terra", "claude-sonnet-5-5", "gemini-4-hydrogen"). */
   model: string;
   /**
    * Required API key provided by the docs host (e.g. `process.env.OPENAI_API_KEY`).

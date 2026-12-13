@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 
-const VERSION = "0.8.0";
+const VERSION = "0.8.1";
 
 const c = {
   reset: "\x1b[0m",
@@ -45,7 +45,7 @@ ${c.bold}Options:${c.reset}
   --ai-browser         Include zero-key on-device browser AI (WebGPU / WASM auto-hardware)
   --ai                 Include host-managed server AI (requires --ai-provider & --ai-model)
   --ai-provider <id>   AI provider: openai | anthropic | gemini | openrouter | groq | ollama | custom
-  --ai-model <model>   AI model ID (e.g. gpt-4o-mini, claude-sonnet-4-20250514, gemini-2.5-flash)
+  --ai-model <model>   AI model ID (e.g. gpt-6.1-terra, claude-sonnet-5-5, gemini-4-hydrogen)
   --no-math            Disable built-in LaTeX/KaTeX math setup
   --no-llms            Disable llms.txt & index.md post-build generator
   --no-install         Skip running <pm> install
@@ -67,7 +67,7 @@ function parseArgs(argv) {
     ai: false,
     aiRuntime: "server",
     aiProvider: "openai",
-    aiModel: "gpt-4o-mini",
+    aiModel: "gpt-6.1-terra",
     llms: true,
     install: true,
     yes: false,
