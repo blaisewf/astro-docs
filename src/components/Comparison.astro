@@ -15,9 +15,9 @@ interface Props {
 const { title, options } = Astro.props;
 ---
 
-<section class="ad-comparison" aria-label={title}>
+<section class="adocs-comparison" aria-label={title}>
   {options.map((option) => (
-    <div class="ad-comparison-option">
+    <div class="adocs-comparison-option">
       <h3>{option.name}</h3>
       <p>{option.description}</p>
       <ul>
@@ -25,7 +25,7 @@ const { title, options } = Astro.props;
           <li>{point}</li>
         ))}
       </ul>
-      <a href={option.href} class="ad-comparison-action">
+      <a href={option.href} class="adocs-comparison-action">
         <span>{option.action}</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />

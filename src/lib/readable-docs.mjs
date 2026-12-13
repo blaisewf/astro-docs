@@ -23,7 +23,7 @@ function clean(node, canonical) {
       node.tagName,
     ) ||
     hasClass(node, "sr-only") ||
-    hasClass(node, "ad-sr-only") ||
+    hasClass(node, "adocs-sr-only") ||
     hasClass(node, "screenshot-enlarge") ||
     props.ariaHidden === "true" ||
     props.role === "status"
@@ -42,20 +42,20 @@ function clean(node, canonical) {
       node,
       (child) =>
         hasClass(child, "docs-path-description") ||
-        hasClass(child, "ad-path-description"),
+        hasClass(child, "adocs-path-description"),
     );
     return element("p", [
       element("code", [plain(props.dataPath ?? "")]),
       ...(description ? [plain(`: ${text(description)}`)] : []),
     ]);
   }
-  if (hasClass(node, "svg-diagram") || hasClass(node, "ad-diagram")) {
+  if (hasClass(node, "svg-diagram") || hasClass(node, "adocs-diagram")) {
     const title = find(node, (child) => child.tagName === "figcaption");
     const description = find(
       node,
       (child) =>
         hasClass(child, "svg-diagram-description") ||
-        hasClass(child, "ad-diagram-description"),
+        hasClass(child, "adocs-diagram-description"),
     );
     const svg = find(node, (child) => child.tagName === "svg");
     const nodes = svg?.children?.filter((child) => child.tagName === "g") ?? [];
@@ -155,7 +155,7 @@ export async function generateReadableDocs(options) {
       )?.properties.content ?? "";
     const content = find(
       tree,
-      (node) => hasClass(node, "prose") || hasClass(node, "ad-prose"),
+      (node) => hasClass(node, "prose") || hasClass(node, "adocs-prose"),
     );
 
     if (!canonical || !title || !content) {

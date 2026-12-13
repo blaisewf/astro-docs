@@ -5,26 +5,26 @@ section: Customization
 order: 4
 ---
 
-`@blaisewf/astro-docs` ships a self-contained stylesheet (`@blaisewf/astro-docs/styles.css`) scoped with `--ad-*` CSS custom properties. You can override tokens either in TypeScript via `DocsConfig.theme` or in your own CSS.
+`@blaisewf/astro-docs` ships a self-contained stylesheet (`@blaisewf/astro-docs/styles.css`) scoped with `--adocs-*` CSS custom properties. You can override tokens either in TypeScript via `DocsConfig.theme` or in your own CSS.
 
 ## Token reference
 
 | `DocsConfig.theme` key | CSS variable | Default | Role |
 | --- | --- | --- | --- |
-| `bg` | `--ad-bg` | `#08080a` | Page canvas background |
-| `surface` | `--ad-surface` | `#0e0e12` | Cards, inputs, table cells |
-| `surfaceElevated` | `--ad-surface-elevated` | `#141419` | Hover surfaces, badges, table headers |
-| `border` | `--ad-border` | `#1b1b21` | Structural 1px hairlines |
-| `borderStrong` | `--ad-border-strong` | `#2a2a35` | Control borders, code blocks, dialogs |
-| `text` | `--ad-text` | `#fafafa` | Headings, active nav, primary ink |
-| `textMuted` | `--ad-text-muted` | `#9b9ba6` | Secondary copy and descriptions |
-| `textSubtle` | `--ad-text-subtle` | `#71717a` | Kickers, section headers, captions |
-| `accent` | `--ad-accent` | `#ffffff` | Primary CTA background & focus ring |
-| `accentText` | `--ad-accent-text` | `#09090b` | Primary CTA ink |
-| `calloutAccent` | `--ad-callout` | `#fbbf24` | Default blockquote border accent |
-| `radius` | `--ad-radius` | `8px` | Consistent corner radius on all surfaces |
-| `fontSans` | `--ad-font-sans` | `Inter, system-ui, sans-serif` | UI & prose font stack |
-| `fontMono` | `--ad-font-mono` | `JetBrains Mono, ui-monospace` | Code, tables, kickers, badges |
+| `bg` | `--adocs-bg` | `#08080a` | Page canvas background |
+| `surface` | `--adocs-surface` | `#0e0e12` | Cards, inputs, table cells |
+| `surfaceElevated` | `--adocs-surface-elevated` | `#141419` | Hover surfaces, badges, table headers |
+| `border` | `--adocs-border` | `#1b1b21` | Structural 1px hairlines |
+| `borderStrong` | `--adocs-border-strong` | `#2a2a35` | Control borders, code blocks, dialogs |
+| `text` | `--adocs-text` | `#fafafa` | Headings, active nav, primary ink |
+| `textMuted` | `--adocs-text-muted` | `#9b9ba6` | Secondary copy and descriptions |
+| `textSubtle` | `--adocs-text-subtle` | `#71717a` | Kickers, section headers, captions |
+| `accent` | `--adocs-accent` | `#ffffff` | Primary CTA background & focus ring |
+| `accentText` | `--adocs-accent-text` | `#09090b` | Primary CTA ink |
+| `calloutAccent` | `--adocs-callout` | `#fbbf24` | Default blockquote border accent |
+| `radius` | `--adocs-radius` | `8px` | Consistent corner radius on all surfaces |
+| `fontSans` | `--adocs-font-sans` | `Inter, system-ui, sans-serif` | UI & prose font stack |
+| `fontMono` | `--adocs-font-mono` | `JetBrains Mono, ui-monospace` | Code, tables, kickers, badges |
 
 ## Example: Emerald hardware accent
 

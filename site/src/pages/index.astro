@@ -3,7 +3,7 @@ import "../styles/landing.css";
 
 const REPO_URL = "https://github.com/blaisewf/astro-docs";
 const NPM_URL = "https://www.npmjs.com/package/@blaisewf/astro-docs";
-const RELEASE_URL = "https://github.com/blaisewf/astro-docs/releases/tag/v0.2.0";
+const RELEASE_URL = "https://github.com/blaisewf/astro-docs/releases/tag/v0.2.1";
 
 const componentChips = [
   "Callout / Aside",
@@ -137,7 +137,7 @@ export const GET = createSearchEndpoint(() => getCollection("docs"), {
             </svg>
             <span>GitHub</span>
           </a>
-          <a href="/docs/" class="btn btn-vermilion">Read Docs →</a>
+          <a href="/learn/" class="btn btn-vermilion">Read Docs →</a>
         </div>
       </div>
     </header>
@@ -149,7 +149,7 @@ export const GET = createSearchEndpoint(() => getCollection("docs"), {
           <div class="hero-meta-row">
             <a href={RELEASE_URL} target="_blank" rel="noreferrer" class="issue-link">
               <span class="issue-dot" aria-hidden="true"></span>
-              <span>Release v0.2.0 · MIT Open Source · Provenance Verified ↗</span>
+              <span>Release v0.2.1 · MIT Open Source · Provenance Verified ↗</span>
             </a>
             <span>Astro 5+ Content Collections</span>
           </div>
@@ -167,7 +167,7 @@ export const GET = createSearchEndpoint(() => getCollection("docs"), {
                 <code>⌘K</code> search, and <code>llms.txt</code> mirrors — with zero SaaS lock-in.
               </p>
               <div class="hero-cta-row">
-                <a href="/docs/installation/" class="btn btn-vermilion btn-lg">Start Building →</a>
+                <a href="/learn/installation/" class="btn btn-vermilion btn-lg">Start Building →</a>
                 <div class="cmd-box">
                   <span class="cmd-prompt" aria-hidden="true">$</span>
                   <code>npm install @blaisewf/astro-docs</code>
@@ -534,7 +534,7 @@ export const GET = createSearchEndpoint(() => getCollection("docs"), {
               </div>
             </a>
 
-            <a href="/docs/" class="case-card">
+            <a href="/learn/" class="case-card">
               <div class="case-top">
                 <span>CASE 03</span>
                 <span class="case-tag">Self-Hosted · Static</span>
@@ -545,7 +545,7 @@ export const GET = createSearchEndpoint(() => getCollection("docs"), {
                 and served globally from edge CDN.
               </p>
               <div class="case-foot">
-                <span>docs.pascalaznar.tech/docs</span>
+                <span>docs.pascalaznar.tech/learn</span>
                 <span class="case-arrow">→</span>
               </div>
             </a>
@@ -595,7 +595,7 @@ export const GET = createSearchEndpoint(() => getCollection("docs"), {
             MIT licensed, provenance-signed on npm, and ready to deploy anywhere static HTML lives.
           </p>
           <div class="colophon-actions">
-            <a href="/docs/" class="btn btn-vermilion btn-lg">Explore Documentation →</a>
+            <a href="/learn/" class="btn btn-vermilion btn-lg">Explore Documentation →</a>
             <a href={NPM_URL} target="_blank" rel="noreferrer" class="btn btn-ink btn-lg">View on npm ↗</a>
             <a href={REPO_URL} target="_blank" rel="noreferrer" class="btn btn-ink btn-lg">Star on GitHub</a>
           </div>
@@ -607,8 +607,8 @@ export const GET = createSearchEndpoint(() => getCollection("docs"), {
       <div class="wrap footer-row">
         <div class="mono">@blaisewf/astro-docs · MIT License · Astro 5+</div>
         <div class="footer-nav">
-          <a href="/docs/">Documentation</a>
-          <a href="/docs/components/">Components</a>
+          <a href="/learn/">Documentation</a>
+          <a href="/learn/components/">Components</a>
           <a href={NPM_URL} target="_blank" rel="noreferrer">npm</a>
           <a href={REPO_URL} target="_blank" rel="noreferrer">GitHub</a>
           <a href="https://focrun.pascalaznar.tech" target="_blank" rel="noreferrer">Focrun</a>

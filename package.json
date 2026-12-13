@@ -1,6 +1,6 @@
 {
   "name": "@blaisewf/astro-docs",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Zero-bloat, dark-first documentation engine for Astro 5+ with 3-column layout, native <dialog> drawer, JSON or Pagefind search, 14+ MDX components, SEO JSON-LD, and llms.txt export.",
   "type": "module",
   "license": "MIT",

@@ -13,18 +13,18 @@ interface Props {
 const { title, steps } = Astro.props;
 ---
 
-<section class="ad-workflow" aria-label={title}>
-  <p class="ad-workflow-label">{title}</p>
+<section class="adocs-workflow" aria-label={title}>
+  <p class="adocs-workflow-label">{title}</p>
   <ol>
     {steps.map((step, index) => (
       <li>
-        <span class="ad-workflow-num" aria-hidden="true">
+        <span class="adocs-workflow-num" aria-hidden="true">
           {String(index + 1).padStart(2, "0")}
         </span>
         <div>
           <strong>
             {step.href ? (
-              <a href={step.href} class="ad-workflow-link">
+              <a href={step.href} class="adocs-workflow-link">
                 <span>{step.title}</span>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M7 7h10v10" /><path d="M7 17 17 7" />

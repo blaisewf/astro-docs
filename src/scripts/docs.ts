@@ -1,10 +1,10 @@
 import type { DocsSearchEntry } from "../lib/types";
 
-const searchDialog = document.querySelector<HTMLDialogElement>("#ad-search");
-const searchInput = document.querySelector<HTMLInputElement>("#ad-search-input");
-const searchResults = document.querySelector<HTMLUListElement>("#ad-search-results");
-const searchStatus = document.querySelector<HTMLElement>("#ad-search-status");
-const searchTrigger = document.querySelector<HTMLButtonElement>("[data-ad-open-search]");
+const searchDialog = document.querySelector<HTMLDialogElement>("#adocs-search");
+const searchInput = document.querySelector<HTMLInputElement>("#adocs-search-input");
+const searchResults = document.querySelector<HTMLUListElement>("#adocs-search-results");
+const searchStatus = document.querySelector<HTMLElement>("#adocs-search-status");
+const searchTrigger = document.querySelector<HTMLButtonElement>("[data-adocs-open-search]");
 const searchProvider = searchDialog?.dataset.searchProvider || "json";
 const searchEndpoint = searchDialog?.dataset.searchEndpoint || "/docs/search.json";
 const searchEmptyStatus =
@@ -12,8 +12,8 @@ const searchEmptyStatus =
 const searchNoResults =
   searchDialog?.dataset.searchNoResults || "No matching documentation pages found.";
 
-const drawer = document.querySelector<HTMLDialogElement>("#ad-navigation");
-const drawerTrigger = document.querySelector<HTMLButtonElement>("[data-ad-open-nav]");
+const drawer = document.querySelector<HTMLDialogElement>("#adocs-navigation");
+const drawerTrigger = document.querySelector<HTMLButtonElement>("[data-adocs-open-nav]");
 const desktopMq = matchMedia("(min-width: 1024px)");
 
 // Mobile drawer management
@@ -29,7 +29,7 @@ drawerTrigger?.addEventListener("click", () => {
   drawer.showModal();
   drawerTrigger.setAttribute("aria-expanded", "true");
 });
-document.querySelector("[data-ad-close-nav]")?.addEventListener("click", () => drawer?.close());
+document.querySelector("[data-adocs-close-nav]")?.addEventListener("click", () => drawer?.close());
 drawer?.addEventListener("close", () => drawerTrigger?.setAttribute("aria-expanded", "false"));
 drawer?.addEventListener("click", (event) => {
   if (event.target === drawer) {
@@ -47,7 +47,7 @@ drawer?.addEventListener("click", (event) => {
 });
 
 // Mobile ToC dropdown auto-close & Escape handling
-const mobileToc = document.querySelector<HTMLDetailsElement>(".ad-mobile-toc");
+const mobileToc = document.querySelector<HTMLDetailsElement>(".adocs-mobile-toc");
 mobileToc?.addEventListener("click", (event) => {
   if (event.target instanceof Element && event.target.closest("a")) mobileToc.open = false;
 });
@@ -64,8 +64,8 @@ document.addEventListener("click", (event) => {
 });
 
 // Sidebar scroll position persistence across page navigations (font-metrics safe)
-const sidebar = document.querySelector<HTMLElement>(".ad-sidebar");
-const siteSlug = document.body.dataset.adSite || "default";
+const sidebar = document.querySelector<HTMLElement>(".adocs-sidebar");
+const siteSlug = document.body.dataset.adocsSite || "default";
 const sidebarScrollKey = `astro-docs:${siteSlug}:sidebar-scroll`;
 if (sidebar) {
   let savedScroll: number | undefined;
@@ -116,9 +116,9 @@ if (sidebar) {
 }
 
 // Copy page as Markdown button (Mintlify/Fumadocs LLM workflow helper)
-const copyMdBtn = document.querySelector<HTMLButtonElement>("[data-ad-copy-md]");
+const copyMdBtn = document.querySelector<HTMLButtonElement>("[data-adocs-copy-md]");
 if (copyMdBtn) {
-  const mdUrl = copyMdBtn.dataset.adCopyMd!;
+  const mdUrl = copyMdBtn.dataset.adocsCopyMd!;
   const label = copyMdBtn.querySelector<HTMLElement>("[data-copy-md-label]");
   let reset: ReturnType<typeof setTimeout> | undefined;
   copyMdBtn.addEventListener("click", async () => {
@@ -127,7 +127,7 @@ if (copyMdBtn) {
       const res = await fetch(mdUrl);
       const text = res.ok
         ? await res.text()
-        : (document.querySelector(".ad-prose")?.textContent?.trim() ?? "");
+        : (document.querySelector(".adocs-prose")?.textContent?.trim() ?? "");
       await navigator.clipboard.writeText(text);
       if (label) label.textContent = "Copied";
     } catch {
@@ -157,7 +157,7 @@ function escapeHtml(text: string): string {
 let activeSearchIndex = -1;
 function setActiveSearchItem(nextIndex: number) {
   if (!searchResults) return;
-  const links = Array.from(searchResults.querySelectorAll<HTMLAnchorElement>("a.ad-search-item"));
+  const links = Array.from(searchResults.querySelectorAll<HTMLAnchorElement>("a.adocs-search-item"));
   if (links.length === 0) {
     activeSearchIndex = -1;
     return;
@@ -194,7 +194,7 @@ function renderJsonResults(entries: DocsSearchEntry[], query: string) {
       .slice(0, 6)
       .map(
         (item) =>
-          `<li><a href="${escapeHtml(item.href)}" class="ad-search-item"><div class="ad-search-item-top"><span class="ad-search-item-title">${escapeHtml(item.title)}</span><span class="ad-search-item-section">${escapeHtml(item.section)}</span></div><p class="ad-search-item-desc">${escapeHtml(item.description)}</p></a></li>`,
+          `<li><a href="${escapeHtml(item.href)}" class="adocs-search-item"><div class="adocs-search-item-top"><span class="adocs-search-item-title">${escapeHtml(item.title)}</span><span class="adocs-search-item-section">${escapeHtml(item.section)}</span></div><p class="adocs-search-item-desc">${escapeHtml(item.description)}</p></a></li>`,
       )
       .join("");
     if (entries.length > 0) setActiveSearchItem(0);
@@ -231,7 +231,7 @@ function renderJsonResults(entries: DocsSearchEntry[], query: string) {
   searchResults.innerHTML = scored
     .map(
       ({ entry }) =>
-        `<li><a href="${escapeHtml(entry.href)}" class="ad-search-item"><div class="ad-search-item-top"><span class="ad-search-item-title">${escapeHtml(entry.title)}</span><span class="ad-search-item-section">${escapeHtml(entry.section)}</span></div><p class="ad-search-item-desc">${escapeHtml(entry.description)}</p></a></li>`,
+        `<li><a href="${escapeHtml(entry.href)}" class="adocs-search-item"><div class="adocs-search-item-top"><span class="adocs-search-item-title">${escapeHtml(entry.title)}</span><span class="adocs-search-item-section">${escapeHtml(entry.section)}</span></div><p class="adocs-search-item-desc">${escapeHtml(entry.description)}</p></a></li>`,
     )
     .join("");
   setActiveSearchItem(0);
@@ -283,15 +283,15 @@ function runPagefindSearch(query: string) {
         const li = document.createElement("li");
         const link = document.createElement("a");
         link.href = match.url;
-        link.className = "ad-search-item";
+        link.className = "adocs-search-item";
         const top = document.createElement("div");
-        top.className = "ad-search-item-top";
+        top.className = "adocs-search-item-top";
         const title = document.createElement("span");
-        title.className = "ad-search-item-title";
+        title.className = "adocs-search-item-title";
         title.textContent = match.meta.title ?? "Documentation";
         top.append(title);
         const excerpt = document.createElement("p");
-        excerpt.className = "ad-search-item-desc";
+        excerpt.className = "adocs-search-item-desc";
         excerpt.textContent =
           new DOMParser().parseFromString(match.excerpt, "text/html").body
             .textContent ?? "";
@@ -324,7 +324,7 @@ async function openSearch() {
 }
 
 searchTrigger?.addEventListener("click", () => void openSearch());
-document.querySelector("[data-ad-close-search]")?.addEventListener("click", () => searchDialog?.close());
+document.querySelector("[data-adocs-close-search]")?.addEventListener("click", () => searchDialog?.close());
 searchDialog?.addEventListener("close", () => searchTrigger?.setAttribute("aria-expanded", "false"));
 searchDialog?.addEventListener("click", (event) => {
   if (event.target !== searchDialog) return;
@@ -360,7 +360,7 @@ searchInput?.addEventListener("keydown", (event) => {
     event.preventDefault();
     setActiveSearchItem(activeSearchIndex - 1);
   } else if (event.key === "Enter" && activeSearchIndex >= 0 && searchResults) {
-    const links = searchResults.querySelectorAll<HTMLAnchorElement>("a.ad-search-item");
+    const links = searchResults.querySelectorAll<HTMLAnchorElement>("a.adocs-search-item");
     const target = links[activeSearchIndex];
     if (target) {
       event.preventDefault();
@@ -378,24 +378,24 @@ window.addEventListener("keydown", (event) => {
 
 // Language + Copy header bar on fenced code blocks (skips <Command> blocks)
 document
-  .querySelectorAll<HTMLPreElement>(".ad-prose pre:not(.ad-command-code):not(.docs-command-code)")
+  .querySelectorAll<HTMLPreElement>(".adocs-prose pre:not(.adocs-command-code):not(.docs-command-code)")
   .forEach((pre) => {
-    if (pre.parentElement?.classList.contains("ad-code-wrap")) return;
+    if (pre.parentElement?.classList.contains("adocs-code-wrap")) return;
     const wrap = document.createElement("div");
-    wrap.className = "ad-code-wrap";
+    wrap.className = "adocs-code-wrap";
     const bar = document.createElement("div");
-    bar.className = "ad-code-bar";
+    bar.className = "adocs-code-bar";
     const lang = document.createElement("span");
     lang.textContent = pre.dataset.language || "code";
 
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "ad-copy-btn";
+    btn.className = "adocs-copy-btn";
     btn.textContent = "Copy";
     btn.setAttribute("aria-label", "Copy code to clipboard");
 
     const status = document.createElement("span");
-    status.className = "ad-sr-only";
+    status.className = "adocs-sr-only";
     status.setAttribute("role", "status");
 
     let reset: ReturnType<typeof setTimeout> | undefined;
@@ -424,7 +424,7 @@ document
 // Scroll-spy for desktop & mobile "On this page" ToC
 const tocLinks = Array.from(
   document.querySelectorAll<HTMLAnchorElement>(
-    ".ad-toc a[href^='#'], .ad-mobile-toc a[href^='#']",
+    ".adocs-toc a[href^='#'], .adocs-mobile-toc a[href^='#']",
   ),
 );
 if (tocLinks.length > 0 && "IntersectionObserver" in window) {

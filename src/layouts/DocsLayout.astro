@@ -177,23 +177,23 @@ const structuredData =
 
 const themeVars = config.theme
   ? Object.entries({
-      "--ad-bg": config.theme.bg,
-      "--ad-surface": config.theme.surface,
-      "--ad-surface-elevated": config.theme.surfaceElevated,
-      "--ad-border": config.theme.border,
-      "--ad-border-strong": config.theme.borderStrong,
-      "--ad-text": config.theme.text,
-      "--ad-text-body": config.theme.textBody,
-      "--ad-text-muted": config.theme.textMuted,
-      "--ad-text-subtle": config.theme.textSubtle,
-      "--ad-accent": config.theme.accent,
-      "--ad-accent-soft": config.theme.accentSoft,
-      "--ad-accent-text": config.theme.accentText,
-      "--ad-callout": config.theme.calloutAccent,
-      "--ad-radius": config.theme.radius,
-      "--ad-font-sans": config.theme.fontSans,
-      "--ad-font-mono": config.theme.fontMono,
-      "--ad-header-h": config.theme.headerHeight,
+      "--adocs-bg": config.theme.bg,
+      "--adocs-surface": config.theme.surface,
+      "--adocs-surface-elevated": config.theme.surfaceElevated,
+      "--adocs-border": config.theme.border,
+      "--adocs-border-strong": config.theme.borderStrong,
+      "--adocs-text": config.theme.text,
+      "--adocs-text-body": config.theme.textBody,
+      "--adocs-text-muted": config.theme.textMuted,
+      "--adocs-text-subtle": config.theme.textSubtle,
+      "--adocs-accent": config.theme.accent,
+      "--adocs-accent-soft": config.theme.accentSoft,
+      "--adocs-accent-text": config.theme.accentText,
+      "--adocs-callout": config.theme.calloutAccent,
+      "--adocs-radius": config.theme.radius,
+      "--adocs-font-sans": config.theme.fontSans,
+      "--adocs-font-mono": config.theme.fontMono,
+      "--adocs-header-h": config.theme.headerHeight,
     })
       .filter(([, value]) => Boolean(value))
       .map(([key, value]) => `${key}:${value}`)
@@ -204,7 +204,7 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
 ---
 
 <!doctype html>
-<html lang={lang} class="ad-root" style={themeVars}>
+<html lang={lang} class="adocs-root" style={themeVars}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -272,13 +272,13 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
     )}
     <slot name="head" />
   </head>
-  <body class="ad-body" data-ad-site={storageSiteKey}>
-    <a class="ad-sr-only ad-skip-link" href="#ad-main-content">Skip to content</a>
+  <body class="adocs-body" data-adocs-site={storageSiteKey}>
+    <a class="adocs-sr-only adocs-skip-link" href="#adocs-main-content">Skip to content</a>
 
-    <header class="ad-header">
-      <div class="ad-header-inner">
-        <div class="ad-brand-group">
-          <a class="ad-brand" href={homeHref} aria-label={`${config.siteName} home`}>
+    <header class="adocs-header">
+      <div class="adocs-header-inner">
+        <div class="adocs-brand-group">
+          <a class="adocs-brand" href={homeHref} aria-label={`${config.siteName} home`}>
             {config.logo && (
               <img
                 src={config.logo.src}
@@ -290,34 +290,34 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
             <span>{config.siteName}</span>
           </a>
           {badge && (
-            <a href={docsHome} class="ad-brand-badge">{badge}</a>
+            <a href={docsHome} class="adocs-brand-badge">{badge}</a>
           )}
         </div>
 
         {searchEnabled && (
           <button
-            class="ad-search-trigger"
+            class="adocs-search-trigger"
             type="button"
-            data-ad-open-search
-            aria-controls="ad-search"
+            data-adocs-open-search
+            aria-controls="adocs-search"
             aria-expanded="false"
             aria-keyshortcuts="Control+k Meta+k"
             aria-label="Search documentation"
             aria-haspopup="dialog"
           >
-            <span class="ad-search-inner">
+            <span class="adocs-search-inner">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.3-4.3" />
               </svg>
-              <span class="ad-search-label">Search docs…</span>
+              <span class="adocs-search-label">Search docs…</span>
             </span>
             <kbd>Ctrl K</kbd>
           </button>
         )}
 
         {config.headerLinks && config.headerLinks.length > 0 && (
-          <nav class="ad-header-nav" aria-label="Header links">
+          <nav class="adocs-header-nav" aria-label="Header links">
             {config.headerLinks.map((link) => {
               const external = link.external ?? isExternalHref(link.href);
               return (
@@ -327,8 +327,8 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
                   rel={external ? "noreferrer" : undefined}
                   class={
                     link.primary
-                      ? "ad-header-cta"
-                      : `ad-header-link${link.desktopOnly ? " ad-desktop-only" : ""}`
+                      ? "adocs-header-cta"
+                      : `adocs-header-link${link.desktopOnly ? " adocs-desktop-only" : ""}`
                   }
                 >
                   <span>{link.label}</span>
@@ -357,12 +357,12 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
       </div>
     </header>
 
-    <div class="ad-mobile-bar">
+    <div class="adocs-mobile-bar">
       <button
-        class="ad-mobile-btn"
+        class="adocs-mobile-btn"
         type="button"
-        data-ad-open-nav
-        aria-controls="ad-navigation"
+        data-adocs-open-nav
+        aria-controls="adocs-navigation"
         aria-expanded="false"
         aria-haspopup="dialog"
       >
@@ -375,7 +375,7 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
       </button>
 
       {toc.length > 0 && (
-        <details class="ad-mobile-toc">
+        <details class="adocs-mobile-toc">
           <summary>
             On this page
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -393,8 +393,8 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
       )}
     </div>
 
-    <div class="ad-shell">
-      <aside class="ad-sidebar">
+    <div class="adocs-shell">
+      <aside class="adocs-sidebar">
         <DocsNavigation
           groups={config.navigation}
           currentPath={currentPath}
@@ -403,10 +403,10 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
         <slot name="sidebar-footer" />
       </aside>
 
-      <dialog id="ad-navigation" class="ad-drawer" aria-label="Documentation navigation">
-        <div class="ad-drawer-head">
+      <dialog id="adocs-navigation" class="adocs-drawer" aria-label="Documentation navigation">
+        <div class="adocs-drawer-head">
           <span>Documentation</span>
-          <button type="button" class="ad-icon-btn" data-ad-close-nav aria-label="Close navigation">
+          <button type="button" class="adocs-icon-btn" data-adocs-close-nav aria-label="Close navigation">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M18 6 6 18" />
               <path d="m6 6 12 12" />
@@ -421,16 +421,16 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
       </dialog>
 
       <main
-        id="ad-main-content"
+        id="adocs-main-content"
         tabindex="-1"
-        class="ad-main"
+        class="adocs-main"
         data-pagefind-body={pagefindIndexable ? "" : undefined}
         data-pagefind-ignore={usePagefind && !pagefindIndexable ? "all" : undefined}
       >
-        <div class="ad-article-wrap">
-          <header class="ad-page-header">
+        <div class="adocs-article-wrap">
+          <header class="adocs-page-header">
             {sectionLabel && !isNoindex && (
-              <div class="ad-breadcrumb" data-pagefind-ignore={usePagefind ? "" : undefined}>
+              <div class="adocs-breadcrumb" data-pagefind-ignore={usePagefind ? "" : undefined}>
                 <a href={docsHome}>{badge || "Docs"}</a>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="m9 18 6-6-6-6" />
@@ -438,13 +438,13 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
                 <span>{sectionLabel}</span>
               </div>
             )}
-            <div class="ad-page-title-row">
-              <h1 id="ad-article-title" class="ad-page-title" data-pagefind-meta={usePagefind ? "title" : undefined}>{entry.data.title}</h1>
+            <div class="adocs-page-title-row">
+              <h1 id="adocs-article-title" class="adocs-page-title" data-pagefind-meta={usePagefind ? "title" : undefined}>{entry.data.title}</h1>
               {showMarkdownFooterLink && (
                 <button
                   type="button"
-                  class="ad-copy-md-btn"
-                  data-ad-copy-md={markdownPath}
+                  class="adocs-copy-md-btn"
+                  data-adocs-copy-md={markdownPath}
                   data-pagefind-ignore={usePagefind ? "" : undefined}
                   aria-label="Copy page as Markdown"
                 >
@@ -456,20 +456,20 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
                 </button>
               )}
             </div>
-            <p class="ad-page-desc">{entry.data.description}</p>
+            <p class="adocs-page-desc">{entry.data.description}</p>
           </header>
 
-          <article class="ad-prose prose" aria-labelledby="ad-article-title">
+          <article class="adocs-prose prose" aria-labelledby="adocs-article-title">
             <slot />
           </article>
 
           <footer
-            class="ad-article-footer"
+            class="adocs-article-footer"
             data-pagefind-ignore={usePagefind ? "" : undefined}
           >
             {(showMarkdownFooterLink || editUrl || config.footerNote) && (
-              <div class="ad-footer-meta">
-                <div class="ad-footer-links">
+              <div class="adocs-footer-meta">
+                <div class="adocs-footer-links">
                   {showMarkdownFooterLink && (
                     <a href={markdownPath}>
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -490,15 +490,15 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
                   )}
                 </div>
                 {config.footerNote && (
-                  <span class="ad-mono">{config.footerNote}</span>
+                  <span class="adocs-mono">{config.footerNote}</span>
                 )}
               </div>
             )}
 
             {(previous || next) && (
-              <nav class="ad-pagination" aria-label="Page pagination">
+              <nav class="adocs-pagination" aria-label="Page pagination">
                 {previous ? (
-                  <a href={previous.href} class="ad-page-card">
+                  <a href={previous.href} class="adocs-page-card">
                     <small>← Previous</small>
                     <span>{previous.label}</span>
                   </a>
@@ -506,7 +506,7 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
                   <div />
                 )}
                 {next && (
-                  <a href={next.href} class="ad-page-card ad-next">
+                  <a href={next.href} class="adocs-page-card adocs-next">
                     <small>Next →</small>
                     <span>{next.label}</span>
                   </a>
@@ -517,7 +517,7 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
         </div>
       </main>
 
-      <aside class="ad-toc" aria-label="On this page">
+      <aside class="adocs-toc" aria-label="On this page">
         {toc.length > 0 && (
           <nav>
             <h2>
@@ -539,8 +539,8 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
         )}
 
         {config.tocCallout && (
-          <div class="ad-toc-callout">
-            <div class="ad-toc-callout-title">{config.tocCallout.title}</div>
+          <div class="adocs-toc-callout">
+            <div class="adocs-toc-callout-title">{config.tocCallout.title}</div>
             {config.tocCallout.body && <p>{config.tocCallout.body}</p>}
             {config.tocCallout.href && (
               <a
@@ -569,15 +569,15 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
     <noscript>
       <style is:inline>
         @media (max-width: 1023px) {
-          .ad-sidebar {
+          .adocs-sidebar {
             display: block;
             position: static;
             height: auto;
             border-right: 0;
-            border-bottom: 1px solid var(--ad-border);
+            border-bottom: 1px solid var(--adocs-border);
             padding: 1.25rem 1rem;
           }
-          .ad-mobile-btn {
+          .adocs-mobile-btn {
             display: none;
           }
         }
@@ -586,40 +586,40 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
 
     {searchEnabled && (
       <dialog
-        id="ad-search"
-        class="ad-search-dialog"
+        id="adocs-search"
+        class="adocs-search-dialog"
         data-search-provider={searchProvider}
         data-search-endpoint={searchEndpoint}
         data-search-empty={searchEmptyStatus}
         data-search-no-results={searchNoResults}
-        aria-labelledby="ad-search-title"
+        aria-labelledby="adocs-search-title"
       >
-        <div class="ad-search-input-bar">
-          <svg class="ad-search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <div class="adocs-search-input-bar">
+          <svg class="adocs-search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.3-4.3" />
           </svg>
-          <label for="ad-search-input" id="ad-search-title" class="ad-sr-only">Search documentation</label>
+          <label for="adocs-search-input" id="adocs-search-title" class="adocs-sr-only">Search documentation</label>
           <input
-            id="ad-search-input"
+            id="adocs-search-input"
             type="search"
-            class="ad-search-input"
-            aria-describedby="ad-search-status"
-            aria-controls="ad-search-results"
+            class="adocs-search-input"
+            aria-describedby="adocs-search-status"
+            aria-controls="adocs-search-results"
             placeholder={searchPlaceholder}
             autocomplete="off"
           />
-          <button type="button" class="ad-search-close" data-ad-close-search aria-label="Close search">
+          <button type="button" class="adocs-search-close" data-adocs-close-search aria-label="Close search">
             Esc
           </button>
         </div>
-        <div class="ad-search-body">
-          <p id="ad-search-status" role="status" class="ad-search-status">
+        <div class="adocs-search-body">
+          <p id="adocs-search-status" role="status" class="adocs-search-status">
             {searchEmptyStatus}
           </p>
-          <ul id="ad-search-results" aria-label="Search results" class="ad-search-results"></ul>
+          <ul id="adocs-search-results" aria-label="Search results" class="adocs-search-results"></ul>
         </div>
-        <div class="ad-search-foot" aria-hidden="true">
+        <div class="adocs-search-foot" aria-hidden="true">
           <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
           <span><kbd>↵</kbd> Open</span>
           <span><kbd>Esc</kbd> Close</span>

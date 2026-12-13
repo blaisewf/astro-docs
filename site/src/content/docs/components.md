@@ -5,7 +5,7 @@ section: Authoring & Shipping
 order: 6
 ---
 
-In addition to standard GitHub-Flavored Markdown (tables, blockquotes, task lists, Shiki code blocks), `@blaisewf/astro-docs/components` exports 16+ lightweight, zero-dependency Astro components styled with `--ad-*` theme tokens.
+In addition to standard GitHub-Flavored Markdown (tables, blockquotes, task lists, Shiki code blocks), `@blaisewf/astro-docs/components` exports 16+ lightweight, zero-dependency Astro components styled with `--adocs-*` theme tokens.
 
 ## Importing components in `.mdx`
 

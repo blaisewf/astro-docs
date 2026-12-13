@@ -25,10 +25,10 @@ function formatEntries(entries: FileTreeEntry[], depth = 0): string {
 }
 ---
 
-<docs-file-tree class="ad-file-tree-root" data-tree-text={formatEntries(items)}>
-  <figure class="ad-file-tree" aria-label={title}>
-    <figcaption class="ad-file-tree-heading">
-      <span class="ad-inline-label">
+<docs-file-tree class="adocs-file-tree-root" data-tree-text={formatEntries(items)}>
+  <figure class="adocs-file-tree" aria-label={title}>
+    <figcaption class="adocs-file-tree-heading">
+      <span class="adocs-inline-label">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z" />
           <path d="M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z" />
@@ -39,7 +39,7 @@ function formatEntries(entries: FileTreeEntry[], depth = 0): string {
       </span>
       <button
         type="button"
-        class="ad-copy-btn ad-file-tree-copy"
+        class="adocs-copy-btn adocs-file-tree-copy"
         aria-label="Copy file structure"
         hidden
       >
@@ -50,13 +50,13 @@ function formatEntries(entries: FileTreeEntry[], depth = 0): string {
         <span data-copy-label>Copy</span>
       </button>
     </figcaption>
-    <div class="ad-file-tree-body">
-      <ul class="ad-file-tree-list" aria-label={title}>
+    <div class="adocs-file-tree-body">
+      <ul class="adocs-file-tree-list" aria-label={title}>
         {items.map((entry) => <FileTreeNode entry={entry} />)}
       </ul>
     </div>
   </figure>
-  <span class="ad-sr-only" role="status"></span>
+  <span class="adocs-sr-only" role="status"></span>
 </docs-file-tree>
 
 <script>
@@ -64,7 +64,7 @@ function formatEntries(entries: FileTreeEntry[], depth = 0): string {
     connectedCallback() {
       if (this.dataset.ready) return;
       this.dataset.ready = "true";
-      const button = this.querySelector<HTMLButtonElement>(".ad-file-tree-copy");
+      const button = this.querySelector<HTMLButtonElement>(".adocs-file-tree-copy");
       const label = this.querySelector<HTMLElement>("[data-copy-label]");
       const status = this.querySelector<HTMLElement>("[role='status']");
       if (!button || !label || !status) return;

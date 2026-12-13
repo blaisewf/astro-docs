@@ -23,9 +23,9 @@ const {
 } = Astro.props;
 ---
 
-<docs-command class="ad-command" data-command={command} data-shell={shell}>
-  <div class="ad-command-heading">
-    <span class="ad-inline-label">
+<docs-command class="adocs-command" data-command={command} data-shell={shell}>
+  <div class="adocs-command-heading">
+    <span class="adocs-inline-label">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <polyline points="4 17 10 11 4 5" />
         <line x1="12" x2="20" y1="19" y2="19" />
@@ -34,7 +34,7 @@ const {
     </span>
     <button
       type="button"
-      class="ad-copy-btn"
+      class="adocs-copy-btn"
       aria-label={`Copy ${title} command`}
       hidden
     >
@@ -45,8 +45,8 @@ const {
       <span data-copy-label>Copy</span>
     </button>
   </div>
-  <Code code={command} lang={shell} theme={codeTheme} class="ad-command-code docs-command-code" />
-  <span class="ad-sr-only" role="status"></span>
+  <Code code={command} lang={shell} theme={codeTheme} class="adocs-command-code docs-command-code" />
+  <span class="adocs-sr-only" role="status"></span>
 </docs-command>
 
 <script>

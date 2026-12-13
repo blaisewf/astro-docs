@@ -22,7 +22,7 @@ const defaultTitles: Record<typeof raw, string> = {
 const heading = Astro.props.title ?? defaultTitles[raw];
 ---
 
-<aside class="ad-callout" data-variant={normalized} aria-label={heading}>
-  <div class="ad-callout-title">{heading}</div>
-  <div class="ad-callout-body"><slot /></div>
+<aside class="adocs-callout" data-variant={normalized} aria-label={heading}>
+  <div class="adocs-callout-title">{heading}</div>
+  <div class="adocs-callout-body"><slot /></div>
 </aside>

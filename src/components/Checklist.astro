@@ -12,9 +12,9 @@ const {
 } = Astro.props;
 ---
 
-<section class="ad-checklist" aria-label={title}>
+<section class="adocs-checklist" aria-label={title}>
   <h3>{title}</h3>
-  {helpText && <p class="ad-checklist-help">{helpText}</p>}
+  {helpText && <p class="adocs-checklist-help">{helpText}</p>}
   <ul>
     {items.map((item) => (
       <li>

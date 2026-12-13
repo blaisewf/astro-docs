@@ -14,9 +14,9 @@ const active = normalizePath(currentPath);
 
 <nav aria-label="Documentation sections">
   {groups.map((group) => (
-    <div class="ad-nav-group">
-      <div class="ad-nav-heading">{group.title}</div>
-      <ul class="ad-nav-list">
+    <div class="adocs-nav-group">
+      <div class="adocs-nav-heading">{group.title}</div>
+      <ul class="adocs-nav-list">
         {group.items.map((item) => {
           const external = item.external ?? isExternalHref(item.href);
           const isCurrent = !external && normalizePath(item.href) === active;
@@ -26,14 +26,14 @@ const active = normalizePath(currentPath);
                 href={item.href}
                 target={external ? "_blank" : undefined}
                 rel={external ? "noreferrer" : undefined}
-                class="ad-nav-link"
+                class="adocs-nav-link"
                 aria-current={isCurrent ? "page" : undefined}
               >
                 <span>{item.label}</span>
                 {item.badge ? (
-                  <span class="ad-nav-badge">{item.badge}</span>
+                  <span class="adocs-nav-badge">{item.badge}</span>
                 ) : external ? (
-                  <svg class="ad-nav-ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <svg class="adocs-nav-ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M7 7h10v10" /><path d="M7 17 17 7" />
                   </svg>
                 ) : null}
@@ -46,7 +46,7 @@ const active = normalizePath(currentPath);
   ))}
 
   {footerLinks && footerLinks.length > 0 && (
-    <div class="ad-sidebar-footer">
+    <div class="adocs-sidebar-footer">
       {footerLinks.map((link) => {
         const external = link.external ?? isExternalHref(link.href);
         return (

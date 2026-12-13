@@ -12,7 +12,7 @@ const { title, description, nodes, edges } = Astro.props;
 const accessibleNodes = nodes
   .map((node) => `${node.label}${node.detail ? `: ${node.detail}` : ""}`)
   .join(". ");
-const uid = `ad-diagram-${Math.random().toString(36).slice(2, 10)}`;
+const uid = `adocs-diagram-${Math.random().toString(36).slice(2, 10)}`;
 const layers = nodes.map((node, index) => node.layer ?? index);
 const depth = Math.max(...layers, 0) + 1;
 const breadth = Math.max(
@@ -76,13 +76,13 @@ const layouts = [false, true].map((mobile) => {
 });
 ---
 
-<figure class="ad-diagram svg-diagram">
-  <figcaption class="ad-diagram-title">{title}</figcaption>
+<figure class="adocs-diagram svg-diagram">
+  <figcaption class="adocs-diagram-title">{title}</figcaption>
   {layouts.map(({ mobile, w, h, width, height, positions, connections }) => (
     <svg
       class:list={[
-        "ad-diagram-canvas",
-        mobile ? "ad-diagram-mobile" : "ad-diagram-desktop",
+        "adocs-diagram-canvas",
+        mobile ? "adocs-diagram-mobile" : "adocs-diagram-desktop",
       ]}
       viewBox={`0 0 ${width} ${height}`}
       role="img"
@@ -108,19 +108,19 @@ const layouts = [false, true].map((mobile) => {
           stroke="currentColor"
           stroke-width="1.5"
           marker-end={`url(#${uid}-${mobile})`}
-          class="ad-diagram-connector"
+          class="adocs-diagram-connector"
         />
       ))}
       {positions.map((node) => (
         <g>
-          <rect x={node.x} y={node.y} width={w} height={h} rx="10" class="ad-diagram-node" />
-          <text x={node.x + w / 2} y={node.y + 30} text-anchor="middle" class="ad-diagram-node-title">
+          <rect x={node.x} y={node.y} width={w} height={h} rx="10" class="adocs-diagram-node" />
+          <text x={node.x + w / 2} y={node.y + 30} text-anchor="middle" class="adocs-diagram-node-title">
             {wrap(node.label, mobile ? 18 : 25).map((line, index) => (
               <tspan x={node.x + w / 2} dy={index ? 18 : 0}>{line}</tspan>
             ))}
           </text>
           {node.detail && (
-            <text x={node.x + w / 2} y={node.y + 69} text-anchor="middle" class="ad-diagram-node-detail">
+            <text x={node.x + w / 2} y={node.y + 69} text-anchor="middle" class="adocs-diagram-node-detail">
               {wrap(node.detail, mobile ? 21 : 30).map((line, index) => (
                 <tspan x={node.x + w / 2} dy={index ? 16 : 0}>{line}</tspan>
               ))}
@@ -130,5 +130,5 @@ const layouts = [false, true].map((mobile) => {
       ))}
     </svg>
   ))}
-  <p class="ad-diagram-description svg-diagram-description">{description}</p>
+  <p class="adocs-diagram-description svg-diagram-description">{description}</p>
 </figure>

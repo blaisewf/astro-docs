@@ -8,9 +8,9 @@ interface Props {
 const { value, description, kind = "folder" } = Astro.props;
 ---
 
-<docs-path class="ad-path" data-path={value}>
-  <div class="ad-path-content">
-    <span class="ad-path-icon" aria-hidden="true">
+<docs-path class="adocs-path" data-path={value}>
+  <div class="adocs-path-content">
+    <span class="adocs-path-icon" aria-hidden="true">
       {kind === "folder" ? (
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
@@ -22,10 +22,10 @@ const { value, description, kind = "folder" } = Astro.props;
         </svg>
       )}
     </span>
-    <div class="ad-path-text">
-      <code class="ad-path-value">{value}</code>
+    <div class="adocs-path-text">
+      <code class="adocs-path-value">{value}</code>
       {description && (
-        <p class="ad-path-description docs-path-description">{description}</p>
+        <p class="adocs-path-description docs-path-description">{description}</p>
       )}
     </div>
   </div>

@@ -1,4 +1,4 @@
-<docs-tabs class="ad-tabs">
+<docs-tabs class="adocs-tabs">
   <div data-tab-list hidden></div>
   <slot />
 </docs-tabs>
@@ -16,7 +16,7 @@
       list.hidden = false;
       list.setAttribute("role", "tablist");
       list.setAttribute("aria-label", "Choose instructions");
-      const id = `ad-tabs-${Math.random().toString(36).slice(2, 10)}`;
+      const id = `adocs-tabs-${Math.random().toString(36).slice(2, 10)}`;
 
       const activate = (selected: number, focus = false) => {
         panels.forEach((panel, index) => {
@@ -34,7 +34,7 @@
         panel.setAttribute("role", "tabpanel");
         panel.setAttribute("aria-labelledby", `${id}-tab-${index}`);
         panel.tabIndex = 0;
-        const fallback = panel.querySelector<HTMLElement>(".ad-tab-fallback");
+        const fallback = panel.querySelector<HTMLElement>(".adocs-tab-fallback");
         if (fallback) fallback.hidden = true;
 
         const tab = document.createElement("button");
