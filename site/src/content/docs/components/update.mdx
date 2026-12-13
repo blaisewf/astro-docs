@@ -15,7 +15,14 @@ import {
 
 ## Live demo
 
-<Update label="v0.7.0" date="Latest" description="Host-managed AI handler + customizable bottom-right widget">
+<Update label="v0.8.0" date="Latest" description="On-Device Browser AI (WebGPU / WASM / Built-in)">
+  Added hardware-adaptive **in-browser AI** (`ai: { runtime: "browser" }`) so any 100% static docs site can offer an instant Ask AI assistant with **zero servers, zero API keys, and zero token costs**:
+  - **Auto hardware detection**: Detects Chrome Built-in AI (Gemini Nano, `0 MB`), WebGPU (`shader-f16` / `fp32`), RAM, CPU cores, and mobile vs desktop
+  - **Tiny models matched to hardware**: `SmolLM2 135M` (~95 MB WASM), `SmolLM2 360M` (~220 MB WebGPU), `Qwen2.5 0.5B` (~390 MB WebGPU), or `Qwen2.5 1.5B` (~950 MB WebGPU) — lazy-loaded on demand with live download progress bar and local caching
+  - **Grounded in `/llms.txt` & `index.md`**: Uses the same clean Markdown mirrors and displays live tool pills
+</Update>
+
+<Update label="v0.7.0" date="Release" description="Host-managed AI handler + customizable bottom-right widget">
   Upgraded the AI assistant to be **host-provided** with zero key prompts for visitors and full visual customizability:
   - **`createAiHandler()` (`@blaisewf/astro-docs/ai`)**: 3-line Web Fetch handler for **Vercel Functions, Cloudflare Pages Functions, and Astro API routes** supporting OpenAI, Anthropic, Gemini, OpenRouter, Groq, Ollama, and Custom endpoints with automatic env-var detection and normalized SSE streaming
   - **Bottom-right floating widget**: Configurable `position` (`"bottom-right" | "header" | "both"`), `mode` (`"popover" | "drawer"`), `accent`, `title`, `providerLabel`, `welcomeMessage`, and `customProviders`

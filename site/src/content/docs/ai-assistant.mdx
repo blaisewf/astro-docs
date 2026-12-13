@@ -15,22 +15,49 @@ import {
 } from "@blaisewf/astro-docs/components";
 
 <p>
-  <Badge variant="accent">v0.7.0</Badge>{" "}
-  <Badge variant="success">Built-in tools &amp; prompt</Badge>{" "}
-  <Badge variant="info">7 providers · llms.txt RAG</Badge>
+  <Badge variant="accent">v0.8.0</Badge>{" "}
+  <Badge variant="success">On-Device Browser AI</Badge>{" "}
+  <Badge variant="info">Host Server AI · 7 providers</Badge>
 </p>
 
-When enabled, `@blaisewf/astro-docs` renders a customizable floating **✦ Ask AI** widget (`bottom-right` by default, or `header` / `both`) that talks to your own server handler created with `createAiHandler()`.
+When enabled, `@blaisewf/astro-docs` renders a customizable floating **✦ Ask AI** widget (`bottom-right` by default, or `header` / `both`) with **two built-in execution runtimes** — both grounded automatically in your site's `/llms.txt` directory and clean `index.md` Markdown mirrors:
 
-You choose your **provider**, **model**, and **server-side API key** — while the library provides the complete **documentation system prompt** (`DOCS_AI_SYSTEM_PROMPT`) and **three built-in agentic docs tools** out of the box:
+1. **On-Device Browser AI (`runtime: "browser"`)** — **Live on this site right now!** Click **✦ Ask AI** in the bottom-right corner or press <Kbd keys={["⌘", "I"]} />. Zero server, zero API key, 100% private. Automatically detects the visitor's hardware (Chrome Built-in AI, WebGPU + FP16/FP32, RAM, mobile vs desktop) and selects the right tiny model:
+   - **Chrome Built-in AI (Gemini Nano)** → `0 MB` download, instant
+   - **Desktop WebGPU (`>= 8 GB RAM`)** → `Qwen2.5 1.5B` (~950 MB, WebLLM WebGPU)
+   - **Laptop WebGPU (`4–8 GB RAM`)** → `Qwen2.5 0.5B` (~390 MB, WebLLM WebGPU)
+   - **Mobile WebGPU** → `SmolLM2 360M` (~220 MB, WebLLM WebGPU)
+   - **No WebGPU (any CPU/browser)** → `SmolLM2 135M` (~95 MB, Transformers.js WASM)
+2. **Host-Managed Server AI (`runtime: "server"`)** — You choose your **provider**, **model**, and **server-side API key** in `createAiHandler()`, while the library supplies the complete system prompt (`DOCS_AI_SYSTEM_PROMPT`) and **three built-in agentic docs tools**:
+   - `list_docs()` — reads `/llms.txt` to inspect every page title, summary, and URL
+   - `search_docs(query)` — searches your static `search.json` index for matching guides
+   - `read_doc_page(path)` — fetches the clean `index.md` Markdown mirror (including code blocks and raw LaTeX)
 
-- `list_docs()` — reads `/llms.txt` to inspect every page title, summary, and URL
-- `search_docs(query)` — searches your static `search.json` index for matching guides
-- `read_doc_page(path)` — fetches the clean `index.md` Markdown mirror (including code blocks and raw LaTeX) of any page on your site
+## Option A — On-Device Browser AI (Zero Server · Zero API Key)
 
-Visitors never see an API key prompt or provider picker — they click **✦ Ask AI** (or press <Kbd keys={["⌘", "I"]} />) and watch live tool pills + streamed Markdown replies citing exact docs URLs.
+Enable `runtime: "browser"` in `src/docs.config.ts`. Nothing is downloaded on page load — the WebLLM or Transformers.js engine is lazy-loaded only when the visitor opens the widget and clicks **Load** or asks a question, and weights stay cached in the browser afterwards.
 
-## Supported providers
+```ts
+import { createDocsConfig } from "@blaisewf/astro-docs";
+
+export const docsConfig = createDocsConfig({
+  siteName: "Acme",
+  readableDocs: true,
+  ai: {
+    runtime: "browser",
+    browserModel: "auto", // "auto" | "tiny" | "balanced" | "quality"
+    position: "bottom-right",
+    mode: "popover",
+    suggestedQuestions: [
+      "How do I install and configure search?",
+      "Show me an example of CodeGroup and LaTeX math.",
+    ],
+  },
+  navigation: [/* ... */],
+});
+```
+
+## Option B — Host-Managed Server AI (Your Provider & Key)
 
 | Provider (`provider`) | Example `model` | Host env var |
 | --- | --- | --- |
@@ -165,10 +192,22 @@ Visitors never see an API key prompt or provider picker — they click **✦ Ask
   Maximum tool-calling loop iterations before returning the final answer.
 </ParamField>
 
-### `DocsConfig.ai` (UI customization)
+### `DocsConfig.ai` (UI & Runtime customization)
 
-<ParamField name="endpoint" type="string" required>
-  URL of your <code>createAiHandler()</code> route (e.g. <code>"/api/ai"</code>).
+<ParamField name="runtime" type='"server" | "browser"' defaultValue='"server" (when endpoint is set)'>
+  Choose <code>"browser"</code> to run a hardware-adaptive small model locally in the visitor's browser (zero server or API key), or <code>"server"</code> to call your <code>createAiHandler()</code> endpoint.
+</ParamField>
+
+<ParamField name="browserModel" type='"auto" | "tiny" | "balanced" | "quality"' defaultValue='"auto"'>
+  Default model size preset when <code>runtime: "browser"</code>. Visitors can also adjust the tier directly inside the popover.
+</ParamField>
+
+<ParamField name="browserModelId" type="string">
+  Optional explicit WebLLM (<code>*-MLC</code>) or HuggingFace ONNX model ID override for browser mode.
+</ParamField>
+
+<ParamField name="endpoint" type="string">
+  URL of your <code>createAiHandler()</code> route (e.g. <code>"/api/ai"</code>). Required when <code>runtime: "server"</code>.
 </ParamField>
 
 <ParamField name="position" type='"bottom-right" | "header" | "both"' defaultValue='"bottom-right"'>

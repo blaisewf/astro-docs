@@ -12,15 +12,32 @@ import {
   Kbd,
 } from "@blaisewf/astro-docs/components";
 
-Cuando activas el componente de IA en `@blaisewf/astro-docs`, **quien aloja la documentación elige el proveedor, el modelo y su clave API en el servidor** — mientras que **las tools y el system prompt ya forman parte de la librería**:
+Cuando activas el componente de IA en `@blaisewf/astro-docs`, puedes elegir entre **dos modos integrados**:
+
+1. **IA local en el navegador (`runtime: "browser"`)** — **¡Activa en vivo en esta misma página!** Pulsa **✦ Preguntar a IA** abajo a la derecha (o <Kbd keys={["⌘", "I"]} />). Cero servidores, cero claves API y 100% privada: detecta automáticamente el hardware del usuario (**Chrome Built-in AI**, **WebGPU + FP16/FP32** vía WebLLM o **CPU/WASM** vía Transformers.js) y elige el modelo pequeño ideal (`SmolLM2 135M`, `SmolLM2 360M`, `Qwen2.5 0.5B` o `Qwen2.5 1.5B`), cacheándolo en el navegador y alimentándolo desde `/llms.txt` + `index.md`.
+2. **IA en servidor del host (`runtime: "server"`)** — Quien aloja la documentación elige el **proveedor**, el **modelo** y su **clave API** en `createAiHandler()`, mientras que **las tools y el system prompt ya forman parte de la librería**:
 
 - **`list_docs()`**: lee `/llms.txt` para conocer el índice completo de páginas
 - **`search_docs(query)`**: busca en `search.json` las guías más relevantes
 - **`read_doc_page(path)`**: lee el espejo limpio `index.md` de cualquier página (con código y LaTeX intactos)
 
-Los visitantes solo hacen clic en el botón flotante **✦ Preguntar a IA** (o pulsan <Kbd keys={["⌘", "I"]} />) y ven las tools en acción + la respuesta en streaming con enlaces verificados.
+## Modo navegador (0 servidores · 0 claves)
 
-## Configuración en 2 archivos
+```ts
+export const docsConfig = createDocsConfig({
+  siteName: "Acme",
+  readableDocs: true,
+  ai: {
+    runtime: "browser",
+    browserModel: "auto", // "auto" | "tiny" | "balanced" | "quality"
+    position: "bottom-right",
+    mode: "popover",
+  },
+  navigation: [/* ... */],
+});
+```
+
+## Modo servidor (tu proveedor y clave API)
 
 <CodeGroup labels={["api/ai.ts (Vercel / Astro / Cloudflare)", "src/docs.config.ts"]}>
 

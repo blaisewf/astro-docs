@@ -2953,3 +2953,90 @@ dialog.adocs-ai-dialog::backdrop {
   color: var(--adocs-text-subtle);
   font-style: italic;
 }
+
+/* On-Device Browser AI Hardware Bar & Download Progress */
+.adocs-ai-hw {
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--adocs-border);
+  background: var(--adocs-surface-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+.adocs-ai-hw-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.adocs-ai-hw-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+.adocs-ai-hw-info strong {
+  font-family: var(--adocs-font-mono);
+  font-size: 0.72rem;
+  color: var(--adocs-text);
+}
+.adocs-ai-hw-info span {
+  font-size: 0.68rem;
+  color: var(--adocs-text-subtle);
+}
+.adocs-ai-hw-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+.adocs-ai-tier-select {
+  height: 1.9rem;
+  padding: 0 0.45rem;
+  border-radius: 6px;
+  border: 1px solid var(--adocs-border-strong);
+  background: var(--adocs-bg);
+  color: var(--adocs-text);
+  font-family: var(--adocs-font-mono);
+  font-size: 0.68rem;
+}
+.adocs-ai-load-btn {
+  height: 1.9rem;
+  padding: 0 0.7rem;
+  font-size: 0.72rem;
+}
+.adocs-ai-load-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.adocs-ai-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.adocs-ai-progress[hidden] {
+  display: none;
+}
+.adocs-ai-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--adocs-bg);
+  overflow: hidden;
+}
+.adocs-ai-progress-fill {
+  height: 100%;
+  background: var(--_ai-accent);
+  border-radius: 999px;
+  transition: width 160ms ease;
+}
+.adocs-ai-progress-text {
+  font-family: var(--adocs-font-mono);
+  font-size: 0.65rem;
+  color: var(--adocs-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

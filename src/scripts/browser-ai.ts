@@ -1,0 +1,319 @@
+import type { DocsAiBrowserTier } from "../lib/types";
+
+export interface HardwareProfile {
+  hasBuiltInAi: boolean;
+  hasWebGpu: boolean;
+  hasShaderF16: boolean;
+  gpuName: string;
+  deviceMemoryGb: number;
+  cores: number;
+  isMobile: boolean;
+}
+
+export interface BrowserModelSelection {
+  engine: "builtin" | "webllm" | "transformers";
+  tier: Exclude<DocsAiBrowserTier, "auto">;
+  modelId: string;
+  label: string;
+  sizeLabel: string;
+  accelLabel: string;
+}
+
+interface BuiltInSession {
+  promptStreaming?: (text: string, opts?: { signal?: AbortSignal }) => AsyncIterable<string>;
+  prompt: (text: string, opts?: { signal?: AbortSignal }) => Promise<string>;
+  destroy?: () => void;
+}
+
+interface BuiltInLanguageModelApi {
+  availability?: () => Promise<string>;
+  create?: (opts?: { systemPrompt?: string }) => Promise<BuiltInSession>;
+}
+
+const WEBLLM_CDN = "https://esm.run/@mlc-ai/web-llm@0.2.79";
+const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1";
+
+export async function detectHardware(): Promise<HardwareProfile> {
+  const nav = navigator as Navigator & {
+    gpu?: {
+      requestAdapter: () => Promise<{
+        features?: Set<string>;
+        info?: { description?: string; vendor?: string; architecture?: string };
+      } | null>;
+    };
+    deviceMemory?: number;
+  };
+
+  let hasBuiltInAi = false;
+  try {
+    const lm = (globalThis as unknown as { LanguageModel?: BuiltInLanguageModelApi })
+      .LanguageModel;
+    if (lm && typeof lm.availability === "function") {
+      const state = await lm.availability();
+      hasBuiltInAi = state === "available" || state === "readily";
+    }
+  } catch {
+    hasBuiltInAi = false;
+  }
+
+  let hasWebGpu = false;
+  let hasShaderF16 = false;
+  let gpuName = "";
+  try {
+    if (nav.gpu) {
+      const adapter = await nav.gpu.requestAdapter();
+      if (adapter) {
+        hasWebGpu = true;
+        hasShaderF16 = Boolean(adapter.features?.has("shader-f16"));
+        gpuName =
+          adapter.info?.description ||
+          adapter.info?.vendor ||
+          adapter.info?.architecture ||
+          "WebGPU";
+      }
+    }
+  } catch {
+    hasWebGpu = false;
+  }
+
+  const deviceMemoryGb =
+    typeof nav.deviceMemory === "number" && nav.deviceMemory > 0
+      ? nav.deviceMemory
+      : 4;
+  const cores = navigator.hardwareConcurrency || 4;
+  const isMobile =
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    window.innerWidth < 768;
+
+  return {
+    hasBuiltInAi,
+    hasWebGpu,
+    hasShaderF16,
+    gpuName,
+    deviceMemoryGb,
+    cores,
+    isMobile,
+  };
+}
+
+export function selectBrowserModel(
+  hw: HardwareProfile,
+  requestedTier: DocsAiBrowserTier = "auto",
+  customModelId = "",
+): BrowserModelSelection {
+  if (customModelId.trim()) {
+    const isMlc = /-MLC$/i.test(customModelId.trim());
+    return {
+      engine: isMlc && hw.hasWebGpu ? "webllm" : "transformers",
+      tier: "balanced",
+      modelId: customModelId.trim(),
+      label: customModelId.trim(),
+      sizeLabel: "Custom",
+      accelLabel: isMlc && hw.hasWebGpu ? "WebGPU" : "WASM",
+    };
+  }
+
+  // Zero-download native Chrome Gemini Nano when available in auto mode
+  if (requestedTier === "auto" && hw.hasBuiltInAi) {
+    return {
+      engine: "builtin",
+      tier: "balanced",
+      modelId: "chrome-builtin-gemini-nano",
+      label: "Chrome Built-in AI",
+      sizeLabel: "0 MB (built-in)",
+      accelLabel: "On-Device Native",
+    };
+  }
+
+  const resolvedTier: Exclude<DocsAiBrowserTier, "auto"> =
+    requestedTier !== "auto"
+      ? requestedTier
+      : hw.isMobile
+        ? "tiny"
+        : hw.hasWebGpu && hw.deviceMemoryGb >= 8 && hw.cores >= 6
+          ? "quality"
+          : hw.hasWebGpu && hw.deviceMemoryGb >= 4
+            ? "balanced"
+            : "tiny";
+
+  if (hw.hasWebGpu) {
+    const q = hw.hasShaderF16 ? "q4f16_1" : "q4f32_1";
+    if (resolvedTier === "quality") {
+      return {
+        engine: "webllm",
+        tier: "quality",
+        modelId: `Qwen2.5-1.5B-Instruct-${q}-MLC`,
+        label: "Qwen2.5 1.5B",
+        sizeLabel: hw.hasShaderF16 ? "~950 MB" : "~1.1 GB",
+        accelLabel: "WebGPU",
+      };
+    }
+    if (resolvedTier === "balanced") {
+      return {
+        engine: "webllm",
+        tier: "balanced",
+        modelId: `Qwen2.5-0.5B-Instruct-${q}-MLC`,
+        label: "Qwen2.5 0.5B",
+        sizeLabel: hw.hasShaderF16 ? "~390 MB" : "~480 MB",
+        accelLabel: "WebGPU",
+      };
+    }
+    return {
+      engine: "webllm",
+      tier: "tiny",
+      modelId: `SmolLM2-360M-Instruct-${q}-MLC`,
+      label: "SmolLM2 360M",
+      sizeLabel: hw.hasShaderF16 ? "~220 MB" : "~280 MB",
+      accelLabel: "WebGPU",
+    };
+  }
+
+  // Universal CPU/WASM fallback via Transformers.js (works on any browser without WebGPU)
+  if (resolvedTier === "balanced" || resolvedTier === "quality") {
+    return {
+      engine: "transformers",
+      tier: "balanced",
+      modelId: "onnx-community/Qwen2.5-0.5B-Instruct",
+      label: "Qwen2.5 0.5B (CPU)",
+      sizeLabel: "~350 MB",
+      accelLabel: "WASM CPU",
+    };
+  }
+  return {
+    engine: "transformers",
+    tier: "tiny",
+    modelId: "HuggingFaceTB/SmolLM2-135M-Instruct",
+    label: "SmolLM2 135M",
+    sizeLabel: "~95 MB",
+    accelLabel: "WASM CPU",
+  };
+}
+
+export interface BrowserAiEngine {
+  selection: BrowserModelSelection;
+  generate: (
+    systemPrompt: string,
+    messages: Array<{ role: "user" | "assistant"; content: string }>,
+    signal: AbortSignal,
+    onDelta: (chunk: string) => void,
+  ) => Promise<void>;
+  dispose?: () => void;
+}
+
+export async function loadBrowserAiEngine(
+  selection: BrowserModelSelection,
+  onProgress: (pct: number, text: string) => void,
+): Promise<BrowserAiEngine> {
+  if (selection.engine === "builtin") {
+    onProgress(100, "Chrome Built-in AI ready.");
+    const lm = (globalThis as unknown as { LanguageModel: BuiltInLanguageModelApi })
+      .LanguageModel;
+    return {
+      selection,
+      async generate(systemPrompt, messages, signal, onDelta) {
+        const session = await lm.create!({ systemPrompt });
+        try {
+          const transcript = messages
+            .map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`)
+            .join("\n\n");
+          if (typeof session.promptStreaming === "function") {
+            let prev = "";
+            for await (const chunk of session.promptStreaming(transcript, { signal })) {
+              const delta = chunk.startsWith(prev) ? chunk.slice(prev.length) : chunk;
+              prev = chunk;
+              if (delta) onDelta(delta);
+            }
+          } else {
+            const full = await session.prompt(transcript, { signal });
+            onDelta(full);
+          }
+        } finally {
+          session.destroy?.();
+        }
+      },
+    };
+  }
+
+  if (selection.engine === "webllm") {
+    onProgress(3, "Loading WebGPU WebLLM runtime…");
+    const webllm = await import(/* @vite-ignore */ WEBLLM_CDN);
+    const engine = await webllm.CreateMLCEngine(selection.modelId, {
+      initProgressCallback: (report: { progress?: number; text?: string }) => {
+        const pct = Math.max(5, Math.min(100, Math.round((report.progress ?? 0) * 100)));
+        onProgress(pct, report.text || `Loading ${selection.label}…`);
+      },
+    });
+
+    return {
+      selection,
+      async generate(systemPrompt, messages, signal, onDelta) {
+        const completion = await engine.chat.completions.create({
+          stream: true,
+          temperature: 0.2,
+          max_tokens: 512,
+          messages: [
+            { role: "system", content: systemPrompt },
+            ...messages.slice(-6),
+          ],
+        });
+        for await (const chunk of completion) {
+          if (signal.aborted) {
+            await engine.interruptGenerate?.();
+            break;
+          }
+          const delta = chunk.choices?.[0]?.delta?.content;
+          if (typeof delta === "string" && delta) onDelta(delta);
+        }
+      },
+      dispose: () => {
+        engine.unload?.();
+      },
+    };
+  }
+
+  // Universal CPU/WASM engine via HuggingFace Transformers.js v3
+  onProgress(5, "Loading Transformers.js WASM runtime…");
+  const tf = await import(/* @vite-ignore */ TRANSFORMERS_CDN);
+  if (tf.env) {
+    tf.env.allowLocalModels = false;
+  }
+
+  const generator = await tf.pipeline("text-generation", selection.modelId, {
+    dtype: "q4",
+    device: "wasm",
+    progress_callback: (info: { status?: string; progress?: number; file?: string }) => {
+      if (typeof info.progress === "number") {
+        onProgress(
+          Math.max(8, Math.min(99, Math.round(info.progress))),
+          `${info.status || "Downloading"} ${info.file ? info.file.split("/").pop() : selection.label}…`,
+        );
+      }
+    },
+  });
+  onProgress(100, `${selection.label} ready.`);
+
+  return {
+    selection,
+    async generate(systemPrompt, messages, signal, onDelta) {
+      const streamer = new tf.TextStreamer(generator.tokenizer, {
+        skip_prompt: true,
+        skip_special_tokens: true,
+        callback_function: (text: string) => {
+          if (!signal.aborted && text) onDelta(text);
+        },
+      });
+      await generator(
+        [
+          { role: "system", content: systemPrompt },
+          ...messages.slice(-4),
+        ],
+        {
+          max_new_tokens: 320,
+          temperature: 0.25,
+          do_sample: true,
+          streamer,
+        },
+      );
+    },
+  };
+}

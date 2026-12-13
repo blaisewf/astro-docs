@@ -26,14 +26,25 @@ const sharedI18n = {
 
 export const docsConfig = createDocsConfig({
   siteName: "astro-docs",
-  badge: "v0.7",
+  badge: "v0.8",
   lang: "en",
   basePath: "/learn",
   homeHref: "/",
   siteUrl: "https://docs.pascalaznar.tech",
   math: true,
   i18n: sharedI18n,
-  ai: false,
+  ai: {
+    runtime: "browser",
+    browserModel: "auto",
+    position: "bottom-right",
+    mode: "popover",
+    suggestedQuestions: [
+      "How do I scaffold a new docs site with pnpm or bun?",
+      "How do I enable LaTeX math and numbered equations?",
+      "How do I configure multi-language (i18n) docs?",
+      "How do I connect OpenAI or Claude on the server with createAiHandler?",
+    ],
+  },
   logo: { src: "/logo.svg", alt: "astro-docs", width: 24, height: 24 },
   search: {
     provider: "json",
@@ -55,7 +66,7 @@ export const docsConfig = createDocsConfig({
   editUrlBase:
     "https://github.com/blaisewf/astro-docs/edit/main/site/src/content/docs",
   defaultFileExtension: ".mdx",
-  footerNote: "MIT License · @blaisewf/astro-docs v0.7",
+  footerNote: "MIT License · @blaisewf/astro-docs v0.8",
   headerLinks: [
     { label: "Home", href: "/", desktopOnly: true },
     { label: "Components", href: "/learn/components/", desktopOnly: true },
@@ -143,8 +154,8 @@ export const docsConfig = createDocsConfig({
     },
   ],
   tocCallout: {
-    title: "v0.7.0 · i18n + Host AI",
-    body: "Multi-language docs, customizable bottom-right AI grounded in llms.txt (host key via createAiHandler), LaTeX, and 1-command CLI.",
+    title: "v0.8.0 · On-Device + Host AI",
+    body: "Hardware-adaptive browser AI (WebGPU / WASM / Built-in), host createAiHandler(), i18n, LaTeX, and 1-command CLI.",
     href: "https://github.com/blaisewf/astro-docs",
     linkLabel: "Star on GitHub →",
     external: true,
@@ -155,7 +166,19 @@ export const docsConfig = createDocsConfig({
 export const docsConfigEs = createDocsConfig({
   ...docsConfig,
   lang: "es",
-  ai: false,
+  ai: {
+    runtime: "browser",
+    browserModel: "auto",
+    position: "bottom-right",
+    mode: "popover",
+    welcomeMessage:
+      "Ejecuta un modelo compacto directamente en tu navegador (100% privado, sin API key y cacheado localmente). Se adapta automáticamente a tu GPU y RAM.",
+    suggestedQuestions: [
+      "¿Cómo creo un proyecto nuevo con pnpm o bun?",
+      "¿Cómo activo documentación multiidioma (i18n)?",
+      "¿Cómo configuro la IA en el servidor con mi propia API key?",
+    ],
+  },
   search: {
     provider: "json",
     endpoint: "/learn/es/search.json",
@@ -197,8 +220,8 @@ export const docsConfigEs = createDocsConfig({
     },
   ],
   tocCallout: {
-    title: "v0.7.0 · Multiidioma + IA",
-    body: "Traduce tu portal con hreflang, RTL y asistente IA flotante conectado a tu clave API en el servidor.",
+    title: "v0.8.0 · IA Local + i18n",
+    body: "IA en el propio navegador (WebGPU/WASM) o con tu clave en servidor, multiidioma con hreflang y RTL.",
     href: "https://github.com/blaisewf/astro-docs",
     linkLabel: "Ver en GitHub →",
     external: true,

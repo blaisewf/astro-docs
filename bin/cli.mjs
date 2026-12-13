@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 
-const VERSION = "0.7.0";
+const VERSION = "0.8.0";
 
 const c = {
   reset: "\x1b[0m",
@@ -42,7 +42,8 @@ ${c.bold}Options:${c.reset}
   --pm <pm>            Package manager: pnpm | bun | npm | yarn (auto-detected)
   --base <path>        Docs mount path: / or /docs (default: /)
   --search <provider>  Search backend: json | pagefind (default: json)
-  --ai                 Include host-managed AI assistant (requires --ai-provider & --ai-model)
+  --ai-browser         Include zero-key on-device browser AI (WebGPU / WASM auto-hardware)
+  --ai                 Include host-managed server AI (requires --ai-provider & --ai-model)
   --ai-provider <id>   AI provider: openai | anthropic | gemini | openrouter | groq | ollama | custom
   --ai-model <model>   AI model ID (e.g. gpt-4o-mini, claude-sonnet-4-20250514, gemini-2.5-flash)
   --no-math            Disable built-in LaTeX/KaTeX math setup
@@ -64,6 +65,7 @@ function parseArgs(argv) {
     search: "json",
     math: true,
     ai: false,
+    aiRuntime: "server",
     aiProvider: "openai",
     aiModel: "gpt-4o-mini",
     llms: true,
@@ -83,7 +85,13 @@ function parseArgs(argv) {
     else if (arg === "--no-math") opts.math = false;
     else if (arg === "--math") opts.math = true;
     else if (arg === "--no-ai") opts.ai = false;
-    else if (arg === "--ai") opts.ai = true;
+    else if (arg === "--ai-browser") {
+      opts.ai = true;
+      opts.aiRuntime = "browser";
+    } else if (arg === "--ai") {
+      opts.ai = true;
+      opts.aiRuntime = "server";
+    }
     else if (arg === "--ai-provider" && argv[i + 1]) {
       opts.ai = true;
       opts.aiProvider = argv[++i];
@@ -186,7 +194,7 @@ function buildFiles(cfg) {
   if (cfg.search === "pagefind") {
     devDeps.pagefind = "^1.3.0";
   }
-  if (cfg.ai) {
+  if (cfg.ai && cfg.aiRuntime !== "browser") {
     const envVarByProvider = {
       openai: "OPENAI_API_KEY",
       anthropic: "ANTHROPIC_API_KEY",
@@ -338,7 +346,18 @@ export const docsConfig = createDocsConfig({
   math: ${cfg.math ? "true" : "false"},
   ai: ${
     cfg.ai
-      ? `{
+      ? cfg.aiRuntime === "browser"
+        ? `{
+    runtime: "browser",
+    browserModel: "auto",
+    position: "bottom-right",
+    mode: "popover",
+    suggestedQuestions: [
+      "How do I get started?",
+      "Which components are available?",
+    ],
+  }`
+        : `{
     endpoint: "/api/ai",
     position: "bottom-right",
     mode: "popover",
@@ -467,7 +486,7 @@ export const GET = createRobotsEndpoint({
 });
 `;
 
-  if (cfg.ai) {
+  if (cfg.ai && cfg.aiRuntime !== "browser") {
     const envVarByProvider = {
       openai: "OPENAI_API_KEY",
       anthropic: "ANTHROPIC_API_KEY",
@@ -681,6 +700,7 @@ async function main() {
     search: opts.search,
     math: opts.math,
     ai: opts.ai,
+    aiRuntime: opts.aiRuntime,
     aiProvider: opts.aiProvider,
     aiModel: opts.aiModel,
     llms: opts.llms,

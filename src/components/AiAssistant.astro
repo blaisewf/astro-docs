@@ -4,11 +4,23 @@ import type { DocsAiConfig, DocsUiStrings } from "../lib/types";
 interface Props {
   config: DocsAiConfig;
   ui: DocsUiStrings;
+  defaultContextEndpoint?: string;
+  llmsTxtPath?: string;
   currentMarkdownPath?: string;
+  markdownSuffix?: string;
 }
 
-const { config, ui, currentMarkdownPath = "" } = Astro.props;
+const {
+  config,
+  ui,
+  defaultContextEndpoint = "",
+  llmsTxtPath = "",
+  currentMarkdownPath = "",
+  markdownSuffix = "",
+} = Astro.props;
 
+const runtime = config.runtime ?? (config.endpoint ? "server" : "browser");
+const isBrowser = runtime === "browser";
 const position = config.position ?? "bottom-right";
 const mode = config.mode ?? (position === "header" ? "drawer" : "popover");
 const showFab = position === "bottom-right" || position === "both";
@@ -16,11 +28,16 @@ const suggestions = config.suggestedQuestions ?? [];
 const title = config.title ?? ui.aiTitle;
 const buttonLabel = config.buttonLabel ?? ui.askAi;
 const placeholder = config.placeholder ?? ui.aiPlaceholder;
-const providerLabel = config.providerLabel ?? "";
+const providerLabel =
+  config.providerLabel ?? (isBrowser ? "On-Device AI" : "");
 const welcomeMessage =
   config.welcomeMessage ??
-  "Ask anything about this documentation. The assistant searches the docs and reads clean Markdown mirrors automatically.";
+  (isBrowser
+    ? "Runs a tiny AI model directly inside your browser (100% private, zero API key, cached locally). Auto-tuned to your device hardware."
+    : "Ask anything about this documentation. The assistant searches the docs and reads clean Markdown mirrors automatically.");
 const showShortcut = config.showShortcut ?? true;
+const contextEndpoint = config.contextSearchEndpoint ?? defaultContextEndpoint;
+const browserModel = config.browserModel ?? "auto";
 const accentStyle = config.accent ? `--adocs-ai-accent:${config.accent};` : undefined;
 ---
 
@@ -47,15 +64,23 @@ const accentStyle = config.accent ? `--adocs-ai-accent:${config.accent};` : unde
   class:list={["adocs-ai-dialog", `adocs-ai-mode-${mode}`]}
   style={accentStyle}
   aria-labelledby="adocs-ai-title"
-  data-endpoint={config.endpoint}
+  data-runtime={runtime}
+  data-endpoint={config.endpoint ?? ""}
+  data-browser-tier={browserModel}
+  data-browser-model-id={config.browserModelId ?? ""}
+  data-context-endpoint={contextEndpoint}
+  data-llms-txt={llmsTxtPath}
   data-current-md={currentMarkdownPath}
+  data-md-suffix={markdownSuffix}
 >
   <header class="adocs-ai-head">
     <div class="adocs-ai-title-group">
       <span class="adocs-ai-spark" aria-hidden="true">✦</span>
       <h2 id="adocs-ai-title">{title}</h2>
       {providerLabel && (
-        <span class="adocs-ai-status" data-ready="true">{providerLabel}</span>
+        <span class="adocs-ai-status" data-adocs-ai-status data-ready={isBrowser ? "false" : "true"}>
+          {providerLabel}
+        </span>
       )}
     </div>
     <div class="adocs-ai-head-actions">
@@ -70,6 +95,34 @@ const accentStyle = config.accent ? `--adocs-ai-accent:${config.accent};` : unde
       </button>
     </div>
   </header>
+
+  {isBrowser && (
+    <section class="adocs-ai-hw" data-adocs-ai-hw>
+      <div class="adocs-ai-hw-row">
+        <div class="adocs-ai-hw-info">
+          <strong data-adocs-ai-hw-model>Detecting hardware…</strong>
+          <span data-adocs-ai-hw-meta>Checking WebGPU, RAM, and browser AI</span>
+        </div>
+        <div class="adocs-ai-hw-controls">
+          <select class="adocs-ai-tier-select" data-adocs-ai-tier aria-label="Local model size">
+            <option value="auto" selected={browserModel === "auto"}>Auto</option>
+            <option value="tiny" selected={browserModel === "tiny"}>Tiny (~95–220 MB)</option>
+            <option value="balanced" selected={browserModel === "balanced"}>Balanced (~390 MB)</option>
+            <option value="quality" selected={browserModel === "quality"}>Quality (~950 MB)</option>
+          </select>
+          <button type="button" class="adocs-ai-primary-btn adocs-ai-load-btn" data-adocs-ai-load>
+            Load
+          </button>
+        </div>
+      </div>
+      <div class="adocs-ai-progress" data-adocs-ai-progress hidden>
+        <div class="adocs-ai-progress-track">
+          <div class="adocs-ai-progress-fill" data-adocs-ai-progress-fill style="width:0%"></div>
+        </div>
+        <span class="adocs-ai-progress-text" data-adocs-ai-progress-text>Initializing…</span>
+      </div>
+    </section>
+  )}
 
   <div class="adocs-ai-body">
     <div class="adocs-ai-empty" data-adocs-ai-empty>

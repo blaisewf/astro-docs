@@ -140,19 +140,35 @@ export type DocsAiProviderId =
   | "ollama"
   | "custom";
 
+export type DocsAiBrowserTier = "auto" | "tiny" | "balanced" | "quality";
+
 export interface DocsAiConfig {
   /** Enable the Ask AI widget & ⌘I shortcut (default: true when ai object is set). */
   enabled?: boolean;
   /**
-   * Required server endpoint created with `createAiHandler({ provider, model, apiKey })`
-   * from `@blaisewf/astro-docs/ai` (e.g. `"/api/ai"`).
+   * Execution runtime:
+   * - `"server"` (default when `endpoint` is provided): calls your host `createAiHandler()` endpoint.
+   * - `"browser"`: runs an ultra-small on-device model directly in the visitor's browser
+   *   (auto-selected for their hardware: Chrome Built-in AI, WebGPU WebLLM, or WASM Transformers.js)
+   *   with zero server or API key required.
    */
-  endpoint: string;
+  runtime?: "server" | "browser";
+  /**
+   * Server endpoint created with `createAiHandler({ provider, model, apiKey })`
+   * from `@blaisewf/astro-docs/ai` (e.g. `"/api/ai"`). Required when `runtime: "server"`.
+   */
+  endpoint?: string;
+  /**
+   * Hardware-adaptive browser model preset when `runtime: "browser"` (default: `"auto"`).
+   */
+  browserModel?: DocsAiBrowserTier;
+  /** Optional explicit WebLLM or ONNX model ID when `runtime: "browser"`. */
+  browserModelId?: string;
   /** Launcher placement: "bottom-right" floating button (default), "header", or "both". */
   position?: "bottom-right" | "header" | "both";
   /** Panel layout: floating bottom-right "popover" (default for bottom-right) or full-height "drawer". */
   mode?: "popover" | "drawer";
-  /** Optional model/provider pill shown in the panel header (e.g. "GPT-4o mini", "Claude Sonnet"). */
+  /** Optional model/provider pill shown in the panel header (e.g. "GPT-4o mini", "On-Device AI"). */
   providerLabel?: string;
   /** Label shown on the launcher button (defaults to localized ui.askAi). */
   buttonLabel?: string;
@@ -166,6 +182,8 @@ export interface DocsAiConfig {
   accent?: string;
   /** Suggested starter questions displayed when the conversation is empty. */
   suggestedQuestions?: string[];
+  /** Optional search.json endpoint for client-side grounding in browser mode. */
+  contextSearchEndpoint?: string;
   /** Display the ⌘I keyboard shortcut hint on the launcher & composer (default: true). */
   showShortcut?: boolean;
 }

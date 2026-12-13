@@ -13,6 +13,7 @@ export type {
   DocsLocaleConfig,
   DocsI18nConfig,
   DocsAiProviderId,
+  DocsAiBrowserTier,
   DocsAiConfig,
   DocsTocCallout,
   DocsConfig,

@@ -1,3 +1,10 @@
+import type { DocsAiBrowserTier, DocsSearchEntry } from "../lib/types";
+import type {
+  BrowserAiEngine,
+  BrowserModelSelection,
+  HardwareProfile,
+} from "./browser-ai";
+
 interface ChatMessage {
   role: "user" | "assistant";
   content: string;
@@ -101,13 +108,20 @@ function initAiAssistant() {
   if (!dialog || dialog.dataset.ready === "true") return;
   dialog.dataset.ready = "true";
 
+  const runtime = dialog.dataset.runtime === "browser" ? "browser" : "server";
   const endpoint = dialog.dataset.endpoint || "";
+  const contextEndpoint = dialog.dataset.contextEndpoint || "";
+  const llmsTxtUrl = dialog.dataset.llmsTxt || "";
   const currentMdUrl = dialog.dataset.currentMd || "";
-  if (!endpoint) return;
+  const mdSuffix = dialog.dataset.mdSuffix || "";
+  const customBrowserModelId = dialog.dataset.browserModelId || "";
+
+  if (runtime === "server" && !endpoint) return;
 
   const openButtons = document.querySelectorAll<HTMLButtonElement>("[data-adocs-open-ai]");
   const closeButton = dialog.querySelector<HTMLButtonElement>("[data-adocs-close-ai]");
   const clearChatBtn = dialog.querySelector<HTMLButtonElement>("[data-adocs-ai-clear]");
+  const statusPill = dialog.querySelector<HTMLElement>("[data-adocs-ai-status]");
   const messagesEl = dialog.querySelector<HTMLElement>("[data-adocs-ai-messages]");
   const emptyStateEl = dialog.querySelector<HTMLElement>("[data-adocs-ai-empty]");
   const form = dialog.querySelector<HTMLFormElement>("[data-adocs-ai-form]");
@@ -115,14 +129,127 @@ function initAiAssistant() {
   const sendBtn = dialog.querySelector<HTMLButtonElement>("[data-adocs-ai-send]");
   const stopBtn = dialog.querySelector<HTMLButtonElement>("[data-adocs-ai-stop]");
 
+  // Browser on-device UI refs
+  const hwModelEl = dialog.querySelector<HTMLElement>("[data-adocs-ai-hw-model]");
+  const hwMetaEl = dialog.querySelector<HTMLElement>("[data-adocs-ai-hw-meta]");
+  const tierSelect = dialog.querySelector<HTMLSelectElement>("[data-adocs-ai-tier]");
+  const loadBtn = dialog.querySelector<HTMLButtonElement>("[data-adocs-ai-load]");
+  const progressBox = dialog.querySelector<HTMLElement>("[data-adocs-ai-progress]");
+  const progressFill = dialog.querySelector<HTMLElement>("[data-adocs-ai-progress-fill]");
+  const progressText = dialog.querySelector<HTMLElement>("[data-adocs-ai-progress-text]");
+
   let history: ChatMessage[] = [];
   let cachedCurrentMd: string | null = null;
+  let docsIndex: DocsSearchEntry[] | null = null;
+  let llmsCache: string | null = null;
+  const mdCache = new Map<string, string>();
   let activeAbort: AbortController | null = null;
+
+  // On-device AI runtime state (lazy-loaded on demand)
+  let hwProfile: HardwareProfile | null = null;
+  let selectedModel: BrowserModelSelection | null = null;
+  let browserEngine: BrowserAiEngine | null = null;
+  let loadingPromise: Promise<BrowserAiEngine> | null = null;
+
+  const updateHwDisplay = async () => {
+    if (runtime !== "browser") return;
+    const mod = await import("./browser-ai");
+    if (!hwProfile) hwProfile = await mod.detectHardware();
+    const tier = (tierSelect?.value || dialog.dataset.browserTier || "auto") as DocsAiBrowserTier;
+    selectedModel = mod.selectBrowserModel(hwProfile, tier, customBrowserModelId);
+
+    if (hwModelEl) {
+      hwModelEl.textContent = `${selectedModel.label} · ${selectedModel.sizeLabel}`;
+    }
+    if (hwMetaEl) {
+      const hwSummary = hwProfile.hasBuiltInAi && selectedModel.engine === "builtin"
+        ? "Native Chrome Built-in AI · Instant"
+        : hwProfile.hasWebGpu
+          ? `WebGPU${hwProfile.hasShaderF16 ? " (FP16)" : " (FP32)"} · ~${hwProfile.deviceMemoryGb} GB RAM · Cached locally`
+          : `CPU / WebAssembly · ~${hwProfile.deviceMemoryGb} GB RAM · Cached locally`;
+      hwMetaEl.textContent = hwSummary;
+    }
+    const alreadyLoaded = browserEngine?.selection.modelId === selectedModel.modelId;
+    if (loadBtn) {
+      loadBtn.textContent = alreadyLoaded ? "Ready ✓" : "Load";
+      loadBtn.disabled = alreadyLoaded;
+    }
+    if (statusPill) {
+      statusPill.textContent = alreadyLoaded
+        ? `${selectedModel.label} · ${selectedModel.accelLabel}`
+        : `${selectedModel.accelLabel} · Not loaded`;
+      statusPill.dataset.ready = String(alreadyLoaded);
+    }
+  };
+
+  const ensureBrowserEngine = async (): Promise<BrowserAiEngine> => {
+    if (!selectedModel) await updateHwDisplay();
+    if (browserEngine && selectedModel && browserEngine.selection.modelId === selectedModel.modelId) {
+      return browserEngine;
+    }
+    if (loadingPromise) return loadingPromise;
+
+    const target = selectedModel!;
+    if (progressBox) progressBox.hidden = false;
+    if (loadBtn) {
+      loadBtn.disabled = true;
+      loadBtn.textContent = "Loading…";
+    }
+    if (statusPill) {
+      statusPill.textContent = `Loading ${target.label}…`;
+      statusPill.dataset.ready = "false";
+    }
+
+    loadingPromise = (async () => {
+      try {
+        browserEngine?.dispose?.();
+        browserEngine = null;
+        const mod = await import("./browser-ai");
+        const engine = await mod.loadBrowserAiEngine(target, (pct, text) => {
+          if (progressFill) progressFill.style.width = `${pct}%`;
+          if (progressText) progressText.textContent = `${pct}% · ${text}`;
+        });
+        browserEngine = engine;
+        if (progressBox) progressBox.hidden = true;
+        if (loadBtn) {
+          loadBtn.textContent = "Ready ✓";
+          loadBtn.disabled = true;
+        }
+        if (statusPill) {
+          statusPill.textContent = `${target.label} · ${target.accelLabel}`;
+          statusPill.dataset.ready = "true";
+        }
+        return engine;
+      } catch (err) {
+        if (loadBtn) {
+          loadBtn.textContent = "Retry";
+          loadBtn.disabled = false;
+        }
+        if (progressText) {
+          progressText.textContent = err instanceof Error ? err.message : String(err);
+        }
+        throw err;
+      } finally {
+        loadingPromise = null;
+      }
+    })();
+
+    return loadingPromise;
+  };
+
+  tierSelect?.addEventListener("change", () => {
+    void updateHwDisplay();
+  });
+
+  loadBtn?.addEventListener("click", () => {
+    void ensureBrowserEngine().catch(() => {});
+  });
 
   const openDialog = () => {
     if (dialog.open) return;
     dialog.showModal();
     openButtons.forEach((b) => b.setAttribute("aria-expanded", "true"));
+    if (runtime === "browser") void updateHwDisplay();
     promptInput?.focus();
   };
 
@@ -169,22 +296,27 @@ function initAiAssistant() {
     });
   });
 
+  const fetchTextCached = async (url: string): Promise<string> => {
+    if (!url) return "";
+    if (mdCache.has(url)) return mdCache.get(url) ?? "";
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return "";
+      const txt = await res.text();
+      mdCache.set(url, txt);
+      return txt;
+    } catch {
+      return "";
+    }
+  };
+
   const getCurrentPagePayload = async () => {
     const title =
       document.getElementById("adocs-article-title")?.textContent?.trim() ||
       document.title;
     const path = window.location.pathname;
     if (cachedCurrentMd === null) {
-      if (currentMdUrl) {
-        try {
-          const res = await fetch(currentMdUrl);
-          cachedCurrentMd = res.ok ? (await res.text()).slice(0, 5000) : "";
-        } catch {
-          cachedCurrentMd = "";
-        }
-      } else {
-        cachedCurrentMd = "";
-      }
+      cachedCurrentMd = currentMdUrl ? (await fetchTextCached(currentMdUrl)).slice(0, 5000) : "";
       if (!cachedCurrentMd) {
         cachedCurrentMd = (
           document.querySelector<HTMLElement>("article.adocs-prose")?.innerText?.trim() || ""
@@ -194,6 +326,85 @@ function initAiAssistant() {
       }
     }
     return { title, path, markdown: cachedCurrentMd };
+  };
+
+  const buildLocalGroundedPrompt = async (
+    question: string,
+    onTool: (name: string, args: Record<string, unknown>) => void,
+  ): Promise<string> => {
+    const page = await getCurrentPagePayload();
+    onTool("read_doc_page", { path: page.path });
+
+    let relatedSection = "";
+    if (contextEndpoint) {
+      if (!docsIndex) {
+        try {
+          const res = await fetch(contextEndpoint);
+          if (res.ok) {
+            const parsed = await res.json();
+            if (Array.isArray(parsed)) docsIndex = parsed as DocsSearchEntry[];
+          }
+        } catch {
+          docsIndex = [];
+        }
+      }
+      if (docsIndex?.length) {
+        onTool("search_docs", { query: question.slice(0, 48) });
+        const tokens = question
+          .toLowerCase()
+          .split(/[^a-z0-9]+/)
+          .filter((t) => t.length >= 2);
+        const top = docsIndex
+          .map((entry) => {
+            const hay = `${entry.title} ${entry.description} ${entry.headings.join(" ")} ${entry.body}`.toLowerCase();
+            let score = 0;
+            for (const tok of tokens) {
+              if (entry.title.toLowerCase().includes(tok)) score += 6;
+              if (hay.includes(tok)) score += 2;
+            }
+            return { entry, score };
+          })
+          .filter((x) => x.score > 0 && x.entry.href !== page.path)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 2);
+
+        const chunks: string[] = [];
+        for (const { entry } of top) {
+          let body = `${entry.description}\n${entry.body.slice(0, 700)}`;
+          if (mdSuffix) {
+            const mdPath = entry.href.endsWith("/")
+              ? `${entry.href}${mdSuffix}`
+              : `${entry.href}/${mdSuffix}`;
+            const md = await fetchTextCached(mdPath);
+            if (md) {
+              onTool("read_doc_page", { path: entry.href });
+              body = md.slice(0, 1200);
+            }
+          }
+          chunks.push(`### ${entry.title} (${entry.href})\n${body}`);
+        }
+        relatedSection = chunks.join("\n\n");
+      }
+    }
+
+    if (!relatedSection && llmsTxtUrl) {
+      if (llmsCache === null) {
+        llmsCache = (await fetchTextCached(llmsTxtUrl)).slice(0, 1800);
+      }
+      if (llmsCache) {
+        onTool("list_docs", {});
+        relatedSection = `### Site Index (llms.txt)\n${llmsCache}`;
+      }
+    }
+
+    // Compact prompt tuned specifically for small 135M–1.5B on-device models
+    return [
+      "You are a concise, helpful documentation assistant. Answer accurately using ONLY the documentation snippets below. Include short code examples when relevant and cite page links as [Title](/path/). Reply in the user's language.",
+      `\n### Current Page: ${page.title} (${page.path})\n${page.markdown.slice(0, 2000)}`,
+      relatedSection,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
   };
 
   const setStreaming = (busy: boolean) => {
@@ -232,10 +443,18 @@ function initAiAssistant() {
     toolsBar.hidden = true;
     const assistantBody = document.createElement("div");
     assistantBody.className = "adocs-ai-msg-body";
-    assistantBody.innerHTML = `<p class="adocs-ai-thinking">Thinking…</p>`;
+    assistantBody.innerHTML = `<p class="adocs-ai-thinking">${runtime === "browser" ? "Preparing local model & docs context…" : "Thinking…"}</p>`;
     assistantWrap.append(toolsBar, assistantBody);
     messagesEl?.append(assistantWrap);
     if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
+
+    const addToolPill = (name: string, args: Record<string, unknown>) => {
+      toolsBar.hidden = false;
+      const pill = document.createElement("span");
+      pill.className = "adocs-ai-tool-pill";
+      pill.textContent = `✦ ${formatToolPill(name, args)}`;
+      toolsBar.append(pill);
+    };
 
     const abort = new AbortController();
     activeAbort = abort;
@@ -243,60 +462,69 @@ function initAiAssistant() {
 
     let accumulated = "";
     try {
-      const currentPage = await getCurrentPagePayload();
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: abort.signal,
-        body: JSON.stringify({ messages: history, currentPage }),
-      });
+      if (runtime === "browser") {
+        const [engine, localPrompt] = await Promise.all([
+          ensureBrowserEngine(),
+          buildLocalGroundedPrompt(question, addToolPill),
+        ]);
+        assistantBody.innerHTML = `<p class="adocs-ai-thinking">Generating on-device…</p>`;
+        await engine.generate(localPrompt, history, abort.signal, (delta) => {
+          accumulated += delta;
+          assistantBody.innerHTML = renderMarkdownSafe(accumulated);
+          if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
+        });
+      } else {
+        const currentPage = await getCurrentPagePayload();
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: abort.signal,
+          body: JSON.stringify({ messages: history, currentPage }),
+        });
 
-      if (!res.ok) {
-        let errMsg = `HTTP ${res.status}`;
-        try {
-          const j = await res.json();
-          if (j?.error) errMsg = String(j.error);
-        } catch {
-          // ignore
-        }
-        throw new Error(errMsg);
-      }
-
-      const reader = res.body?.getReader();
-      if (!reader) return;
-      const decoder = new TextDecoder();
-      let buffer = "";
-
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-        for (const raw of lines) {
-          const line = raw.trim();
-          if (!line.startsWith("data:")) continue;
-          const payload = line.slice(5).trim();
-          if (!payload || payload === "[DONE]") continue;
+        if (!res.ok) {
+          let errMsg = `HTTP ${res.status}`;
           try {
-            const json = JSON.parse(payload);
-            if (json.error) throw new Error(String(json.error));
-            if (json.adocs_tool?.name) {
-              toolsBar.hidden = false;
-              const pill = document.createElement("span");
-              pill.className = "adocs-ai-tool-pill";
-              pill.textContent = `✦ ${formatToolPill(json.adocs_tool.name, json.adocs_tool.args ?? {})}`;
-              toolsBar.append(pill);
-            }
-            const delta = json.choices?.[0]?.delta?.content;
-            if (typeof delta === "string") {
-              accumulated += delta;
-              assistantBody.innerHTML = renderMarkdownSafe(accumulated);
-              if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
-            }
-          } catch (inner) {
-            if (inner instanceof Error && inner.message && !inner.message.includes("JSON")) {
-              throw inner;
+            const j = await res.json();
+            if (j?.error) errMsg = String(j.error);
+          } catch {
+            // ignore
+          }
+          throw new Error(errMsg);
+        }
+
+        const reader = res.body?.getReader();
+        if (!reader) return;
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const raw of lines) {
+            const line = raw.trim();
+            if (!line.startsWith("data:")) continue;
+            const payload = line.slice(5).trim();
+            if (!payload || payload === "[DONE]") continue;
+            try {
+              const json = JSON.parse(payload);
+              if (json.error) throw new Error(String(json.error));
+              if (json.adocs_tool?.name) {
+                addToolPill(json.adocs_tool.name, json.adocs_tool.args ?? {});
+              }
+              const delta = json.choices?.[0]?.delta?.content;
+              if (typeof delta === "string") {
+                accumulated += delta;
+                assistantBody.innerHTML = renderMarkdownSafe(accumulated);
+                if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
+              }
+            } catch (inner) {
+              if (inner instanceof Error && inner.message && !inner.message.includes("JSON")) {
+                throw inner;
+              }
             }
           }
         }
@@ -305,7 +533,7 @@ function initAiAssistant() {
       if (accumulated) {
         history.push({ role: "assistant", content: accumulated });
       } else {
-        assistantBody.innerHTML = `<p class="adocs-ai-error">No response received from AI endpoint.</p>`;
+        assistantBody.innerHTML = `<p class="adocs-ai-error">No response received.</p>`;
       }
     } catch (err) {
       if ((err as Error).name !== "AbortError") {

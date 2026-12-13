@@ -82,7 +82,9 @@ const loadFonts = config.loadDefaultFonts ?? true;
 
 // AI assistant configuration (zero client JS loaded when disabled)
 const aiConfig: DocsAiConfig | undefined =
-  config.ai && config.ai.enabled !== false && config.ai.endpoint
+  config.ai &&
+  config.ai.enabled !== false &&
+  (config.ai.runtime === "browser" || Boolean(config.ai.endpoint))
     ? config.ai
     : undefined;
 const showHeaderAiBtn = Boolean(
@@ -766,7 +768,10 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
       <AiAssistant
         config={aiConfig}
         ui={ui}
+        defaultContextEndpoint={searchProvider === "json" ? searchEndpoint : ""}
+        llmsTxtPath={readableCfg ? llmsTxtPath : ""}
         currentMarkdownPath={readableCfg && !isNoindex ? markdownPath : ""}
+        markdownSuffix={readableCfg ? markdownSuffix : ""}
       />
     )}
 
