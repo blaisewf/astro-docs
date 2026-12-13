@@ -115,6 +115,88 @@ function formatError(err: unknown): string {
   return "Local model error. Try switching model tier or reloading.";
 }
 
+const SEARCH_STOPWORDS = new Set([
+  "how", "what", "why", "when", "where", "who", "which", "the", "this", "that",
+  "these", "those", "for", "and", "with", "from", "into", "about", "can", "could",
+  "would", "should", "will", "does", "did", "do", "are", "is", "am", "was", "were",
+  "be", "been", "have", "has", "had", "use", "using", "get", "make", "set", "on",
+  "in", "to", "of", "or", "an", "as", "at", "by", "if", "it", "my", "me", "we",
+  "you", "your", "como", "para", "con", "sin", "por", "que", "los", "las", "del",
+  "una", "uno", "puedo", "usar", "hacer",
+]);
+
+function extractSearchTokens(question: string): string[] {
+  const words = question.split(/[^a-zA-Z0-9]+/).filter(Boolean);
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const push = (t: string) => {
+    const low = t.toLowerCase();
+    if (low.length < 2 || SEARCH_STOPWORDS.has(low) || seen.has(low)) return;
+    seen.add(low);
+    out.push(low);
+  };
+  for (const w of words) {
+    push(w);
+    if (w.length >= 7 && /[a-z][A-Z]/.test(w)) {
+      for (const part of w.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(" ")) {
+        push(part);
+      }
+    }
+  }
+  return out;
+}
+
+function escapeRegex(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function scoreSearchEntry(entry: DocsSearchEntry, tokens: string[]): number {
+  const titleSlug = `${entry.title} ${entry.href}`.toLowerCase();
+  const meta = `${entry.description} ${entry.headings.join(" ")}`.toLowerCase();
+  const body = entry.body.toLowerCase();
+  let score = 0;
+  for (const tok of tokens) {
+    const re = new RegExp(`\\b${escapeRegex(tok)}`, "i");
+    const bonus = tok.length >= 7 ? 2 : 1;
+    if (re.test(titleSlug)) score += 10 * bonus;
+    else if (re.test(meta)) score += 6 * bonus;
+    else if (re.test(body)) score += 3 * bonus;
+    else if (tok.length >= 5 && body.includes(tok)) score += 2;
+  }
+  return score;
+}
+
+function extractRelevantExcerpt(md: string, tokens: string[], maxChars: number): string {
+  if (md.length <= maxChars || tokens.length === 0) return md.slice(0, maxChars);
+  const sections = md.split(/\n(?=##\s)/);
+  if (sections.length <= 1) return md.slice(0, maxChars);
+
+  const scored = sections
+    .map((sec, idx) => {
+      const low = sec.toLowerCase();
+      let score = 0;
+      for (const tok of tokens) {
+        const re = new RegExp(`\\b${escapeRegex(tok)}`, "i");
+        if (re.test(low)) score += tok.length >= 7 ? 4 : 2;
+      }
+      return { sec: sec.trim(), idx, score };
+    })
+    .sort((a, b) => b.score - a.score || a.idx - b.idx);
+
+  const chosen: string[] = [];
+  let used = 0;
+  for (const item of scored) {
+    if (item.score === 0 && chosen.length > 0) break;
+    const remain = maxChars - used;
+    if (remain < 120) break;
+    const chunk = item.sec.slice(0, remain);
+    chosen.push(chunk);
+    used += chunk.length + 2;
+    if (used >= maxChars - 80) break;
+  }
+  return (chosen.join("\n\n") || md).slice(0, maxChars);
+}
+
 function formatToolPill(name: string, args: Record<string, unknown>): string {
   if (name === "search_docs" && args.query) return `search_docs("${String(args.query)}")`;
   if (name === "read_doc_page" && args.path) return `read_doc_page("${String(args.path)}")`;
@@ -355,15 +437,13 @@ function initAiAssistant() {
     const page = await getCurrentPagePayload();
     onTool("read_doc_page", { path: page.path });
 
-    const keywords = question
-      .toLowerCase()
-      .split(/[^a-z0-9]+/)
-      .filter((t) => t.length >= 2 && !["how", "the", "for", "and", "with", "can", "what", "does"].includes(t));
+    const keywords = extractSearchTokens(question);
     const displayQuery = (keywords.slice(0, 5).join(" ") || question.trim()).slice(0, 56);
 
     let relatedSection = "";
-    const perMatchChars = maxBudgetChars <= 1800 ? 620 : 1050;
-    const currentPageChars = maxBudgetChars <= 1800 ? 480 : 1300;
+    const isTight = maxBudgetChars <= 2100;
+    const perMatchChars = isTight ? 1250 : 1400;
+    const currentPageChars = isTight ? 420 : 1000;
 
     if (contextEndpoint) {
       if (!docsIndex) {
@@ -380,22 +460,18 @@ function initAiAssistant() {
       if (docsIndex?.length) {
         onTool("search_docs", { query: displayQuery });
         const top = docsIndex
-          .map((entry) => {
-            const hay = `${entry.title} ${entry.description} ${entry.headings.join(" ")} ${entry.body}`.toLowerCase();
-            let score = 0;
-            for (const tok of keywords) {
-              if (entry.title.toLowerCase().includes(tok)) score += 6;
-              if (hay.includes(tok)) score += 2;
-            }
-            return { entry, score };
-          })
+          .map((entry) => ({ entry, score: scoreSearchEntry(entry, keywords) }))
           .filter((x) => x.score > 0 && x.entry.href !== page.path)
           .sort((a, b) => b.score - a.score)
-          .slice(0, maxBudgetChars <= 1800 ? 1 : 2);
+          .slice(0, isTight ? 1 : 2);
 
         const chunks: string[] = [];
         for (const { entry } of top) {
-          let body = `${entry.description}\n${entry.body.slice(0, perMatchChars)}`;
+          let body = extractRelevantExcerpt(
+            `${entry.description}\n${entry.body}`,
+            keywords,
+            perMatchChars,
+          );
           if (mdSuffix) {
             const mdPath = entry.href.endsWith("/")
               ? `${entry.href}${mdSuffix}`
@@ -403,7 +479,7 @@ function initAiAssistant() {
             const md = await fetchTextCached(mdPath);
             if (md) {
               onTool("read_doc_page", { path: entry.href });
-              body = md.slice(0, perMatchChars);
+              body = extractRelevantExcerpt(md, keywords, perMatchChars);
             }
           }
           chunks.push(`### ${entry.title} (${entry.href})\n${body}`);
@@ -422,11 +498,17 @@ function initAiAssistant() {
       }
     }
 
+    const currentExcerpt = extractRelevantExcerpt(
+      page.markdown,
+      keywords,
+      relatedSection ? currentPageChars : maxBudgetChars - 240,
+    );
+
     // Compact prompt tuned to the exact context budget of the selected on-device model
     return [
-      "You are a concise documentation assistant. Answer using the docs below, include exact commands/code, and cite links as [Title](/path/). Reply in the user's language.",
+      "You are a concise documentation assistant. Answer directly using the docs below, include exact commands/code, and cite links as [Title](/path/). Reply in the user's language.",
       relatedSection,
-      `### Current Page: ${page.title} (${page.path})\n${page.markdown.slice(0, currentPageChars)}`,
+      `### Current Page: ${page.title} (${page.path})\n${currentExcerpt}`,
     ]
       .filter(Boolean)
       .join("\n\n")

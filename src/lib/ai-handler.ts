@@ -166,19 +166,43 @@ function buildBuiltinTools(cfg: {
         try {
           const entries = JSON.parse(raw) as DocsSearchEntry[];
           if (!Array.isArray(entries)) return raw.slice(0, 4000);
-          const tokens = query
-            .toLowerCase()
-            .split(/[^a-z0-9]+/)
-            .filter((t) => t.length >= 2);
+          const stop = new Set([
+            "how", "what", "why", "when", "where", "who", "which", "the", "this", "that",
+            "for", "and", "with", "from", "can", "does", "do", "are", "is", "on", "in",
+            "to", "of", "or", "an", "as", "at", "by", "it", "como", "para", "con", "por", "que",
+          ]);
+          const tokens: string[] = [];
+          const seen = new Set<string>();
+          const pushTok = (t: string) => {
+            const low = t.toLowerCase();
+            if (low.length < 2 || stop.has(low) || seen.has(low)) return;
+            seen.add(low);
+            tokens.push(low);
+          };
+          for (const w of query.split(/[^a-zA-Z0-9]+/).filter(Boolean)) {
+            pushTok(w);
+            if (w.length >= 7 && /[a-z][A-Z]/.test(w)) {
+              for (const part of w.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(" ")) {
+                pushTok(part);
+              }
+            }
+          }
           const scored = entries
             .map((entry) => {
-              const hayTitle = entry.title.toLowerCase();
-              const hayBody =
-                `${entry.description} ${entry.headings.join(" ")} ${entry.body}`.toLowerCase();
+              const titleSlug = `${entry.title} ${entry.href}`.toLowerCase();
+              const meta = `${entry.description} ${entry.headings.join(" ")}`.toLowerCase();
+              const body = entry.body.toLowerCase();
               let score = 0;
               for (const tok of tokens) {
-                if (hayTitle.includes(tok)) score += 6;
-                if (hayBody.includes(tok)) score += 2;
+                const re = new RegExp(
+                  `\\b${tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
+                  "i",
+                );
+                const bonus = tok.length >= 7 ? 2 : 1;
+                if (re.test(titleSlug)) score += 10 * bonus;
+                else if (re.test(meta)) score += 6 * bonus;
+                else if (re.test(body)) score += 3 * bonus;
+                else if (tok.length >= 5 && body.includes(tok)) score += 2;
               }
               return { entry, score };
             })

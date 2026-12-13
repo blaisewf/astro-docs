@@ -283,55 +283,61 @@ export async function loadBrowserAiEngine(
     let engine = await createEngine();
     const isQwen3 = /^Qwen3/i.test(selection.modelId);
 
+    const stripQwenThink = (raw: string): string => {
+      // Remove completed <think>...</think> blocks cleanly even when both tags arrive in one chunk
+      let out = raw.replace(/<think>[\s\S]*?<\/think>/g, "");
+      const openIdx = out.indexOf("<think>");
+      if (openIdx !== -1) out = out.slice(0, openIdx);
+      return out.replace(/^\s+/, "");
+    };
+
     const runChat = async (
       sys: string,
       msgs: Array<{ role: "user" | "assistant"; content: string }>,
       signal: AbortSignal,
       onDelta: (chunk: string) => void,
     ) => {
-      const prepared = msgs.slice(-4);
+      const prepared = msgs.slice(-4).map((m, idx, arr) =>
+        isQwen3 && m.role === "user" && idx === arr.length - 1
+          ? { role: m.role, content: `${m.content} /no_think` }
+          : m,
+      );
       const completion = await engine.chat.completions.create({
         stream: true,
         temperature: 0.35,
         top_p: 0.9,
-        frequency_penalty: 0.55,
-        presence_penalty: 0.25,
+        frequency_penalty: 0.45,
+        presence_penalty: 0.2,
         max_tokens: selection.maxOutputTokens,
         ...(isQwen3 ? { extra_body: { enable_thinking: false } } : {}),
         messages: [{ role: "system", content: sys }, ...prepared],
       });
-      let inThink = false;
-      let rolling = "";
+      let rawOutput = "";
+      let emittedLen = 0;
       for await (const chunk of completion) {
         if (signal.aborted) {
           await engine.interruptGenerate?.();
           break;
         }
-        let delta = chunk.choices?.[0]?.delta?.content;
+        const delta = chunk.choices?.[0]?.delta?.content;
         if (typeof delta !== "string" || !delta) continue;
-        if (isQwen3) {
-          if (delta.includes("<think>")) {
-            inThink = true;
-            delta = delta.split("<think>")[0];
-          }
-          if (inThink) {
-            if (delta.includes("</think>")) {
-              inThink = false;
-              delta = delta.split("</think>").slice(1).join("");
-            } else {
-              continue;
-            }
-          }
-        }
-        if (!delta) continue;
-        rolling += delta;
+        rawOutput += delta;
+        const visible = isQwen3 ? stripQwenThink(rawOutput) : rawOutput;
+        if (visible.length <= emittedLen) continue;
+        const fresh = visible.slice(emittedLen);
+        emittedLen = visible.length;
         // Stop immediately if a tiny model enters a token repetition loop (e.g. "--force --force --force")
-        const tail = rolling.slice(-160);
+        const tail = visible.slice(-160);
         if (/(.{3,32}?)\1{3,}$/.test(tail)) {
           await engine.interruptGenerate?.();
           break;
         }
-        onDelta(delta);
+        onDelta(fresh);
+      }
+      // Fallback: if Qwen3 spent its budget inside <think> with nothing after </think>, still surface it
+      if (emittedLen === 0 && rawOutput.trim()) {
+        const fallback = rawOutput.replace(/<\/?think>/g, "").trim();
+        if (fallback) onDelta(fallback);
       }
     };
 
