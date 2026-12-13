@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 
-const VERSION = "0.8.2";
+const VERSION = "0.8.3";
 
 const c = {
   reset: "\x1b[0m",

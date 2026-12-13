@@ -135,7 +135,9 @@ export function selectBrowserModel(
     requestedTier !== "auto"
       ? requestedTier
       : hw.isMobile
-        ? "tiny"
+        ? hw.hasWebGpu && hw.hasShaderF16
+          ? "balanced"
+          : "tiny"
         : hw.hasWebGpu && hw.deviceMemoryGb >= 8 && hw.cores >= 6
           ? "quality"
           : hw.hasWebGpu && hw.deviceMemoryGb >= 4
@@ -275,11 +277,15 @@ export async function loadBrowserAiEngine(
       );
       const completion = await engine.chat.completions.create({
         stream: true,
-        temperature: 0.2,
+        temperature: 0.35,
+        top_p: 0.9,
+        frequency_penalty: 0.55,
+        presence_penalty: 0.25,
         max_tokens: selection.maxOutputTokens,
         messages: [{ role: "system", content: sys }, ...prepared],
       });
       let inThink = false;
+      let rolling = "";
       for await (const chunk of completion) {
         if (signal.aborted) {
           await engine.interruptGenerate?.();
@@ -301,7 +307,15 @@ export async function loadBrowserAiEngine(
             }
           }
         }
-        if (delta) onDelta(delta);
+        if (!delta) continue;
+        rolling += delta;
+        // Stop immediately if a tiny model enters a token repetition loop (e.g. "--force --force --force")
+        const tail = rolling.slice(-160);
+        if (/(.{3,32}?)\1{3,}$/.test(tail)) {
+          await engine.interruptGenerate?.();
+          break;
+        }
+        onDelta(delta);
       }
     };
 
@@ -361,8 +375,10 @@ export async function loadBrowserAiEngine(
           ...messages.slice(-4),
         ],
         {
-          max_new_tokens: 320,
-          temperature: 0.25,
+          max_new_tokens: selection.maxOutputTokens,
+          temperature: 0.35,
+          repetition_penalty: 1.18,
+          no_repeat_ngram_size: 4,
           do_sample: true,
           streamer,
         },
