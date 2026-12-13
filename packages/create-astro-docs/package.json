@@ -1,6 +1,6 @@
 {
   "name": "@blaisewf/create-astro-docs",
-  "version": "0.8.5",
+  "version": "0.8.6",
   "description": "Create a new @blaisewf/astro-docs documentation site in one command (pnpm create / bun create / npm create).",
   "type": "module",
   "license": "MIT",
@@ -19,7 +19,7 @@
     "README.md"
   ],
   "dependencies": {
-    "@blaisewf/astro-docs": "^0.8.5"
+    "@blaisewf/astro-docs": "^0.8.6"
   },
   "publishConfig": {
     "access": "public"
