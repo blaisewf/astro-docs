@@ -1,0 +1,46 @@
+---
+title: Asistente IA (BYOK)
+description: Asistente de documentación en streaming con soporte para OpenAI, Anthropic, Gemini, OpenRouter, Groq, Ollama local y endpoints personalizados.
+section: Funciones avanzadas
+locale: es
+order: 4
+---
+
+import {
+  Callout,
+  Kbd,
+} from "@blaisewf/astro-docs/components";
+
+Pulsa <Kbd keys={["⌘", "I"]} /> (o haz clic en el botón flotante **✦ Preguntar a IA** en la esquina inferior derecha) para abrir el asistente integrado.
+
+Se alimenta automáticamente de tu `/llms.txt` y los espejos limpios `index.md` de tus páginas (incluyendo bloques de código y ecuaciones LaTeX), y es 100% personalizable (`position`, `mode`, `accent`, `title`, `customProviders`, `proxyUrl`).
+
+## Proveedores compatibles
+
+- **OpenAI** (`gpt-4o-mini`, `gpt-4o`, `o4-mini`)
+- **Anthropic** (`claude-sonnet-4-20250514`, `claude-3-5-haiku-latest`)
+- **Google Gemini** (`gemini-2.5-flash`, `gemini-2.5-pro`)
+- **OpenRouter** (acceso a más de 300 modelos con una sola clave)
+- **Groq** (`llama-3.3-70b-versatile`)
+- **Ollama local** (gratis, sin clave API en `localhost:11434`)
+- **Endpoint personalizado / Proxy propio** (DeepSeek, Mistral, Cloudflare AI Gateway o tu propio servidor)
+
+## Actívalo en `docs.config.ts`
+
+```ts
+export const docsConfig = createDocsConfig({
+  siteName: "Acme",
+  ai: {
+    defaultProvider: "openai",
+    suggestedQuestions: [
+      "¿Cómo instalo y configuro la búsqueda?",
+      "¿Cómo añado soporte multiidioma?",
+    ],
+  },
+  navigation: [/* ... */],
+});
+```
+
+<Callout variant="tip" title="Privacidad BYOK">
+  En sitios 100% estáticos, las claves API de cada usuario se guardan únicamente en el <code>localStorage</code> de su navegador y viajan directamente al proveedor elegido. Si prefieres no pedir clave a tus visitantes, define <code>ai.proxyUrl</code> apuntando a tu propio endpoint compatible con OpenAI.
+</Callout>

@@ -1,0 +1,63 @@
+---
+title: Introducción
+description: Motor de documentación sin dependencias para Astro 5 con 26+ componentes MDX, LaTeX, soporte multiidioma, asistente IA multi-proveedor y llms.txt.
+section: Primeros pasos
+locale: es
+order: 1
+---
+
+import {
+  Badge,
+  Callout,
+  Card,
+  CardGrid,
+  CodeGroup,
+  Kbd,
+} from "@blaisewf/astro-docs/components";
+
+<p>
+  <Badge variant="accent">v0.6.0</Badge>{" "}
+  <Badge variant="success">Español nativo</Badge>{" "}
+  <Badge variant="info">IA BYOK + LaTeX</Badge>
+</p>
+
+Estás navegando la versión en **español** de `@blaisewf/astro-docs`, generada con nuestro soporte nativo **multiidioma (i18n)** — observa cómo la barra lateral, la búsqueda (<Kbd keys={["⌘", "K"]} />), el botón **Copiar Markdown**, la tabla de contenidos y el **Asistente IA** (<Kbd keys={["⌘", "I"]} />) se adaptan automáticamente al español.
+
+## Crea y despliega en un solo comando
+
+<CodeGroup labels={["pnpm", "bun", "npm"]}>
+
+```bash
+pnpm dlx @blaisewf/astro-docs mi-docs
+```
+
+```bash
+bunx @blaisewf/astro-docs mi-docs
+```
+
+```bash
+npx @blaisewf/astro-docs mi-docs
+```
+
+</CodeGroup>
+
+## Qué incluye de serie
+
+<CardGrid cols={2}>
+  <Card title="Multiidioma (i18n) y RTL" href="/learn/es/i18n/">
+    Selector de idioma en cabecera, 8 paquetes de traducción integrados, etiquetas SEO <code>hreflang</code> e índices de búsqueda independientes por idioma.
+  </Card>
+  <Card title="Asistente IA (Tu propia clave)" href="/learn/es/ai-assistant/">
+    Conecta OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, Ollama local o tu propio proxy con respuestas en streaming basadas en tus docs.
+  </Card>
+  <Card title="26+ Componentes MDX" href="/learn/components/">
+    CodeGroup, ApiEndpoint, ParamField, FileTree, SvgDiagram, Tabs, Callout, Steps y Changelog sin React ni frameworks extra.
+  </Card>
+  <Card title="Matemáticas LaTeX en build" href="/learn/components/math/">
+    Renderizado estático con KaTeX (0 KB de JS en el cliente) y exportación limpia de TeX a <code>llms.txt</code>.
+  </Card>
+</CardGrid>
+
+<Callout variant="tip" title="Pruébalo ahora mismo">
+  Pulsa <Kbd keys={["⌘", "I"]} /> (o haz clic en <strong>✦ Preguntar a IA</strong> arriba) para probar el asistente integrado, o cambia de idioma con el selector <strong>ES ▾</strong>.
+</Callout>

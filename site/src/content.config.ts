@@ -11,6 +11,7 @@ export const collections = {
       order: z.number().optional(),
       pagefind: z.boolean().optional(),
       noindex: z.boolean().optional(),
+      locale: z.string().optional(),
     }),
   }),
 };

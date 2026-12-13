@@ -1,10 +1,17 @@
 import type { DocEntryLike, DocsSearchEntry } from "./types";
 import { docHrefFromId } from "./types";
+import { filterEntriesByLocale } from "./i18n";
 
 export interface SearchIndexOptions {
   basePath?: string;
   maxBodyChars?: number;
   excludeIds?: string[];
+  /** Optional locale code to filter entries for multi-language search indices. */
+  locale?: string;
+  /** All configured locale codes (used with `locale` to separate default locale entries). */
+  locales?: string[];
+  /** Default locale code (default: "en"). */
+  defaultLocale?: string;
 }
 
 export function buildSearchIndex(
@@ -15,10 +22,17 @@ export function buildSearchIndex(
     basePath = "/docs",
     maxBodyChars = 1600,
     excludeIds = ["404"],
+    locale,
+    locales,
+    defaultLocale = "en",
   } = options;
   const excluded = new Set(excludeIds);
+  const scoped =
+    locale && locales?.length
+      ? filterEntriesByLocale(entries, locale, locales, defaultLocale)
+      : entries;
 
-  return [...entries]
+  return [...scoped]
     .filter((entry) => !excluded.has(entry.id) && !entry.data.noindex)
     .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999))
     .map((entry) => {

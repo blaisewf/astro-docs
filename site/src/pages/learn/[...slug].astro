@@ -1,22 +1,45 @@
 ---
 import { getCollection, render } from "astro:content";
 import DocsLayout from "@blaisewf/astro-docs/layout";
-import { docsConfig } from "../../docs.config";
+import { getDocsConfigForLocale } from "../../docs.config";
 
 export async function getStaticPaths() {
   const entries = await getCollection("docs");
+  const slugSet = new Set(entries.map((e) => e.id.replace(/\/index$/, "")));
+
   return entries
     .filter((entry) => entry.id !== "index")
-    .map((entry) => ({
-      params: { slug: entry.id.replace(/\/index$/, "") },
-      props: { entry },
-    }));
+    .map((entry) => {
+      const slug = entry.id.replace(/\/index$/, "");
+      const isEs = slug === "es" || slug.startsWith("es/");
+      const locale = isEs ? "es" : "en";
+      const baseSlug = isEs ? slug.replace(/^es\/?/, "") : slug;
+      const enHref = baseSlug && slugSet.has(baseSlug) ? `/learn/${baseSlug}/` : "/learn/";
+      const esSlug = baseSlug ? `es/${baseSlug}` : "es";
+      const esHref = slugSet.has(esSlug) ? `/learn/${esSlug}/` : "/learn/es/";
+
+      return {
+        params: { slug },
+        props: {
+          entry,
+          locale,
+          alternateUrls: { en: enHref, es: esHref },
+        },
+      };
+    });
 }
 
-const { entry } = Astro.props;
+const { entry, locale, alternateUrls } = Astro.props;
 const { Content, headings } = await render(entry);
+const config = getDocsConfigForLocale(locale);
 ---
 
-<DocsLayout config={docsConfig} entry={entry} headings={headings}>
+<DocsLayout
+  config={config}
+  entry={entry}
+  headings={headings}
+  locale={locale}
+  alternateUrls={alternateUrls}
+>
   <Content />
 </DocsLayout>

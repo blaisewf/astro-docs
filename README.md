@@ -10,6 +10,8 @@ Zero-dependency, editorial-grade documentation engine for **Astro 5+** Content C
 - **Zero runtime dependencies** — pure `.astro` components, scoped `--adocs-*` CSS custom properties (ad-blocker safe), and tiny native Web Components (~3 KB gzipped).
 - **3-column responsive shell** — sticky left navigation with active rail & scroll persistence, 760px prose column with breadcrumbs & Previous/Next pagination, sticky right-hand scroll-spy ToC, and a native `<dialog>` mobile drawer + `<noscript>` fallback.
 - **Dual search backends (`Ctrl K` / `⌘ K`)** — built-in zero-dependency static JSON search (`createSearchEndpoint`) OR Pagefind (`search: { provider: "pagefind" }`) with full `↑` / `↓` / `↵` / `Esc` keyboard navigation.
+- **Multi-language (`i18n`) & RTL** — header language switcher, 8 built-in UI translation packs (`en`, `es`, `ca`, `fr`, `de`, `pt`, `ja`, `zh`), automatic `hreflang` alternates, RTL layout mirroring, and per-locale search indices.
+- **BYOK Multi-Provider AI Assistant (`⌘ I` / `Ctrl I`)** — streaming slide-over docs assistant grounded in the current page + `search.json`, supporting **OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, local Ollama, and Custom/Proxy endpoints** (zero AI JS bundled when disabled).
 - **25+ interactive MDX & Astro components**:
   - **Layout & Navigation**: `Card`, `CardGrid`, `LinkCard`, `Tabs`, `TabItem`, `Accordion`, `AccordionGroup`, `Frame`, `DocsNavigation`
   - **Content & Editorial**: `Callout`, `Aside`, `Badge`, `Kbd`, `Steps`, `Workflow`, `Comparison`, `Checklist`, `Update`

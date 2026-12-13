@@ -1,0 +1,220 @@
+---
+import type { DocsAiConfig, DocsAiProviderId, DocsUiStrings } from "../lib/types";
+
+interface Props {
+  config: DocsAiConfig;
+  ui: DocsUiStrings;
+  defaultContextEndpoint: string;
+  llmsTxtPath?: string;
+  currentMarkdownPath?: string;
+  markdownSuffix?: string;
+}
+
+const {
+  config,
+  ui,
+  defaultContextEndpoint,
+  llmsTxtPath = "",
+  currentMarkdownPath = "",
+  markdownSuffix = "",
+} = Astro.props;
+
+const BUILTIN_PROVIDERS: Array<{ id: DocsAiProviderId; label: string }> = [
+  { id: "openai", label: "OpenAI (GPT-4o / o4-mini)" },
+  { id: "anthropic", label: "Anthropic (Claude)" },
+  { id: "gemini", label: "Google Gemini" },
+  { id: "openrouter", label: "OpenRouter (300+ models)" },
+  { id: "groq", label: "Groq (Llama / Qwen)" },
+  { id: "ollama", label: "Ollama (Local · Free)" },
+  { id: "custom", label: "Custom OpenAI-Compatible" },
+];
+
+const filteredBuiltins = config.providers?.length
+  ? BUILTIN_PROVIDERS.filter((p) => config.providers?.includes(p.id))
+  : BUILTIN_PROVIDERS;
+
+const customList = (config.customProviders ?? []).map((p) => ({
+  id: p.id,
+  label: p.label,
+}));
+
+const providers = [...filteredBuiltins, ...customList];
+const position = config.position ?? "bottom-right";
+const mode = config.mode ?? (position === "header" ? "drawer" : "popover");
+const showFab = position === "bottom-right" || position === "both";
+const defaultProvider = config.defaultProvider ?? providers[0]?.id ?? "openai";
+const suggestions = config.suggestedQuestions ?? [];
+const contextEndpoint = config.contextSearchEndpoint ?? defaultContextEndpoint;
+const title = config.title ?? ui.aiTitle;
+const buttonLabel = config.buttonLabel ?? ui.askAi;
+const placeholder = config.placeholder ?? ui.aiPlaceholder;
+const privacyNote = config.privacyNote ?? ui.aiPrivacyNote;
+const welcomeMessage =
+  config.welcomeMessage ??
+  "Ask anything about this page or the entire documentation. Grounded automatically in the live docs index.";
+const showShortcut = config.showShortcut ?? true;
+const accentStyle = config.accent ? `--adocs-ai-accent:${config.accent};` : undefined;
+---
+
+{showFab && (
+  <button
+    type="button"
+    class="adocs-ai-fab"
+    style={accentStyle}
+    data-adocs-open-ai
+    aria-controls="adocs-ai"
+    aria-expanded="false"
+    aria-haspopup="dialog"
+    aria-keyshortcuts="Control+i Meta+i"
+    aria-label={buttonLabel}
+  >
+    <span class="adocs-ai-fab-spark" aria-hidden="true">✦</span>
+    <span>{buttonLabel}</span>
+    {showShortcut && <kbd>⌘I</kbd>}
+  </button>
+)}
+
+<dialog
+  id="adocs-ai"
+  class:list={["adocs-ai-dialog", `adocs-ai-mode-${mode}`]}
+  style={accentStyle}
+  aria-labelledby="adocs-ai-title"
+  data-default-provider={defaultProvider}
+  data-proxy-url={config.proxyUrl ?? ""}
+  data-system-prompt={config.systemPrompt ?? ""}
+  data-context-endpoint={contextEndpoint}
+  data-llms-txt={llmsTxtPath}
+  data-current-md={currentMarkdownPath}
+  data-md-suffix={markdownSuffix}
+  data-default-models={config.defaultModels ? JSON.stringify(config.defaultModels) : ""}
+  data-custom-providers={config.customProviders?.length ? JSON.stringify(config.customProviders) : ""}
+>
+  <header class="adocs-ai-head">
+    <div class="adocs-ai-title-group">
+      <span class="adocs-ai-spark" aria-hidden="true">✦</span>
+      <h2 id="adocs-ai-title">{title}</h2>
+      <span class="adocs-ai-status" data-adocs-ai-status></span>
+    </div>
+    <div class="adocs-ai-head-actions">
+      <button type="button" class="adocs-ai-mini-btn" data-adocs-ai-toggle-settings>
+        {ui.aiSettings}
+      </button>
+      <button type="button" class="adocs-ai-mini-btn" data-adocs-ai-clear aria-label="Clear conversation">
+        Clear
+      </button>
+      <button type="button" class="adocs-icon-btn" data-adocs-close-ai aria-label="Close AI assistant">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="adocs-ai-settings" data-adocs-ai-settings hidden>
+    <div class="adocs-ai-field-grid">
+      <label class="adocs-ai-field">
+        <span>Provider</span>
+        <select data-adocs-ai-provider>
+          {providers.map((p) => (
+            <option value={p.id}>{p.label}</option>
+          ))}
+        </select>
+      </label>
+
+      <label class="adocs-ai-field">
+        <span>Model</span>
+        <input
+          type="text"
+          list="adocs-ai-models"
+          data-adocs-ai-model
+          autocomplete="off"
+        />
+        <datalist id="adocs-ai-models"></datalist>
+      </label>
+    </div>
+
+    <label class="adocs-ai-field" data-adocs-ai-baseurl-row hidden>
+      <span>Endpoint URL (OpenAI-compatible)</span>
+      <input
+        type="url"
+        data-adocs-ai-baseurl
+        placeholder="http://localhost:11434/v1/chat/completions"
+        autocomplete="off"
+      />
+    </label>
+
+    <label class="adocs-ai-field">
+      <span class="adocs-ai-key-label-row">
+        <span>API Key (BYOK)</span>
+        <a data-adocs-ai-key-link href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer">
+          Get key ↗
+        </a>
+      </span>
+      <div class="adocs-ai-key-wrap">
+        <input
+          type="password"
+          data-adocs-ai-key
+          placeholder="sk-..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button type="button" class="adocs-ai-mini-btn" data-adocs-ai-toggle-key>
+          Show
+        </button>
+      </div>
+    </label>
+
+    <div class="adocs-ai-settings-foot">
+      <p class="adocs-ai-privacy">{privacyNote}</p>
+      <div class="adocs-ai-settings-btns">
+        <button type="button" class="adocs-ai-mini-btn" data-adocs-ai-clear-key>
+          Clear key
+        </button>
+        <button type="button" class="adocs-ai-primary-btn" data-adocs-ai-save-settings>
+          Save
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="adocs-ai-body">
+    <div class="adocs-ai-empty" data-adocs-ai-empty>
+      <p class="adocs-ai-empty-lead">{welcomeMessage}</p>
+      {suggestions.length > 0 && (
+        <div class="adocs-ai-suggestions">
+          {suggestions.map((q) => (
+            <button type="button" class="adocs-ai-suggest-btn" data-adocs-ai-suggest={q}>
+              {q}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+    <div class="adocs-ai-messages" data-adocs-ai-messages role="log" aria-live="polite"></div>
+  </div>
+
+  <form class="adocs-ai-composer" data-adocs-ai-form>
+    <textarea
+      rows="2"
+      data-adocs-ai-input
+      placeholder={placeholder}
+      aria-label={placeholder}
+    ></textarea>
+    <div class="adocs-ai-composer-foot">
+      <span class="adocs-ai-hint">
+        {showShortcut ? "Enter to send · Shift+Enter newline · ⌘I" : "Enter to send · Shift+Enter newline"}
+      </span>
+      <div class="adocs-ai-composer-btns">
+        <button type="button" class="adocs-ai-mini-btn" data-adocs-ai-stop hidden>
+          Stop
+        </button>
+        <button type="submit" class="adocs-ai-primary-btn" data-adocs-ai-send>
+          Send →
+        </button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<script src="../scripts/ai-assistant.ts"></script>

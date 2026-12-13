@@ -9,6 +9,12 @@ export type {
   DocsSearchConfig,
   DocsReadableConfig,
   DocsMathConfig,
+  DocsUiStrings,
+  DocsLocaleConfig,
+  DocsI18nConfig,
+  DocsAiProviderId,
+  DocsAiCustomProvider,
+  DocsAiConfig,
   DocsTocCallout,
   DocsConfig,
   DocsSearchEntry,
@@ -26,6 +32,17 @@ export {
   flattenNavigation,
   flattenInternalNavigation,
 } from "./lib/types";
+
+export {
+  DEFAULT_UI_STRINGS,
+  getUiStrings,
+  getLocalePrefix,
+  getLocaleConfig,
+  stripLocaleFromPath,
+  resolveLocaleHref,
+  getAlternateLocaleLinks,
+  filterEntriesByLocale,
+} from "./lib/i18n";
 
 export { buildSearchIndex, createSearchEndpoint } from "./lib/search";
 export type { SearchIndexOptions } from "./lib/search";

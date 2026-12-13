@@ -1,8 +1,9 @@
 ---
 import "../styles/docs.css";
 import type { MarkdownHeading } from "astro";
+import AiAssistant from "../components/AiAssistant.astro";
 import DocsNavigation from "../components/DocsNavigation.astro";
-import type { DocEntryLike, DocsConfig } from "../lib/types";
+import type { DocEntryLike, DocsAiConfig, DocsConfig } from "../lib/types";
 import {
   docHrefFromId,
   flattenInternalNavigation,
@@ -10,6 +11,12 @@ import {
   normalizeBasePath,
   normalizePath,
 } from "../lib/types";
+import {
+  getAlternateLocaleLinks,
+  getLocaleConfig,
+  getUiStrings,
+  resolveLocaleHref,
+} from "../lib/i18n";
 
 interface Props {
   config: DocsConfig;
@@ -17,11 +24,31 @@ interface Props {
   headings: MarkdownHeading[];
   /** Override noindex behavior (defaults to `entry.data.noindex || entry.id === "404"`). */
   noindex?: boolean;
+  /** Active BCP-47 locale code for this page (overrides `entry.data.locale` and `config.lang`). */
+  locale?: string;
+  /** Optional explicit alternate URLs per locale code (defaults to automatic prefix mapping). */
+  alternateUrls?: Record<string, string>;
 }
 
 const { config, entry, headings } = Astro.props;
 const basePath = normalizeBasePath(config.basePath ?? "/docs");
+const activeLocaleCode =
+  Astro.props.locale ??
+  entry.data.locale ??
+  config.i18n?.defaultLocale ??
+  config.lang ??
+  "en";
+const activeLocale = getLocaleConfig(config, activeLocaleCode);
+const lang = activeLocale?.code ?? activeLocaleCode;
+const dir = activeLocale?.dir ?? config.dir ?? "ltr";
+const ui = getUiStrings(lang, {
+  ...(config.ui ?? {}),
+  ...(activeLocale?.ui ?? {}),
+});
 const docsHome = basePath ? `${basePath}/` : "/";
+const localizedDocsHome = activeLocale
+  ? resolveLocaleHref(docsHome, activeLocale.code, config, config.i18n?.defaultLocale)
+  : docsHome;
 const currentPath = docHrefFromId(entry.id, basePath);
 const pages = flattenInternalNavigation(config.navigation);
 const currentIndex = pages.findIndex(
@@ -40,7 +67,9 @@ const activeGroup = config.navigation.find((group) =>
   ),
 );
 const sectionLabel = entry.data.section ?? activeGroup?.title;
-const isDocsHome = normalizePath(currentPath) === normalizePath(docsHome);
+const isDocsHome =
+  normalizePath(currentPath) === normalizePath(docsHome) ||
+  normalizePath(currentPath) === normalizePath(localizedDocsHome);
 
 const isNoindex = Boolean(
   Astro.props.noindex ?? entry.data.noindex ?? entry.id === "404",
@@ -49,8 +78,34 @@ const badge = config.badge === undefined ? "Docs" : config.badge;
 const siteLabel = badge ? `${config.siteName} ${badge}` : config.siteName;
 const fullTitle = `${entry.data.title} · ${siteLabel}`;
 const homeHref = config.homeHref ?? "/";
-const lang = config.lang ?? "en";
 const loadFonts = config.loadDefaultFonts ?? true;
+
+// AI assistant configuration (zero client JS loaded when disabled)
+const aiConfig: DocsAiConfig | undefined =
+  config.ai === true
+    ? {}
+    : config.ai && config.ai.enabled !== false
+      ? config.ai
+      : undefined;
+const showHeaderAiBtn = Boolean(
+  aiConfig && (aiConfig.position === "header" || aiConfig.position === "both"),
+);
+
+// Multi-language switcher & hreflang links
+const i18nLocales =
+  config.i18n?.locales && config.i18n.locales.length > 1
+    ? config.i18n.locales.map((loc) => ({
+        ...loc,
+        href: resolveLocaleHref(
+          currentPath,
+          loc.code,
+          config,
+          lang,
+          Astro.props.alternateUrls,
+        ),
+        active: loc.code === lang,
+      }))
+    : [];
 
 // KaTeX math stylesheet (opt-in via `math: true` or `math: { ... }`)
 const mathCfg =
@@ -79,11 +134,11 @@ const searchEndpoint =
 const searchPlaceholder =
   config.search?.placeholder ??
   config.searchPlaceholder ??
-  "Search documentation…";
+  ui.searchPlaceholder;
 const searchEmptyStatus =
-  config.search?.emptyStatus ?? "Type to search guides, concepts, and reference.";
+  config.search?.emptyStatus ?? ui.searchEmpty;
 const searchNoResults =
-  config.search?.noResultsText ?? "No matching documentation pages found.";
+  config.search?.noResultsText ?? ui.searchNoResults;
 
 // Pagefind indexing attributes (only active when provider is "pagefind")
 const usePagefind = searchProvider === "pagefind";
@@ -138,7 +193,17 @@ const showMarkdownFooterLink =
   !isNoindex &&
   (readableCfg?.showFooterLink ?? true);
 const markdownFooterLabel =
-  readableCfg?.footerLinkLabel ?? "Read as Markdown";
+  readableCfg?.footerLinkLabel ?? ui.readAsMarkdown;
+
+const hreflangLinks = !isNoindex
+  ? getAlternateLocaleLinks(
+      currentPath,
+      config,
+      siteUrl,
+      lang,
+      Astro.props.alternateUrls,
+    )
+  : [];
 
 const emitStructuredData =
   Boolean(siteUrl) && !isNoindex && (config.seo?.structuredData ?? true);
@@ -225,7 +290,7 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
 ---
 
 <!doctype html>
-<html lang={lang} class="adocs-root" style={themeVars}>
+<html lang={lang} dir={dir} class="adocs-root" style={themeVars}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -238,6 +303,9 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
     {canonicalUrl && (
       <Fragment>
         <link rel="canonical" href={canonicalUrl} />
+        {hreflangLinks.map((alt) => (
+          <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+        ))}
         <meta property="og:type" content="article" />
         <meta property="og:site_name" content={siteLabel} />
         <meta property="og:title" content={fullTitle} />
@@ -297,7 +365,7 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
     <slot name="head" />
   </head>
   <body class="adocs-body" data-adocs-site={storageSiteKey}>
-    <a class="adocs-sr-only adocs-skip-link" href="#adocs-main-content">Skip to content</a>
+    <a class="adocs-sr-only adocs-skip-link" href="#adocs-main-content">{ui.skipToContent}</a>
 
     <header class="adocs-header">
       <div class="adocs-header-inner">
@@ -314,7 +382,7 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
             <span>{config.siteName}</span>
           </a>
           {badge && (
-            <a href={docsHome} class="adocs-brand-badge">{badge}</a>
+            <a href={localizedDocsHome} class="adocs-brand-badge">{badge}</a>
           )}
         </div>
 
@@ -326,7 +394,7 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
             aria-controls="adocs-search"
             aria-expanded="false"
             aria-keyshortcuts="Control+k Meta+k"
-            aria-label="Search documentation"
+            aria-label={ui.searchPlaceholder}
             aria-haspopup="dialog"
           >
             <span class="adocs-search-inner">
@@ -334,15 +402,60 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.3-4.3" />
               </svg>
-              <span class="adocs-search-label">Search docs…</span>
+              <span class="adocs-search-label">{ui.searchLabel}</span>
             </span>
             <kbd>Ctrl K</kbd>
           </button>
         )}
 
-        {config.headerLinks && config.headerLinks.length > 0 && (
+        {(showHeaderAiBtn || i18nLocales.length > 0 || (config.headerLinks && config.headerLinks.length > 0)) && (
           <nav class="adocs-header-nav" aria-label="Header links">
-            {config.headerLinks.map((link) => {
+            {showHeaderAiBtn && aiConfig && (
+              <button
+                type="button"
+                class="adocs-ai-trigger"
+                style={aiConfig.accent ? `--adocs-ai-accent:${aiConfig.accent};` : undefined}
+                data-adocs-open-ai
+                aria-controls="adocs-ai"
+                aria-expanded="false"
+                aria-haspopup="dialog"
+                aria-keyshortcuts="Control+i Meta+i"
+                aria-label={aiConfig.buttonLabel ?? ui.askAi}
+              >
+                <span aria-hidden="true">✦</span>
+                <span class="adocs-ai-trigger-label">{aiConfig.buttonLabel ?? ui.askAi}</span>
+                {(aiConfig.showShortcut ?? true) && <kbd>⌘I</kbd>}
+              </button>
+            )}
+            {i18nLocales.length > 0 && (
+              <details class="adocs-lang-switcher">
+                <summary aria-label={ui.languageLabel}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M2 12h20" />
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+                  </svg>
+                  <span>{lang}</span>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </summary>
+                <div class="adocs-lang-menu" role="menu">
+                  {i18nLocales.map((loc) => (
+                    <a
+                      href={loc.href}
+                      class="adocs-lang-option"
+                      aria-current={loc.active ? "page" : undefined}
+                      hreflang={loc.code}
+                    >
+                      <span>{loc.label}</span>
+                      <span class="adocs-lang-code">{loc.code}</span>
+                    </a>
+                  ))}
+                </div>
+              </details>
+            )}
+            {(config.headerLinks ?? []).map((link) => {
               const external = link.external ?? isExternalHref(link.href);
               return (
                 <a
@@ -395,18 +508,18 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
           <line x1="4" x2="20" y1="12" y2="12" />
           <line x1="4" x2="20" y1="18" y2="18" />
         </svg>
-        Browse docs
+        {ui.browseDocs}
       </button>
 
       {toc.length > 0 && (
         <details class="adocs-mobile-toc">
           <summary>
-            On this page
+            {ui.onThisPage}
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="m6 9 6 6 6-6" />
             </svg>
           </summary>
-          <nav aria-label="On this page">
+          <nav aria-label={ui.onThisPage}>
             {toc.map((heading) => (
               <a href={`#${heading.slug}`} class:list={{ nested: heading.depth === 3 }}>
                 {heading.text}
@@ -427,9 +540,9 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
         <slot name="sidebar-footer" />
       </aside>
 
-      <dialog id="adocs-navigation" class="adocs-drawer" aria-label="Documentation navigation">
+      <dialog id="adocs-navigation" class="adocs-drawer" aria-label={ui.navigationTitle}>
         <div class="adocs-drawer-head">
-          <span>Documentation</span>
+          <span>{ui.navigationTitle}</span>
           <button type="button" class="adocs-icon-btn" data-adocs-close-nav aria-label="Close navigation">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M18 6 6 18" />
@@ -455,7 +568,7 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
           <header class="adocs-page-header">
             {sectionLabel && !isNoindex && (
               <div class="adocs-breadcrumb" data-pagefind-ignore={usePagefind ? "" : undefined}>
-                <a href={docsHome}>{badge || "Docs"}</a>
+                <a href={localizedDocsHome}>{badge || "Docs"}</a>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="m9 18 6-6-6-6" />
                 </svg>
@@ -476,7 +589,7 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
                     <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
                     <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
                   </svg>
-                  <span data-copy-md-label>Copy Markdown</span>
+                  <span data-copy-md-label>{ui.copyMarkdown}</span>
                 </button>
               )}
             </div>
@@ -505,7 +618,7 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
                   )}
                   {editUrl && (
                     <a href={editUrl} target="_blank" rel="noreferrer">
-                      <span>Edit this page on GitHub</span>
+                      <span>{ui.editOnGithub}</span>
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M7 7h10v10" />
                         <path d="M7 17 17 7" />
@@ -523,7 +636,7 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
               <nav class="adocs-pagination" aria-label="Page pagination">
                 {previous ? (
                   <a href={previous.href} class="adocs-page-card">
-                    <small>← Previous</small>
+                    <small>← {ui.previous}</small>
                     <span>{previous.label}</span>
                   </a>
                 ) : (
@@ -531,7 +644,7 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
                 )}
                 {next && (
                   <a href={next.href} class="adocs-page-card adocs-next">
-                    <small>Next →</small>
+                    <small>{ui.next} →</small>
                     <span>{next.label}</span>
                   </a>
                 )}
@@ -541,7 +654,7 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
         </div>
       </main>
 
-      <aside class="adocs-toc" aria-label="On this page">
+      <aside class="adocs-toc" aria-label={ui.onThisPage}>
         {toc.length > 0 && (
           <nav>
             <h2>
@@ -550,7 +663,7 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
                 <line x1="15" x2="3" y1="12" y2="12" />
                 <line x1="17" x2="3" y1="18" y2="18" />
               </svg>
-              <span>On this page</span>
+              <span>{ui.onThisPage}</span>
             </h2>
             <ul>
               {toc.map((heading) => (
@@ -649,6 +762,17 @@ const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")
           <span><kbd>Esc</kbd> Close</span>
         </div>
       </dialog>
+    )}
+
+    {aiConfig && (
+      <AiAssistant
+        config={aiConfig}
+        ui={ui}
+        defaultContextEndpoint={searchProvider === "json" ? searchEndpoint : ""}
+        llmsTxtPath={readableCfg ? llmsTxtPath : ""}
+        currentMarkdownPath={readableCfg && !isNoindex ? markdownPath : ""}
+        markdownSuffix={readableCfg ? markdownSuffix : ""}
+      />
     )}
 
     <script src="../scripts/docs.ts"></script>

@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 
-const VERSION = "0.5.0";
+const VERSION = "0.6.0";
 
 const c = {
   reset: "\x1b[0m",
@@ -43,6 +43,7 @@ ${c.bold}Options:${c.reset}
   --base <path>        Docs mount path: / or /docs (default: /)
   --search <provider>  Search backend: json | pagefind (default: json)
   --no-math            Disable built-in LaTeX/KaTeX math setup
+  --no-ai              Disable built-in BYOK AI assistant drawer
   --no-llms            Disable llms.txt & index.md post-build generator
   --no-install         Skip running <pm> install
   --pkg-spec <spec>    Override @blaisewf/astro-docs version spec (for local testing)
@@ -60,6 +61,7 @@ function parseArgs(argv) {
     base: "/",
     search: "json",
     math: true,
+    ai: true,
     llms: true,
     install: true,
     yes: false,
@@ -76,6 +78,8 @@ function parseArgs(argv) {
     else if (arg === "-y" || arg === "--yes") opts.yes = true;
     else if (arg === "--no-math") opts.math = false;
     else if (arg === "--math") opts.math = true;
+    else if (arg === "--no-ai") opts.ai = false;
+    else if (arg === "--ai") opts.ai = true;
     else if (arg === "--no-llms") opts.llms = false;
     else if (arg === "--llms") opts.llms = true;
     else if (arg === "--no-install") opts.install = false;
@@ -297,6 +301,17 @@ export const docsConfig = createDocsConfig({
   siteUrl: import.meta.env.PUBLIC_SITE_URL || "https://docs.example.com",
   logo: { src: "/logo.svg", alt: ${JSON.stringify(cfg.name)}, width: 24, height: 24 },
   math: ${cfg.math ? "true" : "false"},
+  ai: ${
+    cfg.ai
+      ? `{
+    defaultProvider: "openai",
+    suggestedQuestions: [
+      "How do I get started?",
+      "Which components are available?",
+    ],
+  }`
+      : "false"
+  },
   search: {
     provider: ${JSON.stringify(cfg.search)},
     endpoint: ${JSON.stringify(searchEndpoint)},
@@ -604,6 +619,7 @@ async function main() {
     base: opts.base,
     search: opts.search,
     math: opts.math,
+    ai: opts.ai,
     llms: opts.llms,
     pkgSpec: opts.pkgSpec,
   });

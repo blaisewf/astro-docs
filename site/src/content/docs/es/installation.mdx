@@ -1,0 +1,50 @@
+---
+title: Instalación rápida
+description: Crea un portal de documentación Astro 5 listo para desplegar en un solo comando con pnpm, bun o npm.
+section: Primeros pasos
+locale: es
+order: 2
+---
+
+import {
+  CodeGroup,
+  Steps,
+} from "@blaisewf/astro-docs/components";
+
+<Steps>
+
+1. ### Genera tu proyecto en un comando
+
+   <CodeGroup labels={["pnpm", "bun", "npm"]}>
+
+   ```bash
+   pnpm dlx @blaisewf/astro-docs mi-docs
+   ```
+
+   ```bash
+   bunx @blaisewf/astro-docs mi-docs
+   ```
+
+   ```bash
+   npx @blaisewf/astro-docs mi-docs
+   ```
+
+   </CodeGroup>
+
+2. ### Inicia el servidor local
+
+   ```bash
+   cd mi-docs
+   pnpm dev
+   ```
+
+3. ### Despliega en producción
+
+   El asistente genera `vercel.json`, `sitemap.xml`, `robots.txt` y `llms.txt` automáticamente:
+
+   ```bash
+   pnpm build
+   npx vercel --prod
+   ```
+
+</Steps>

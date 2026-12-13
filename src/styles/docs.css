@@ -2314,3 +2314,626 @@ docs-math.adocs-math-block {
   font-family: var(--adocs-font-mono);
   font-size: 0.85em;
 }
+
+/* i18n Language Switcher & RTL logical polish */
+.adocs-lang-switcher {
+  position: relative;
+}
+.adocs-lang-switcher > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2rem;
+  padding: 0 0.55rem;
+  border-radius: var(--adocs-radius);
+  border: 1px solid var(--adocs-border);
+  background: var(--adocs-surface);
+  color: var(--adocs-text-muted);
+  font-family: var(--adocs-font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+.adocs-lang-switcher > summary::-webkit-details-marker {
+  display: none;
+}
+.adocs-lang-switcher > summary:hover,
+.adocs-lang-switcher[open] > summary {
+  color: var(--adocs-text);
+  border-color: var(--adocs-border-strong);
+  background: var(--adocs-surface-elevated);
+}
+.adocs-lang-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 0.4rem);
+  min-width: 9.5rem;
+  padding: 0.3rem;
+  border-radius: var(--adocs-radius);
+  border: 1px solid var(--adocs-border-strong);
+  background: var(--adocs-surface);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+.adocs-lang-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.42rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  color: var(--adocs-text-muted);
+  text-decoration: none;
+  transition: background 120ms ease, color 120ms ease;
+}
+.adocs-lang-option:hover {
+  background: var(--adocs-surface-elevated);
+  color: var(--adocs-text);
+}
+.adocs-lang-option[aria-current="page"] {
+  background: var(--adocs-accent-soft);
+  color: var(--adocs-accent);
+  font-weight: 600;
+}
+.adocs-lang-code {
+  font-family: var(--adocs-font-mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* RTL Layout Mirroring */
+html[dir="rtl"] .adocs-sidebar {
+  border-right: 0;
+  border-left: 1px solid var(--adocs-border);
+}
+html[dir="rtl"] .adocs-nav-list {
+  border-left: 0;
+  border-right: 1px solid var(--adocs-border);
+  padding-left: 0;
+  padding-right: 0.75rem;
+}
+html[dir="rtl"] .adocs-nav-link[aria-current="page"]::before {
+  left: auto;
+  right: calc(-0.75rem - 1px);
+}
+html[dir="rtl"] .adocs-toc ul {
+  border-left: 0;
+  border-right: 1px solid var(--adocs-border);
+}
+html[dir="rtl"] .adocs-toc a {
+  padding-left: 0;
+  padding-right: 0.85rem;
+}
+html[dir="rtl"] .adocs-toc a[data-active="true"]::before {
+  left: auto;
+  right: -1px;
+}
+
+/* Ask AI Floating Bottom-Right Launcher & Header Trigger */
+.adocs-ai-fab {
+  --_ai-accent: var(--adocs-ai-accent, var(--adocs-accent));
+  position: fixed;
+  inset-inline-end: 1.35rem;
+  bottom: 1.35rem;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  height: 2.6rem;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--_ai-accent) 48%, var(--adocs-border-strong));
+  background: color-mix(in srgb, var(--adocs-surface) 92%, var(--_ai-accent) 8%);
+  color: var(--adocs-text);
+  font-family: var(--adocs-font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.58),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 0 28px color-mix(in srgb, var(--_ai-accent) 18%, transparent);
+  backdrop-filter: blur(10px);
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+.adocs-ai-fab:hover {
+  transform: translateY(-2px);
+  border-color: var(--_ai-accent);
+  box-shadow:
+    0 16px 44px rgba(0, 0, 0, 0.68),
+    0 0 36px color-mix(in srgb, var(--_ai-accent) 28%, transparent);
+}
+.adocs-ai-fab-spark {
+  color: var(--_ai-accent);
+  font-size: 0.95rem;
+  line-height: 1;
+}
+.adocs-ai-fab kbd {
+  font-family: var(--adocs-font-mono);
+  font-size: 0.65rem;
+  padding: 0.1rem 0.34rem;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--adocs-border-strong);
+  color: var(--adocs-text-muted);
+}
+@media (max-width: 640px) {
+  .adocs-ai-fab {
+    inset-inline-end: 0.9rem;
+    bottom: 0.9rem;
+    height: 2.4rem;
+    padding: 0 0.8rem;
+  }
+  .adocs-ai-fab kbd {
+    display: none;
+  }
+}
+
+.adocs-ai-trigger {
+  --_ai-accent: var(--adocs-ai-accent, var(--adocs-accent));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 2rem;
+  padding: 0 0.65rem;
+  border-radius: var(--adocs-radius);
+  border: 1px solid color-mix(in srgb, var(--_ai-accent) 36%, var(--adocs-border-strong));
+  background: color-mix(in srgb, var(--_ai-accent) 12%, transparent);
+  color: var(--_ai-accent);
+  font-family: var(--adocs-font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+.adocs-ai-trigger:hover {
+  border-color: var(--_ai-accent);
+  background: color-mix(in srgb, var(--_ai-accent) 20%, transparent);
+}
+.adocs-ai-trigger kbd {
+  font-family: var(--adocs-font-mono);
+  font-size: 0.65rem;
+  padding: 0.08rem 0.3rem;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid color-mix(in srgb, var(--_ai-accent) 28%, transparent);
+}
+@media (max-width: 720px) {
+  .adocs-ai-trigger kbd,
+  .adocs-ai-trigger-label {
+    display: none;
+  }
+}
+
+/* Ask AI Dialog (Floating Bottom-Right Popover or Full-Height Side Drawer) */
+dialog.adocs-ai-dialog {
+  --_ai-accent: var(--adocs-ai-accent, var(--adocs-accent));
+  background: var(--adocs-bg);
+  color: var(--adocs-text);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+dialog.adocs-ai-mode-popover {
+  margin: auto 1.35rem 1.35rem auto;
+  width: min(29rem, calc(100vw - 1.5rem));
+  height: min(41rem, calc(100dvh - 2.5rem));
+  max-height: calc(100dvh - 2.5rem);
+  border-radius: 14px;
+  border: 1px solid var(--adocs-border-strong);
+  box-shadow: 0 28px 96px rgba(0, 0, 0, 0.82);
+}
+html[dir="rtl"] dialog.adocs-ai-mode-popover {
+  margin: auto auto 1.35rem 1.35rem;
+}
+@media (max-width: 640px) {
+  dialog.adocs-ai-mode-popover {
+    margin: auto;
+    width: calc(100vw - 1rem);
+    height: calc(100dvh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
+  }
+}
+dialog.adocs-ai-mode-drawer {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(30rem, 100vw);
+  max-width: 100vw;
+  border: 0;
+  border-left: 1px solid var(--adocs-border-strong);
+  box-shadow: -24px 0 80px rgba(0, 0, 0, 0.75);
+}
+html[dir="rtl"] dialog.adocs-ai-mode-drawer {
+  margin: 0 auto 0 0;
+  border-left: 0;
+  border-right: 1px solid var(--adocs-border-strong);
+}
+dialog.adocs-ai-dialog:not([open]) {
+  display: none;
+}
+dialog.adocs-ai-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(4px);
+}
+.adocs-ai-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.6rem;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--adocs-border);
+  background: var(--adocs-surface);
+  flex-shrink: 0;
+}
+.adocs-ai-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.adocs-ai-spark {
+  color: var(--_ai-accent);
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+.adocs-ai-head h2 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.adocs-ai-status {
+  font-family: var(--adocs-font-mono);
+  font-size: 0.64rem;
+  padding: 0.12rem 0.42rem;
+  border-radius: 999px;
+  border: 1px solid var(--adocs-border-strong);
+  color: var(--adocs-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 9.5rem;
+}
+@media (max-width: 480px) {
+  .adocs-ai-status {
+    display: none;
+  }
+}
+.adocs-ai-status[data-ready="true"] {
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.1);
+}
+.adocs-ai-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+.adocs-ai-mini-btn {
+  height: 1.9rem;
+  padding: 0 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--adocs-border-strong);
+  background: var(--adocs-surface-elevated);
+  color: var(--adocs-text-muted);
+  font-family: var(--adocs-font-mono);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.adocs-ai-mini-btn:hover {
+  color: var(--adocs-text);
+  border-color: var(--adocs-text-subtle);
+}
+.adocs-ai-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  padding: 0 0.85rem;
+  border-radius: 6px;
+  border: 0;
+  background: var(--_ai-accent);
+  color: var(--adocs-accent-text);
+  font-family: var(--adocs-font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.adocs-ai-primary-btn:hover {
+  opacity: 0.9;
+}
+
+/* AI Settings Panel */
+.adocs-ai-settings {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--adocs-border);
+  background: var(--adocs-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  flex-shrink: 0;
+}
+.adocs-ai-settings[hidden] {
+  display: none;
+}
+.adocs-ai-field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+@media (max-width: 480px) {
+  .adocs-ai-field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.adocs-ai-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  color: var(--adocs-text-muted);
+}
+.adocs-ai-field select,
+.adocs-ai-field input {
+  width: 100%;
+  height: 2.1rem;
+  padding: 0 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--adocs-border-strong);
+  background: var(--adocs-bg);
+  color: var(--adocs-text);
+  font-family: var(--adocs-font-mono);
+  font-size: 0.74rem;
+}
+.adocs-ai-key-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.adocs-ai-key-label-row a {
+  color: var(--adocs-accent);
+  text-decoration: none;
+  font-family: var(--adocs-font-mono);
+  font-size: 0.68rem;
+}
+.adocs-ai-key-wrap {
+  display: flex;
+  gap: 0.4rem;
+}
+.adocs-ai-settings-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+}
+.adocs-ai-privacy {
+  margin: 0;
+  font-size: 0.69rem;
+  line-height: 1.4;
+  color: var(--adocs-text-subtle);
+}
+.adocs-ai-settings-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+/* AI Conversation Stream */
+.adocs-ai-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.adocs-ai-empty {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.adocs-ai-empty[hidden] {
+  display: none;
+}
+.adocs-ai-empty-lead {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--adocs-text-muted);
+}
+.adocs-ai-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.adocs-ai-suggest-btn {
+  text-align: start;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--adocs-radius);
+  border: 1px solid var(--adocs-border);
+  background: var(--adocs-surface);
+  color: var(--adocs-text-body);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+.adocs-ai-suggest-btn:hover {
+  border-color: var(--adocs-accent);
+  background: var(--adocs-surface-elevated);
+  color: var(--adocs-text);
+}
+.adocs-ai-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.adocs-ai-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.adocs-ai-msg-user .adocs-ai-msg-body {
+  align-self: flex-end;
+  max-width: 88%;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--adocs-radius);
+  background: var(--adocs-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--adocs-accent) 32%, transparent);
+  color: var(--adocs-text);
+  font-size: 0.84rem;
+}
+.adocs-ai-msg-user p {
+  margin: 0;
+}
+.adocs-ai-msg-assistant .adocs-ai-msg-body {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--adocs-radius);
+  background: var(--adocs-surface);
+  border: 1px solid var(--adocs-border);
+  color: var(--adocs-text-body);
+  font-size: 0.84rem;
+  line-height: 1.65;
+}
+.adocs-ai-msg-assistant p {
+  margin: 0.45rem 0;
+}
+.adocs-ai-msg-assistant p:first-child {
+  margin-top: 0;
+}
+.adocs-ai-msg-assistant p:last-child {
+  margin-bottom: 0;
+}
+.adocs-ai-msg-assistant h4 {
+  margin: 0.7rem 0 0.35rem;
+  font-size: 0.86rem;
+  color: var(--adocs-text);
+}
+.adocs-ai-msg-assistant ul {
+  margin: 0.4rem 0;
+  padding-inline-start: 1.2rem;
+}
+.adocs-ai-msg-assistant code {
+  font-family: var(--adocs-font-mono);
+  font-size: 0.78rem;
+  padding: 0.08rem 0.3rem;
+  border-radius: 4px;
+  background: var(--adocs-surface-elevated);
+  border: 1px solid var(--adocs-border);
+}
+.adocs-ai-msg-assistant a {
+  color: var(--adocs-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.adocs-ai-code {
+  margin: 0.6rem 0;
+  border-radius: 6px;
+  border: 1px solid var(--adocs-border-strong);
+  background: var(--adocs-bg);
+  overflow: hidden;
+}
+.adocs-ai-code-lang {
+  padding: 0.25rem 0.6rem;
+  border-bottom: 1px solid var(--adocs-border);
+  font-family: var(--adocs-font-mono);
+  font-size: 0.65rem;
+  color: var(--adocs-text-subtle);
+  text-transform: uppercase;
+}
+.adocs-ai-code pre {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  overflow-x: auto;
+  font-size: 0.76rem;
+}
+.adocs-ai-code pre code {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.adocs-ai-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--adocs-font-mono);
+  font-size: 0.66rem;
+  color: var(--adocs-text-subtle);
+}
+.adocs-ai-sources a {
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  border: 1px solid var(--adocs-border);
+  background: var(--adocs-surface);
+  color: var(--adocs-text-muted);
+  text-decoration: none;
+}
+.adocs-ai-sources a:hover {
+  border-color: var(--adocs-accent);
+  color: var(--adocs-text);
+}
+.adocs-ai-error {
+  color: #fca5a5;
+  font-family: var(--adocs-font-mono);
+  font-size: 0.76rem;
+}
+
+/* Composer */
+.adocs-ai-composer {
+  padding: 0.75rem 1rem 0.9rem;
+  border-top: 1px solid var(--adocs-border);
+  background: var(--adocs-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+.adocs-ai-composer textarea {
+  width: 100%;
+  resize: none;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--adocs-radius);
+  border: 1px solid var(--adocs-border-strong);
+  background: var(--adocs-bg);
+  color: var(--adocs-text);
+  font-family: var(--adocs-font-sans);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+.adocs-ai-composer textarea:focus {
+  outline: none;
+  border-color: var(--adocs-accent);
+}
+.adocs-ai-composer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.adocs-ai-hint {
+  font-family: var(--adocs-font-mono);
+  font-size: 0.65rem;
+  color: var(--adocs-text-subtle);
+}
+.adocs-ai-composer-btns {
+  display: flex;
+  gap: 0.4rem;
+}

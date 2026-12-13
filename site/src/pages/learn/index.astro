@@ -4,10 +4,16 @@ import DocsLayout from "@blaisewf/astro-docs/layout";
 import { docsConfig } from "../../docs.config";
 
 const entry = await getEntry("docs", "index");
-if (!entry) throw new Error("Missing docs/index.md");
+if (!entry) throw new Error("Missing docs/index.mdx");
 const { Content, headings } = await render(entry);
 ---
 
-<DocsLayout config={docsConfig} entry={entry} headings={headings}>
+<DocsLayout
+  config={docsConfig}
+  entry={entry}
+  headings={headings}
+  locale="en"
+  alternateUrls={{ en: "/learn/", es: "/learn/es/" }}
+>
   <Content />
 </DocsLayout>

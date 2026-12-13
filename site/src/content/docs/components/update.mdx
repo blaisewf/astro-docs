@@ -15,7 +15,13 @@ import {
 
 ## Live demo
 
-<Update label="v0.5.0" date="Latest" description="One-command CLI + pnpm & Bun support">
+<Update label="v0.6.0" date="Latest" description="Multi-language i18n + BYOK AI Assistant">
+  Added two flagship capabilities while keeping zero runtime dependencies:
+  - **Multi-language (`i18n`)**: Header language switcher, 8 built-in UI translation packs (`en`, `es`, `ca`, `fr`, `de`, `pt`, `ja`, `zh`), automatic `hreflang` SEO tags, full RTL mirroring (`dir: "rtl"`), and per-locale `search.json` endpoints
+  - **BYOK Multi-Provider AI Assistant (`⌘I`)**: Slide-over streaming assistant supporting **OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, local Ollama, and Custom/Proxy endpoints** — automatically grounded in the current page + `search.json` index, with browser-only `localStorage` keys
+</Update>
+
+<Update label="v0.5.0" date="Release" description="One-command CLI + pnpm & Bun support">
   Added a zero-dependency interactive project scaffolder (`pnpm dlx @blaisewf/astro-docs`, `bunx @blaisewf/astro-docs`, `npx @blaisewf/astro-docs`) so teams can go from empty terminal to live Vercel/Cloudflare docs in one command:
   - **Strict `pnpm` & `Bun` compatibility**: Auto-detects the invoking package manager, writes `pnpm-workspace.yaml` (`allowBuilds`) for pnpm v11/v12 or `trustedDependencies` for Bun, and uses `import.meta.env` everywhere
   - **Batteries included**: Scaffolds Astro 5, MDX, 26+ components, build-time LaTeX math, `⌘K` search, `sitemap.xml`, `llms.txt`, and `vercel.json`

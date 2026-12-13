@@ -1,17 +1,52 @@
-import { createDocsConfig } from "@blaisewf/astro-docs";
+import { createDocsConfig, type DocsConfig } from "@blaisewf/astro-docs";
+
+const sharedTheme = {
+  bg: "#0d0c0b",
+  surface: "#141311",
+  surfaceElevated: "#1c1a17",
+  border: "rgba(244, 241, 234, 0.09)",
+  borderStrong: "rgba(244, 241, 234, 0.16)",
+  text: "#f4f1ea",
+  textBody: "#d6d0c4",
+  textMuted: "#9a9387",
+  textSubtle: "#6e685f",
+  accent: "#ff5a1f",
+  accentSoft: "rgba(255, 90, 31, 0.12)",
+  accentText: "#fffaf5",
+  radius: "8px",
+};
+
+const sharedI18n = {
+  defaultLocale: "en",
+  locales: [
+    { code: "en", label: "English" },
+    { code: "es", label: "Español" },
+  ],
+};
 
 export const docsConfig = createDocsConfig({
   siteName: "astro-docs",
-  badge: "v0.5",
+  badge: "v0.6",
+  lang: "en",
   basePath: "/learn",
   homeHref: "/",
   siteUrl: "https://docs.pascalaznar.tech",
   math: true,
+  i18n: sharedI18n,
+  ai: {
+    defaultProvider: "openai",
+    suggestedQuestions: [
+      "How do I scaffold a new project with pnpm or bun?",
+      "How do I enable LaTeX math and numbered equations?",
+      "How do I configure multi-language (i18n) docs?",
+      "Which AI providers work with Bring Your Own Key?",
+    ],
+  },
   logo: { src: "/logo.svg", alt: "astro-docs", width: 24, height: 24 },
   search: {
     provider: "json",
     endpoint: "/learn/search.json",
-    placeholder: "Search guides, components, DocsConfig, tokens…",
+    placeholder: "Search guides, components, i18n, AI, tokens…",
   },
   seo: {
     siteUrl: "https://docs.pascalaznar.tech",
@@ -28,7 +63,7 @@ export const docsConfig = createDocsConfig({
   editUrlBase:
     "https://github.com/blaisewf/astro-docs/edit/main/site/src/content/docs",
   defaultFileExtension: ".mdx",
-  footerNote: "MIT License · @blaisewf/astro-docs v0.5",
+  footerNote: "MIT License · @blaisewf/astro-docs v0.6",
   headerLinks: [
     { label: "Home", href: "/", desktopOnly: true },
     { label: "Components", href: "/learn/components/", desktopOnly: true },
@@ -67,6 +102,8 @@ export const docsConfig = createDocsConfig({
         { label: "Configuration (DocsConfig)", href: "/learn/configuration/" },
         { label: "Theming & CSS Tokens", href: "/learn/theming/" },
         { label: "Search (JSON & Pagefind)", href: "/learn/search/" },
+        { label: "Multi-Language (i18n)", href: "/learn/i18n/", badge: "New" },
+        { label: "AI Assistant (BYOK)", href: "/learn/ai-assistant/", badge: "New" },
         { label: "SEO, JSON-LD & llms.txt", href: "/learn/seo-and-llms/" },
         { label: "Deployment", href: "/learn/deployment/" },
       ],
@@ -74,30 +111,30 @@ export const docsConfig = createDocsConfig({
     {
       title: "Layout & Navigation",
       items: [
-        { label: "Components Overview", href: "/learn/components/", badge: "25+" },
+        { label: "Components Overview", href: "/learn/components/", badge: "26+" },
         { label: "Card & CardGrid", href: "/learn/components/cards/" },
-        { label: "LinkCard", href: "/learn/components/link-card/", badge: "New" },
+        { label: "LinkCard", href: "/learn/components/link-card/" },
         { label: "Tabs & TabItem", href: "/learn/components/tabs/" },
         { label: "Accordion & Group", href: "/learn/components/accordion/" },
-        { label: "Frame", href: "/learn/components/frame/", badge: "New" },
+        { label: "Frame", href: "/learn/components/frame/" },
       ],
     },
     {
       title: "Content & Editorial",
       items: [
         { label: "Callout & Aside", href: "/learn/components/callout/" },
-        { label: "Badge & Kbd", href: "/learn/components/badge-and-kbd/", badge: "New" },
+        { label: "Badge & Kbd", href: "/learn/components/badge-and-kbd/" },
         { label: "Steps", href: "/learn/components/steps/" },
         { label: "Workflow", href: "/learn/components/workflow/" },
         { label: "Comparison", href: "/learn/components/comparison/" },
         { label: "Checklist", href: "/learn/components/checklist/" },
-        { label: "Update (Changelog)", href: "/learn/components/update/", badge: "New" },
+        { label: "Update (Changelog)", href: "/learn/components/update/" },
       ],
     },
     {
       title: "Code, Files & Diagrams",
       items: [
-        { label: "CodeGroup", href: "/learn/components/code-group/", badge: "New" },
+        { label: "CodeGroup", href: "/learn/components/code-group/" },
         { label: "Command", href: "/learn/components/command/" },
         { label: "FileTree", href: "/learn/components/file-tree/" },
         { label: "Path & PathList", href: "/learn/components/path/" },
@@ -108,31 +145,81 @@ export const docsConfig = createDocsConfig({
     {
       title: "API Reference",
       items: [
-        { label: "ApiEndpoint", href: "/learn/components/api-endpoint/", badge: "New" },
-        { label: "ParamField & ResponseField", href: "/learn/components/param-field/", badge: "New" },
+        { label: "ApiEndpoint", href: "/learn/components/api-endpoint/" },
+        { label: "ParamField & ResponseField", href: "/learn/components/param-field/" },
       ],
     },
   ],
   tocCallout: {
-    title: "v0.5.0 · One-command setup",
-    body: "Scaffold with pnpm dlx, bunx, or npx. 26+ MDX components, build-time LaTeX math, ⌘K search, and llms.txt.",
+    title: "v0.6.0 · i18n + BYOK AI",
+    body: "Multi-language docs, multi-provider AI assistant, 26+ MDX components, build-time LaTeX, and 1-command CLI.",
     href: "https://github.com/blaisewf/astro-docs",
     linkLabel: "Star on GitHub →",
     external: true,
   },
-  theme: {
-    bg: "#0d0c0b",
-    surface: "#141311",
-    surfaceElevated: "#1c1a17",
-    border: "rgba(244, 241, 234, 0.09)",
-    borderStrong: "rgba(244, 241, 234, 0.16)",
-    text: "#f4f1ea",
-    textBody: "#d6d0c4",
-    textMuted: "#9a9387",
-    textSubtle: "#6e685f",
-    accent: "#ff5a1f",
-    accentSoft: "rgba(255, 90, 31, 0.12)",
-    accentText: "#fffaf5",
-    radius: "8px",
+  theme: sharedTheme,
+});
+
+export const docsConfigEs = createDocsConfig({
+  ...docsConfig,
+  lang: "es",
+  search: {
+    provider: "json",
+    endpoint: "/learn/es/search.json",
+    placeholder: "Buscar guías, i18n, IA, instalación…",
+  },
+  ai: {
+    defaultProvider: "openai",
+    suggestedQuestions: [
+      "¿Cómo creo un proyecto nuevo con pnpm o bun?",
+      "¿Cómo activo documentación multiidioma (i18n)?",
+      "¿Qué proveedores de IA funcionan con mi propia clave API?",
+    ],
+  },
+  headerLinks: [
+    { label: "Inicio", href: "/", desktopOnly: true },
+    { label: "English", href: "/learn/", desktopOnly: true },
+    {
+      label: "GitHub",
+      href: "https://github.com/blaisewf/astro-docs",
+      external: true,
+      icon: "github",
+      desktopOnly: true,
+    },
+    { label: "Empezar", href: "/learn/es/installation/", primary: true },
+  ],
+  navigation: [
+    {
+      title: "Primeros pasos",
+      items: [
+        { label: "Introducción", href: "/learn/es/" },
+        { label: "Instalación rápida", href: "/learn/es/installation/" },
+      ],
+    },
+    {
+      title: "Funciones avanzadas",
+      items: [
+        { label: "Multiidioma (i18n)", href: "/learn/es/i18n/", badge: "Nuevo" },
+        { label: "Asistente IA (BYOK)", href: "/learn/es/ai-assistant/", badge: "Nuevo" },
+      ],
+    },
+    {
+      title: "Referencia (EN)",
+      items: [
+        { label: "Todos los componentes (26+)", href: "/learn/components/" },
+        { label: "Matemáticas LaTeX", href: "/learn/components/math/" },
+      ],
+    },
+  ],
+  tocCallout: {
+    title: "v0.6.0 · Multiidioma + IA",
+    body: "Traduce tu portal con hreflang, RTL y asistente IA multi-proveedor con tu propia clave API.",
+    href: "https://github.com/blaisewf/astro-docs",
+    linkLabel: "Ver en GitHub →",
+    external: true,
   },
 });
+
+export function getDocsConfigForLocale(locale: string): DocsConfig {
+  return locale === "es" ? docsConfigEs : docsConfig;
+}

@@ -3,9 +3,11 @@ import "../styles/landing.css";
 
 const REPO_URL = "https://github.com/blaisewf/astro-docs";
 const NPM_URL = "https://www.npmjs.com/package/@blaisewf/astro-docs";
-const RELEASE_URL = "https://github.com/blaisewf/astro-docs/releases/tag/v0.5.0";
+const RELEASE_URL = "https://github.com/blaisewf/astro-docs/releases/tag/v0.6.0";
 
 const componentChips = [
+  "i18n & RTL",
+  "BYOK AI (7 Providers)",
   "LaTeX Math",
   "CodeGroup",
   "ApiEndpoint",
@@ -160,7 +162,7 @@ export const GET = createSearchEndpoint(() => getCollection("docs"), {
           <div class="hero-meta-row">
             <a href={RELEASE_URL} target="_blank" rel="noreferrer" class="issue-link">
               <span class="issue-dot" aria-hidden="true"></span>
-              <span>Release v0.5.0 · pnpm · Bun · npm · Provenance Verified ↗</span>
+              <span>Release v0.6.0 · i18n · BYOK AI · LaTeX · pnpm / Bun ↗</span>
             </a>
             <span>Astro 5+ Content Collections</span>
           </div>

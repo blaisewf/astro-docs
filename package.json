@@ -1,7 +1,7 @@
 {
   "name": "@blaisewf/astro-docs",
-  "version": "0.5.0",
-  "description": "Zero-bloat, dark-first documentation engine for Astro 5+ with one-command CLI scaffolder, 3-column layout, JSON or Pagefind search, 26+ MDX components, LaTeX math, SEO JSON-LD, and llms.txt export.",
+  "version": "0.6.0",
+  "description": "Zero-bloat, dark-first documentation engine for Astro 5+ with one-command CLI scaffolder, multi-language i18n, BYOK multi-provider AI assistant, 26+ MDX components, LaTeX math, JSON/Pagefind search, and llms.txt export.",
   "type": "module",
   "bin": {
     "astro-docs": "./bin/cli.mjs",
@@ -29,7 +29,9 @@
     "llms-txt",
     "search",
     "latex",
-    "katex"
+    "katex",
+    "i18n",
+    "ai-assistant"
   ],
   "exports": {
     ".": "./src/index.ts",
@@ -39,6 +41,7 @@
     "./components": "./src/components/index.ts",
     "./components/Accordion.astro": "./src/components/Accordion.astro",
     "./components/AccordionGroup.astro": "./src/components/AccordionGroup.astro",
+    "./components/AiAssistant.astro": "./src/components/AiAssistant.astro",
     "./components/ApiEndpoint.astro": "./src/components/ApiEndpoint.astro",
     "./components/Aside.astro": "./src/components/Aside.astro",
     "./components/Badge.astro": "./src/components/Badge.astro",
@@ -65,6 +68,7 @@
     "./components/Update.astro": "./src/components/Update.astro",
     "./components/Workflow.astro": "./src/components/Workflow.astro",
     "./search": "./src/lib/search.ts",
+    "./i18n": "./src/lib/i18n.ts",
     "./endpoints": "./src/lib/endpoints.ts",
     "./code-theme": "./src/lib/code-theme.ts",
     "./rehype-image-paragraphs": "./src/lib/rehype-image-paragraphs.ts",

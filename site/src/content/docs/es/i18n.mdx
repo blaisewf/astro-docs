@@ -1,0 +1,60 @@
+---
+title: Multiidioma (i18n)
+description: Configura documentación en múltiples idiomas con selector en cabecera, etiquetas hreflang, soporte RTL e índices de búsqueda separados.
+section: Funciones avanzadas
+locale: es
+order: 3
+---
+
+import {
+  Callout,
+  CodeGroup,
+} from "@blaisewf/astro-docs/components";
+
+`@blaisewf/astro-docs` incluye soporte nativo para documentación multiidioma sin plugins externos.
+
+## Idiomas con interfaz integrada
+
+Los textos de la interfaz (búsqueda, navegación móvil, *En esta página*, *Anterior / Siguiente*, *Copiar Markdown*, *Preguntar a IA*) ya vienen traducidos para:
+
+- Español (`es`), Inglés (`en`), Catalán (`ca`), Francés (`fr`), Alemán (`de`), Portugués (`pt`), Japonés (`ja`) y Chino (`zh`)
+- Cualquier otro idioma mediante `ui: { ... }` y soporte completo **RTL** (`dir: "rtl"`) para árabe, hebreo o persa.
+
+## Configuración mínima
+
+<CodeGroup labels={["src/docs.config.ts", "src/pages/learn/es/search.json.ts"]}>
+
+```ts
+export const docsConfig = createDocsConfig({
+  siteName: "Acme",
+  lang: "es",
+  basePath: "/learn",
+  i18n: {
+    defaultLocale: "en",
+    locales: [
+      { code: "en", label: "English" },
+      { code: "es", label: "Español" },
+    ],
+  },
+  search: { provider: "json", endpoint: "/learn/es/search.json" },
+  navigation: [/* ... */],
+});
+```
+
+```ts
+import { getCollection } from "astro:content";
+import { createSearchEndpoint } from "@blaisewf/astro-docs/search";
+
+export const GET = createSearchEndpoint(() => getCollection("docs"), {
+  basePath: "/learn",
+  locale: "es",
+  locales: ["en", "es"],
+  defaultLocale: "en",
+});
+```
+
+</CodeGroup>
+
+<Callout variant="info" title="SEO automático">
+  Cuando defines <code>siteUrl</code>, <code>DocsLayout</code> emite automáticamente todas las etiquetas <code>&lt;link rel="alternate" hreflang="..." /&gt;</code> y <code>x-default</code> en cada página.
+</Callout>

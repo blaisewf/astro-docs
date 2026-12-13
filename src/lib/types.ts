@@ -86,6 +86,110 @@ export interface DocsReadableConfig {
   footerLinkLabel?: string;
 }
 
+export interface DocsUiStrings {
+  skipToContent: string;
+  searchLabel: string;
+  searchPlaceholder: string;
+  searchEmpty: string;
+  searchNoResults: string;
+  browseDocs: string;
+  navigationTitle: string;
+  onThisPage: string;
+  previous: string;
+  next: string;
+  copyMarkdown: string;
+  copiedMarkdown: string;
+  readAsMarkdown: string;
+  editOnGithub: string;
+  languageLabel: string;
+  askAi: string;
+  aiTitle: string;
+  aiPlaceholder: string;
+  aiSettings: string;
+  aiPrivacyNote: string;
+}
+
+export interface DocsLocaleConfig {
+  /** BCP-47 locale code (e.g. "en", "es", "fr", "de", "ja", "zh"). */
+  code: string;
+  /** Native display label shown in the language switcher (e.g. "English", "Español"). */
+  label: string;
+  /** Writing direction (default: "ltr"; use "rtl" for Arabic/Hebrew/Persian). */
+  dir?: "ltr" | "rtl";
+  /** Optional route prefix relative to basePath (defaults to "" for defaultLocale or "/<code>"). */
+  pathPrefix?: string;
+  /** Optional per-locale UI string overrides. */
+  ui?: Partial<DocsUiStrings>;
+}
+
+export interface DocsI18nConfig {
+  /** Default locale code (e.g. "en"). */
+  defaultLocale: string;
+  /** Supported locales rendered in the header language switcher. */
+  locales: DocsLocaleConfig[];
+  /** Whether defaultLocale uses a URL prefix like `/docs/en/` (default: false). */
+  prefixDefaultLocale?: boolean;
+}
+
+export type DocsAiProviderId =
+  | "openai"
+  | "anthropic"
+  | "gemini"
+  | "openrouter"
+  | "groq"
+  | "ollama"
+  | "custom";
+
+export interface DocsAiCustomProvider {
+  id: string;
+  label: string;
+  endpoint: string;
+  defaultModel: string;
+  models?: string[];
+  requiresKey?: boolean;
+  keyPlaceholder?: string;
+  docsUrl?: string;
+}
+
+export interface DocsAiConfig {
+  /** Enable the Ask AI widget & ⌘I shortcut (default: true when ai object is set). */
+  enabled?: boolean;
+  /** Launcher placement: "bottom-right" floating button (default), "header", or "both". */
+  position?: "bottom-right" | "header" | "both";
+  /** Panel layout: floating bottom-right "popover" (default for bottom-right) or full-height "drawer". */
+  mode?: "popover" | "drawer";
+  /** Default provider selected on first open (default: "openai"). */
+  defaultProvider?: DocsAiProviderId | (string & {});
+  /** Restrict or reorder selectable built-in providers (default: all 7 built-in providers). */
+  providers?: DocsAiProviderId[];
+  /** Register additional OpenAI-compatible providers (e.g. DeepSeek, Mistral, internal gateway). */
+  customProviders?: DocsAiCustomProvider[];
+  /** Optional default model override per provider (e.g. { openai: "gpt-4o-mini" }). */
+  defaultModels?: Record<string, string>;
+  /** Optional server-side proxy URL (OpenAI-compatible) so visitors don't need their own API key. */
+  proxyUrl?: string;
+  /** Optional custom system prompt appended to the built-in grounded documentation prompt. */
+  systemPrompt?: string;
+  /** Suggested starter questions displayed when the conversation is empty. */
+  suggestedQuestions?: string[];
+  /** Optional search.json endpoint used for client-side multi-page grounding (defaults to docs search endpoint). */
+  contextSearchEndpoint?: string;
+  /** Label shown on the launcher button (defaults to localized ui.askAi). */
+  buttonLabel?: string;
+  /** Custom heading inside the AI panel (defaults to localized ui.aiTitle). */
+  title?: string;
+  /** Custom welcome message displayed before the first question. */
+  welcomeMessage?: string;
+  /** Custom composer input placeholder (defaults to localized ui.aiPlaceholder). */
+  placeholder?: string;
+  /** Custom privacy note shown inside Provider & Key settings. */
+  privacyNote?: string;
+  /** Optional CSS color override for the AI widget accent (defaults to theme --adocs-accent). */
+  accent?: string;
+  /** Display the ⌘I keyboard shortcut hint on the launcher & composer (default: true). */
+  showShortcut?: boolean;
+}
+
 export interface DocsMathConfig {
   /** Enable KaTeX stylesheet loading for LaTeX math (default: true when object is set). */
   enabled?: boolean;
@@ -110,6 +214,14 @@ export interface DocsConfig {
   badge?: string;
   /** HTML lang attribute (default: "en"). */
   lang?: string;
+  /** HTML dir attribute (default: "ltr", or derived from active i18n locale). */
+  dir?: "ltr" | "rtl";
+  /** Multi-language configuration: language switcher, hreflang SEO tags, RTL support, and localized UI strings. */
+  i18n?: DocsI18nConfig;
+  /** Optional overrides for built-in UI chrome strings. */
+  ui?: Partial<DocsUiStrings>;
+  /** Built-in BYOK / multi-provider AI documentation assistant (OpenAI, Anthropic, Gemini, OpenRouter, Groq, Ollama, Custom). */
+  ai?: boolean | DocsAiConfig;
   /** Base path where docs live (default: "/docs"). Use "/" for a dedicated docs site. */
   basePath?: string;
   /** Brand logo link destination (default: "/"). */
@@ -166,6 +278,8 @@ export interface DocEntryData {
   pagefind?: boolean;
   /** Emit `<meta name="robots" content="noindex" />` and suppress SEO/readable links. */
   noindex?: boolean;
+  /** Optional explicit BCP-47 locale for this entry (when using i18n). */
+  locale?: string;
 }
 
 export interface DocEntryLike {

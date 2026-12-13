@@ -1,0 +1,166 @@
+---
+title: Multi-Language (i18n)
+description: Ship localized documentation with a built-in header language switcher, 8 built-in UI translation packs, automatic hreflang SEO tags, RTL layout support, and per-locale search indices.
+section: Core Architecture
+order: 7
+---
+
+import {
+  Badge,
+  Callout,
+  CodeGroup,
+  FileTree,
+  ParamField,
+} from "@blaisewf/astro-docs/components";
+
+<p>
+  <Badge variant="accent">New in v0.6</Badge>{" "}
+  <Badge variant="success">8 built-in UI packs</Badge>{" "}
+  <Badge variant="info">RTL + hreflang SEO</Badge>
+</p>
+
+`@blaisewf/astro-docs` includes first-class multi-language support out of the box — try clicking the **`EN ▾`** switcher in the top header of this very page to switch live to **Español** (`/learn/es/`)!
+
+## What you get automatically
+
+- **Header language switcher**: Renders cleanly in the top bar whenever `i18n.locales` contains two or more languages, preserving the current page slug when switching.
+- **Built-in UI string translations**: Chrome labels (`Search docs…`, `Browse docs`, `On this page`, `Previous`, `Next`, `Copy Markdown`, `Edit this page on GitHub`, `Ask AI`) automatically translate for **English (`en`), Spanish (`es`), Catalan (`ca`), French (`fr`), German (`de`), Portuguese (`pt`), Japanese (`ja`), and Chinese (`zh`)** — with custom overrides for any other locale.
+- **SEO `hreflang` alternates**: Automatically emits `<link rel="alternate" hreflang="..." href="..." />` plus `x-default` in `<head>` whenever `siteUrl` is set.
+- **RTL writing direction**: Set `dir: "rtl"` on Arabic, Hebrew, or Persian locales to mirror the sidebar rail, active indicators, and right-hand table of contents automatically.
+- **Per-locale search indices**: Pass `locale` and `locales` to `createSearchEndpoint()` so readers in each language only search documents in their language.
+
+## Folder convention
+
+Keep your default language at the root of `src/content/docs/` and place translations inside `<locale>/` subfolders:
+
+<FileTree
+  title="Multi-Language Content Structure"
+  items={[
+    {
+      name: "src/content/docs",
+      open: true,
+      children: [
+        { name: "index.mdx", description: "Default locale (en) → /learn/" },
+        { name: "installation.mdx", description: "Default locale (en) → /learn/installation/" },
+        {
+          name: "es",
+          open: true,
+          highlighted: true,
+          children: [
+            { name: "index.mdx", description: "Spanish → /learn/es/" },
+            { name: "installation.mdx", description: "Spanish → /learn/es/installation/" },
+          ],
+        },
+        {
+          name: "fr",
+          children: [
+            { name: "index.mdx", description: "French → /learn/fr/" },
+            { name: "installation.mdx", description: "French → /learn/fr/installation/" },
+          ],
+        },
+      ],
+    },
+  ]}
+/>
+
+## Configuration
+
+<CodeGroup labels={["src/docs.config.ts", "src/pages/learn/[...slug].astro", "src/pages/learn/es/search.json.ts"]}>
+
+```ts
+import { createDocsConfig } from "@blaisewf/astro-docs";
+
+const i18n = {
+  defaultLocale: "en",
+  locales: [
+    { code: "en", label: "English" },
+    { code: "es", label: "Español" },
+    { code: "ar", label: "العربية", dir: "rtl" as const },
+  ],
+};
+
+export const docsConfigEn = createDocsConfig({
+  siteName: "Acme",
+  lang: "en",
+  basePath: "/learn",
+  i18n,
+  search: { provider: "json", endpoint: "/learn/search.json" },
+  navigation: [
+    {
+      title: "Getting Started",
+      items: [{ label: "Introduction", href: "/learn/" }],
+    },
+  ],
+});
+
+export const docsConfigEs = createDocsConfig({
+  ...docsConfigEn,
+  lang: "es",
+  search: { provider: "json", endpoint: "/learn/es/search.json" },
+  navigation: [
+    {
+      title: "Primeros pasos",
+      items: [{ label: "Introducción", href: "/learn/es/" }],
+    },
+  ],
+});
+```
+
+```astro
+---
+import { getCollection, render } from "astro:content";
+import DocsLayout from "@blaisewf/astro-docs/layout";
+import { docsConfigEn, docsConfigEs } from "../../docs.config";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("docs");
+  return entries
+    .filter((entry) => entry.id !== "index")
+    .map((entry) => {
+      const slug = entry.id.replace(/\/index$/, "");
+      const locale = slug === "es" || slug.startsWith("es/") ? "es" : "en";
+      return { params: { slug }, props: { entry, locale } };
+    });
+}
+
+const { entry, locale } = Astro.props;
+const { Content, headings } = await render(entry);
+const config = locale === "es" ? docsConfigEs : docsConfigEn;
+---
+
+<DocsLayout config={config} entry={entry} headings={headings} locale={locale}>
+  <Content />
+</DocsLayout>
+```
+
+```ts
+import { getCollection } from "astro:content";
+import { createSearchEndpoint } from "@blaisewf/astro-docs/search";
+
+export const GET = createSearchEndpoint(() => getCollection("docs"), {
+  basePath: "/learn",
+  locale: "es",
+  locales: ["en", "es"],
+  defaultLocale: "en",
+});
+```
+
+</CodeGroup>
+
+<Callout variant="tip" title="Graceful fallback for partially translated sites">
+  Pass <code>alternateUrls=&#123;&#123; en: "/learn/tabs/", es: "/learn/es/" &#125;&#125;</code> to <code>&lt;DocsLayout&gt;</code> when a page does not yet have a translation in another locale so the switcher never leads to a 404.
+</Callout>
+
+## Options (`DocsI18nConfig`)
+
+<ParamField name="defaultLocale" type="string" required>
+  Default BCP-47 locale code (e.g. <code>"en"</code>).
+</ParamField>
+
+<ParamField name="locales" type="DocsLocaleConfig[]" required>
+  Ordered list of locales rendered in the header switcher. Each entry accepts <code>code</code>, <code>label</code>, optional <code>dir</code> (<code>"ltr" | "rtl"</code>), optional <code>pathPrefix</code>, and optional <code>ui</code> string overrides.
+</ParamField>
+
+<ParamField name="prefixDefaultLocale" type="boolean" defaultValue="false">
+  When <code>false</code>, the default locale lives directly at <code>basePath</code> (e.g. <code>/learn/</code>) while other locales live at <code>/learn/es/</code>. Set <code>true</code> to prefix all locales (e.g. <code>/learn/en/</code>).
+</ParamField>
