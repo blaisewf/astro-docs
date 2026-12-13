@@ -1,0 +1,187 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Semver bump to apply before releasing (or 'none' to release current package.json version)"
+        required: true
+        default: "patch"
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - none
+      dry_run:
+        description: "Run verification and pack only without publishing or creating a release"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Resolve release state
+        id: meta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PKG_NAME="$(node -p "require('./package.json').name")"
+          CUR_VERSION="$(node -p "require('./package.json').version")"
+          BUMP="${{ inputs.bump || 'none' }}"
+          EVENT="${{ github.event_name }}"
+          REF_TYPE="${{ github.ref_type }}"
+          REF_NAME="${{ github.ref_name }}"
+
+          echo "package_name=${PKG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "current_version=${CUR_VERSION}" >> "$GITHUB_OUTPUT"
+
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$BUMP" != "none" ]; then
+            echo "should_bump=true" >> "$GITHUB_OUTPUT"
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "npm_published=false" >> "$GITHUB_OUTPUT"
+            echo "gh_release_exists=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "should_bump=false" >> "$GITHUB_OUTPUT"
+
+          if [ "$REF_TYPE" = "tag" ]; then
+            if [ "$REF_NAME" != "v${CUR_VERSION}" ]; then
+              echo "::error::Tag ${REF_NAME} does not match package.json version v${CUR_VERSION}."
+              exit 1
+            fi
+          fi
+
+          NPM_PUBLISHED="false"
+          if npm view "${PKG_NAME}@${CUR_VERSION}" version >/dev/null 2>&1; then
+            NPM_PUBLISHED="true"
+          fi
+
+          GH_RELEASE_EXISTS="false"
+          if gh release view "v${CUR_VERSION}" >/dev/null 2>&1; then
+            GH_RELEASE_EXISTS="true"
+          fi
+
+          echo "npm_published=${NPM_PUBLISHED}" >> "$GITHUB_OUTPUT"
+          echo "gh_release_exists=${GH_RELEASE_EXISTS}" >> "$GITHUB_OUTPUT"
+
+          if [ "$NPM_PUBLISHED" = "true" ] && [ "$GH_RELEASE_EXISTS" = "true" ]; then
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            echo "Version ${CUR_VERSION} is already published on npm and released on GitHub. Skipping."
+          else
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify package and docs site
+        if: steps.meta.outputs.should_release == 'true'
+        run: |
+          npm pack --dry-run
+          npm --prefix site install
+          npm run check
+          npm run build
+
+      - name: Bump version and push release commit
+        id: bump
+        if: steps.meta.outputs.should_release == 'true' && steps.meta.outputs.should_bump == 'true' && inputs.dry_run != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npm version "${{ inputs.bump }}" --no-git-tag-version
+          NEW_VERSION="$(node -p "require('./package.json').version")"
+          git add package.json
+          git commit -m "chore(release): v${NEW_VERSION}"
+          git push origin HEAD:main
+          echo "version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Set final version
+        id: ver
+        if: steps.meta.outputs.should_release == 'true'
+        run: |
+          FINAL_VERSION="${{ steps.bump.outputs.version || steps.meta.outputs.current_version }}"
+          echo "version=${FINAL_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${FINAL_VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Pack release tarball
+        id: pack
+        if: steps.meta.outputs.should_release == 'true'
+        run: |
+          TARBALL="$(npm pack --silent | tail -n 1)"
+          echo "tarball=${TARBALL}" >> "$GITHUB_OUTPUT"
+          echo "Packed ${TARBALL}"
+
+      - name: Publish to npm
+        if: steps.meta.outputs.should_release == 'true' && steps.meta.outputs.npm_published != 'true' && inputs.dry_run != true
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          trap 'rm -f "$HOME/.npmrc"' EXIT
+          if [ -n "$NPM_TOKEN" ]; then
+            printf "//registry.npmjs.org/:_authToken=%s\n" "$NPM_TOKEN" > "$HOME/.npmrc"
+            chmod 600 "$HOME/.npmrc"
+          else
+            # npm >= 11.5.1 supports GitHub Actions OIDC Trusted Publishing without a static token
+            npm install -g npm@latest
+          fi
+          npm publish --provenance --access public
+
+      - name: Ensure git tag exists
+        if: steps.meta.outputs.should_release == 'true' && inputs.dry_run != true
+        run: |
+          TAG="${{ steps.ver.outputs.tag }}"
+          if ! git rev-parse "refs/tags/${TAG}" >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "${TAG}" -m "Release ${TAG}"
+            git push origin "${TAG}"
+          fi
+
+      - name: Create GitHub Release
+        if: steps.meta.outputs.should_release == 'true' && steps.meta.outputs.gh_release_exists != 'true' && inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.ver.outputs.tag }}"
+          VERSION="${{ steps.ver.outputs.version }}"
+          PKG_NAME="${{ steps.meta.outputs.package_name }}"
+          TARBALL="${{ steps.pack.outputs.tarball }}"
+          gh release create "${TAG}" "${TARBALL}" \
+            --title "${PKG_NAME}@${VERSION}" \
+            --generate-notes
+
+      - name: Write job summary
+        run: |
+          if [ "${{ steps.meta.outputs.should_release }}" != "true" ]; then
+            echo "Skipped release: \`${{ steps.meta.outputs.package_name }}@${{ steps.meta.outputs.current_version }}\` is already published on npm and released on GitHub." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ inputs.dry_run }}" = "true" ]; then
+            echo "Dry run passed for \`${{ steps.meta.outputs.package_name }}@${{ steps.ver.outputs.version }}\` (\`${{ steps.pack.outputs.tarball }}\`)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Released \`${{ steps.meta.outputs.package_name }}@${{ steps.ver.outputs.version }}\` (\`${{ steps.ver.outputs.tag }}\`)." >> "$GITHUB_STEP_SUMMARY"
+            echo "- npm: https://www.npmjs.com/package/${{ steps.meta.outputs.package_name }}/v/${{ steps.ver.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+            echo "- GitHub Release: https://github.com/${{ github.repository }}/releases/tag/${{ steps.ver.outputs.tag }}" >> "$GITHUB_STEP_SUMMARY"
+          fi
