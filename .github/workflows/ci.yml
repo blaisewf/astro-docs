@@ -15,9 +15,9 @@ jobs:
           node-version: 22
       - name: Check npm tarball
         run: npm pack --dry-run
-      - name: Install playground dependencies
-        run: npm --prefix playground install
-      - name: Typecheck playground
+      - name: Install site dependencies
+        run: npm --prefix site install
+      - name: Typecheck site
         run: npm run check
-      - name: Build playground
+      - name: Build site
         run: npm run build

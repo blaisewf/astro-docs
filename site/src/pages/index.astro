@@ -1,0 +1,472 @@
+---
+import "../styles/landing.css";
+
+const REPO_URL = "https://github.com/blaisewf/astro-docs";
+
+const features = [
+  {
+    num: "01",
+    title: "3-Column Sticky Architecture",
+    body: "Grouped left sidebar with scroll persistence, balanced 46rem reading column, and right-hand IntersectionObserver scroll-spy ToC.",
+  },
+  {
+    num: "02",
+    title: "Native <dialog> Drawer & Search",
+    body: "Zero third-party modal libraries. Instant Ctrl+K / ⌘K search and mobile drawer run on native browser <dialog> elements in 1.9 KB gzipped.",
+  },
+  {
+    num: "03",
+    title: "One-Line Static Search Index",
+    body: "Export createSearchEndpoint() from a single search.json.ts file — works completely offline on Vercel, Cloudflare Pages, Netlify, and GitHub Pages.",
+  },
+  {
+    num: "04",
+    title: "Zero Tailwind Requirement",
+    body: "Self-contained stylesheet driven by --ad-* CSS custom properties. Drop it into vanilla CSS, Tailwind v3, or Tailwind v4 projects with zero collisions.",
+  },
+  {
+    num: "05",
+    title: "Code Headers & Copy Buttons",
+    body: "Every Shiki-highlighted code block automatically gets a crisp language header bar and clipboard copy button that never overlaps code on phones.",
+  },
+  {
+    num: "06",
+    title: "MDX & Astro Components",
+    body: "Includes Callout, Card, CardGrid, Steps, and DocsNavigation ready to import from @blaisewf/astro-docs/components.",
+  },
+];
+
+const snippets = [
+  {
+    id: "content",
+    label: "1. content.config.ts",
+    code: `import { defineCollection, z } from "astro:content";
+import { glob } from "astro/loaders";
+
+export const collections = {
+  docs: defineCollection({
+    loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/docs" }),
+    schema: z.object({
+      title: z.string(),
+      description: z.string(),
+      section: z.string().optional(),
+      order: z.number().optional(),
+    }),
+  }),
+};`,
+  },
+  {
+    id: "config",
+    label: "2. docs.config.ts",
+    code: `import { createDocsConfig } from "@blaisewf/astro-docs";
+
+export const docsConfig = createDocsConfig({
+  siteName: "My Project",
+  badge: "Docs",
+  basePath: "/docs",
+  navigation: [
+    {
+      title: "Getting Started",
+      items: [
+        { label: "Introduction", href: "/docs/" },
+        { label: "Installation", href: "/docs/installation/" },
+      ],
+    },
+  ],
+});`,
+  },
+  {
+    id: "route",
+    label: "3. pages/docs/[...slug].astro",
+    code: `---
+import { getCollection, render } from "astro:content";
+import DocsLayout from "@blaisewf/astro-docs/layout";
+import { docsConfig } from "../../docs.config";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("docs");
+  return entries
+    .filter((entry) => entry.id !== "index")
+    .map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<DocsLayout config={docsConfig} entry={entry} headings={headings}>
+  <Content />
+</DocsLayout>`,
+  },
+  {
+    id: "search",
+    label: "4. pages/docs/search.json.ts",
+    code: `import { getCollection } from "astro:content";
+import { createSearchEndpoint } from "@blaisewf/astro-docs/search";
+
+export const GET = createSearchEndpoint(() => getCollection("docs"), {
+  basePath: "/docs",
+});`,
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@blaisewf/astro-docs — Zero-Bloat Dark Docs Engine for Astro 5+</title>
+    <meta
+      name="description"
+      content="Drop-in dark-first documentation engine for Astro 5+ with 3-column layout, native dialog search, mobile drawer, scroll-spy ToC, and copyable code blocks."
+    />
+    <meta name="theme-color" content="#08080a" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="rail topbar-inner">
+        <a href="/" class="brand">
+          <img src="/logo.svg" alt="" width="24" height="24" />
+          <span>astro-docs</span>
+          <span class="brand-pkg">@blaisewf/astro-docs</span>
+        </a>
+
+        <nav class="nav" aria-label="Primary">
+          <a href="#features">Features</a>
+          <a href="#quickstart">Quick Start</a>
+          <a href="/docs/">Docs</a>
+          <a href={REPO_URL} target="_blank" rel="noreferrer">GitHub ↗</a>
+        </nav>
+
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <a href="/docs/" class="btn-primary btn-sm">Read Docs →</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero-wrap">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="rail">
+          <div class="hero-grid">
+            <div>
+              <h1 class="hero-title">
+                Documentation without the framework weight.
+              </h1>
+            </div>
+
+            <div>
+              <p class="hero-copy">
+                A drop-in, dark-first documentation engine for Astro 5+ built directly on Content Collections and native browser primitives. Under 2 KB gzipped JS, zero external search services, and zero Tailwind dependencies.
+              </p>
+
+              <div class="hero-actions">
+                <a href="/docs/" class="btn-primary">Read the Docs →</a>
+                <a href={REPO_URL} target="_blank" rel="noreferrer" class="btn-secondary">View on GitHub ↗</a>
+              </div>
+
+              <div class="install-pill">
+                <code>npm install @blaisewf/astro-docs</code>
+                <button type="button" id="copy-install-btn" class="install-copy">Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <dl class="spec-strip">
+            <div class="spec-cell">
+              <dt>15.1 KB</dt>
+              <dd>Packed npm tarball</dd>
+            </div>
+            <div class="spec-cell">
+              <dt>1.92 KB</dt>
+              <dd>Gzipped client runtime</dd>
+            </div>
+            <div class="spec-cell">
+              <dt>0</dt>
+              <dd>Runtime dependencies</dd>
+            </div>
+            <div class="spec-cell">
+              <dt>Astro 5+</dt>
+              <dd>Content Collections native</dd>
+            </div>
+          </dl>
+
+          <!-- Interactive Live Engine Preview -->
+          <div class="stage">
+            <div class="stage-bar">
+              <div class="stage-tabs" role="tablist" aria-label="Preview mode">
+                <button type="button" role="tab" class="stage-tab" data-preview-tab="desktop" aria-selected="true">
+                  3-Column Shell
+                </button>
+                <button type="button" role="tab" class="stage-tab" data-preview-tab="search" aria-selected="false">
+                  Ctrl K Search
+                </button>
+                <button type="button" role="tab" class="stage-tab" data-preview-tab="mobile" aria-selected="false">
+                  Mobile Drawer
+                </button>
+              </div>
+
+              <div class="theme-swatches" aria-label="Preview accent token">
+                {[
+                  ["Mono", "#ffffff", "#fbbf24"],
+                  ["Emerald", "#34d399", "#34d399"],
+                  ["Amber", "#fbbf24", "#fbbf24"],
+                  ["Ice", "#38bdf8", "#38bdf8"],
+                ].map(([label, accent, callout], i) => (
+                  <button
+                    type="button"
+                    class="swatch"
+                    data-accent={accent}
+                    data-callout={callout}
+                    aria-pressed={i === 0 ? "true" : "false"}
+                  >
+                    <span class="swatch-dot" style={`background:${accent};`}></span>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div class="stage-body" id="stage-body">
+              <!-- Mode 1: Desktop 3-Column -->
+              <div data-preview-panel="desktop" class="mock-3col">
+                <div class="mock-pane">
+                  <div class="mock-kicker">Getting Started</div>
+                  <div class="mock-nav-item active">Introduction</div>
+                  <div class="mock-nav-item">Installation</div>
+                  <div class="mock-kicker" style="margin-top:0.85rem;">Customization</div>
+                  <div class="mock-nav-item">DocsConfig</div>
+                  <div class="mock-nav-item">Theming Tokens</div>
+                  <div class="mock-nav-item">Offline Search</div>
+                </div>
+
+                <div class="mock-pane">
+                  <div class="mock-kicker">Getting Started</div>
+                  <div style="margin-top:0.25rem;font-size:1.15rem;font-weight:600;letter-spacing:-0.025em;">
+                    Drop-in Astro 5 Documentation
+                  </div>
+                  <p style="margin:0.4rem 0 0;font-size:0.78rem;color:#9b9ba6;line-height:1.55;">
+                    Configure one typed object and get sidebar persistence, scroll-spy ToC, copyable code headers, and instant offline search automatically.
+                  </p>
+                  <div class="mock-code">
+                    <div class="mock-code-bar"><span>ts</span><span>Copy</span></div>
+                    <pre><code>export const GET = createSearchEndpoint(
+  () =&gt; getCollection("docs"),
+  &#123; basePath: "/docs" &#125;
+);</code></pre>
+                  </div>
+                  <div class="mock-callout">
+                    Works in any Astro 5 site — zero Starlight config lock-in and zero Tailwind requirement.
+                  </div>
+                </div>
+
+                <div class="mock-pane">
+                  <div class="mock-kicker">On this page</div>
+                  <div class="mock-nav-item active" style="margin-top:0.45rem;">Quick Install</div>
+                  <div class="mock-nav-item">Theme Tokens</div>
+                  <div class="mock-nav-item">Static Search</div>
+                  <div class="mock-nav-item">Deployment</div>
+                </div>
+              </div>
+
+              <!-- Mode 2: Ctrl+K Search -->
+              <div data-preview-panel="search" class="hidden" style="max-width:34rem;margin-inline:auto;">
+                <div class="mock-pane" style="background:#101015;border-color:#2c2c38;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1b1b21;padding-bottom:0.55rem;">
+                    <span class="mock-kicker">Search documentation (native &lt;dialog&gt;)</span>
+                    <span class="mono" style="font-size:0.65rem;color:#71717a;">Esc</span>
+                  </div>
+                  <div style="margin-top:0.65rem;border-radius:6px;border:1px solid #2c2c38;background:#08080a;padding:0.5rem 0.65rem;font-size:0.8rem;color:#fafafa;">
+                    theme tokens
+                  </div>
+                  <div style="margin-top:0.6rem;display:grid;gap:0.35rem;">
+                    <div style="border-radius:6px;background:#191922;padding:0.55rem 0.65rem;">
+                      <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:600;">
+                        <span>Theming &amp; CSS Tokens</span>
+                        <span class="mono" style="font-size:0.62rem;color:#71717a;">Customization</span>
+                      </div>
+                      <div style="margin-top:0.15rem;font-size:0.72rem;color:#9b9ba6;">Override --ad-bg, --ad-accent, --ad-radius, and fonts via DocsConfig.</div>
+                    </div>
+                    <div style="border-radius:6px;padding:0.55rem 0.65rem;">
+                      <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:500;">
+                        <span>Configuration (DocsConfig)</span>
+                        <span class="mono" style="font-size:0.62rem;color:#71717a;">Customization</span>
+                      </div>
+                      <div style="margin-top:0.15rem;font-size:0.72rem;color:#9b9ba6;">Complete reference for navigation groups, header links, and footer options.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mode 3: Mobile Drawer -->
+              <div data-preview-panel="mobile" class="hidden" style="max-width:21rem;margin-inline:auto;">
+                <div class="mock-pane" style="background:#0a0a0e;border-color:#2c2c38;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1b1b21;padding-bottom:0.55rem;">
+                    <span style="font-size:0.78rem;font-weight:600;">astro-docs</span>
+                    <span class="mono" style="font-size:0.68rem;color:#9b9ba6;">Browse docs · On this page ▾</span>
+                  </div>
+                  <div style="margin-top:0.65rem;">
+                    <div class="mock-kicker">Mobile Drawer (&lt;dialog&gt;)</div>
+                    <div class="mock-nav-item active">Introduction</div>
+                    <div class="mock-nav-item">Installation &amp; Quick Start</div>
+                    <div class="mock-nav-item">Configuration (DocsConfig)</div>
+                    <div class="mock-nav-item">Theming &amp; CSS Tokens</div>
+                    <div class="mock-nav-item">Components</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section">
+        <div class="rail section-pad">
+          <div class="section-kicker">01 / DESIGNED FOR REAL DOCS</div>
+          <h2 class="section-title">Everything a technical docs site needs. Nothing it doesn't.</h2>
+
+          <div class="ruled-grid">
+            {features.map((f) => (
+              <article class="ruled-cell">
+                <div class="mono" style="font-size:0.68rem;color:#71717a;">SPEC {f.num}</div>
+                <h3>{f.title}</h3>
+                <p>{f.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="quickstart" class="section">
+        <div class="rail section-pad">
+          <div class="section-kicker">02 / FIVE-MINUTE INTEGRATION</div>
+          <h2 class="section-title">Four small files. Zero build plugins.</h2>
+
+          <div class="qs-tabs" role="tablist" aria-label="Integration files">
+            {snippets.map((s, idx) => (
+              <button
+                type="button"
+                role="tab"
+                class="qs-tab"
+                data-qs-tab={s.id}
+                aria-selected={idx === 0 ? "true" : "false"}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+
+          {snippets.map((s, idx) => (
+            <div data-qs-panel={s.id} class={`qs-panel${idx === 0 ? "" : " hidden"}`}>
+              <div class="mock-code-bar" style="padding:0.45rem 0.85rem;">
+                <span>{s.label}</span>
+                <button type="button" class="install-copy" data-copy-snippet={s.id}>Copy</button>
+              </div>
+              <pre><code id={`snippet-${s.id}`}>{s.code}</code></pre>
+            </div>
+          ))}
+
+          <div style="margin-top:1.75rem;">
+            <a href="/docs/installation/" class="btn-primary">Open Full Installation Guide →</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="rail section-pad" style="padding-bottom:2rem;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem;border:1px solid #202028;border-radius:8px;background:#0e0e12;padding:1.5rem;">
+          <div style="max-width:34rem;">
+            <div class="mono" style="font-size:0.7rem;color:#34d399;">MIT Licensed · Astro 5+ · Dogfooded on this site</div>
+            <h2 style="margin:0.35rem 0 0;font-size:1.35rem;font-weight:600;letter-spacing:-0.025em;">
+              See @blaisewf/astro-docs running live right now.
+            </h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+            <a href="/docs/" class="btn-primary">Browse Documentation →</a>
+            <a href={REPO_URL} target="_blank" rel="noreferrer" class="btn-secondary">GitHub Repository ↗</a>
+          </div>
+        </div>
+
+        <div aria-hidden="true" class="footer-wordmark">ASTRO DOCS</div>
+
+        <div class="footer-bottom">
+          <span>@blaisewf/astro-docs — Zero-bloat dark documentation engine for Astro 5+.</span>
+          <span class="mono">ASTRO 5 · CONTENT COLLECTIONS · MIT</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Copy install command
+      const copyBtn = document.getElementById("copy-install-btn");
+      copyBtn?.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText("npm install @blaisewf/astro-docs");
+          copyBtn.textContent = "Copied";
+          window.setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
+        } catch {}
+      });
+
+      // Preview mode switcher
+      document.querySelectorAll<HTMLButtonElement>("[data-preview-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.previewTab;
+          document.querySelectorAll<HTMLButtonElement>("[data-preview-tab]").forEach((b) => {
+            b.setAttribute("aria-selected", String(b === btn));
+          });
+          document.querySelectorAll<HTMLElement>("[data-preview-panel]").forEach((panel) => {
+            panel.classList.toggle("hidden", panel.dataset.previewPanel !== target);
+          });
+        });
+      });
+
+      // Live accent token switcher
+      const stageBody = document.getElementById("stage-body");
+      document.querySelectorAll<HTMLButtonElement>(".swatch").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll<HTMLButtonElement>(".swatch").forEach((b) => {
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+          if (stageBody && btn.dataset.accent && btn.dataset.callout) {
+            stageBody.style.setProperty("--demo-accent", btn.dataset.accent);
+            stageBody.style.setProperty("--demo-callout", btn.dataset.callout);
+          }
+        });
+      });
+
+      // Quickstart tabs & copy buttons
+      document.querySelectorAll<HTMLButtonElement>("[data-qs-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.qsTab;
+          document.querySelectorAll<HTMLButtonElement>("[data-qs-tab]").forEach((b) => {
+            b.setAttribute("aria-selected", String(b === btn));
+          });
+          document.querySelectorAll<HTMLElement>("[data-qs-panel]").forEach((panel) => {
+            panel.classList.toggle("hidden", panel.dataset.qsPanel !== target);
+          });
+        });
+      });
+
+      document.querySelectorAll<HTMLButtonElement>("[data-copy-snippet]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.copySnippet;
+          const text = document.getElementById(`snippet-${id}`)?.textContent ?? "";
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = "Copied";
+            window.setTimeout(() => (btn.textContent = "Copy"), 1500);
+          } catch {}
+        });
+      });
+    </script>
+  </body>
+</html>

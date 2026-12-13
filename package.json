@@ -47,9 +47,9 @@
     "access": "public"
   },
   "scripts": {
-    "dev": "npm --prefix playground run dev",
-    "check": "npm --prefix playground run check",
-    "build": "npm --prefix playground run build",
+    "dev": "npm --prefix site run dev",
+    "check": "npm --prefix site run check",
+    "build": "npm --prefix site run build",
     "pack:check": "npm pack --dry-run"
   }
 }

@@ -128,8 +128,11 @@ import { Callout, Card, CardGrid, Steps } from "@blaisewf/astro-docs/components"
 
 ## Development & Publishing
 
+The repository includes a full Vercel-ready landing page + self-hosted documentation site under [`site/`](site/):
+
 ```sh
-npm --prefix playground install
+npm --prefix site install
+npm run dev
 npm run check
 npm run build
 npm run pack:check
