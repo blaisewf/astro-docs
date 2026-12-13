@@ -19,6 +19,7 @@ export interface BrowserModelSelection {
   accelLabel: string;
   maxContextChars: number;
   maxOutputTokens: number;
+  contextWindow: number;
 }
 
 interface BuiltInSession {
@@ -114,6 +115,7 @@ export function selectBrowserModel(
       accelLabel: isMlc && hw.hasWebGpu ? "WebGPU" : "WASM",
       maxContextChars: 3000,
       maxOutputTokens: 512,
+      contextWindow: hw.isMobile ? 2048 : 4096,
     };
   }
 
@@ -128,6 +130,7 @@ export function selectBrowserModel(
       accelLabel: "On-Device Native",
       maxContextChars: 3600,
       maxOutputTokens: 512,
+      contextWindow: 4096,
     };
   }
 
@@ -154,8 +157,9 @@ export function selectBrowserModel(
         label: "Qwen3 1.7B",
         sizeLabel: hw.hasShaderF16 ? "~1.0 GB" : "~1.2 GB",
         accelLabel: "WebGPU",
-        maxContextChars: 4400,
-        maxOutputTokens: 640,
+        maxContextChars: hw.isMobile ? 2400 : 4400,
+        maxOutputTokens: 512,
+        contextWindow: hw.isMobile ? 2048 : 4096,
       };
     }
     if (resolvedTier === "balanced") {
@@ -166,8 +170,9 @@ export function selectBrowserModel(
         label: "Qwen3 0.6B",
         sizeLabel: hw.hasShaderF16 ? "~420 MB" : "~510 MB",
         accelLabel: "WebGPU",
-        maxContextChars: 2800,
-        maxOutputTokens: 512,
+        maxContextChars: hw.isMobile ? 1900 : 2800,
+        maxOutputTokens: hw.isMobile ? 384 : 512,
+        contextWindow: hw.isMobile ? 2048 : 4096,
       };
     }
     return {
@@ -177,8 +182,9 @@ export function selectBrowserModel(
       label: "SmolLM2 360M",
       sizeLabel: hw.hasShaderF16 ? "~220 MB" : "~280 MB",
       accelLabel: "WebGPU",
-      maxContextChars: 1700,
-      maxOutputTokens: 384,
+      maxContextChars: 1500,
+      maxOutputTokens: 320,
+      contextWindow: 2048,
     };
   }
 
@@ -191,8 +197,9 @@ export function selectBrowserModel(
       label: "Qwen3 0.6B (CPU)",
       sizeLabel: "~400 MB",
       accelLabel: "WASM CPU",
-      maxContextChars: 2400,
+      maxContextChars: 2200,
       maxOutputTokens: 384,
+      contextWindow: 2048,
     };
   }
   return {
@@ -202,8 +209,9 @@ export function selectBrowserModel(
     label: "SmolLM2 135M",
     sizeLabel: "~95 MB",
     accelLabel: "WASM CPU",
-    maxContextChars: 1500,
+    maxContextChars: 1400,
     maxOutputTokens: 280,
+    contextWindow: 2048,
   };
 }
 
@@ -255,13 +263,24 @@ export async function loadBrowserAiEngine(
   if (selection.engine === "webllm") {
     onProgress(3, "Loading WebGPU WebLLM runtime…");
     const webllm = await import(/* @vite-ignore */ WEBLLM_CDN);
-    const engine = await webllm.CreateMLCEngine(selection.modelId, {
-      initProgressCallback: (report: { progress?: number; text?: string }) => {
-        const pct = Math.max(5, Math.min(100, Math.round((report.progress ?? 0) * 100)));
-        onProgress(pct, report.text || `Loading ${selection.label}…`);
-      },
-    });
 
+    // Cap KV cache via 3rd arg (chatOpts) so models like Qwen3 (default 40K ctx)
+    // fit comfortably inside iOS Safari & laptop WebGPU VRAM without disposal crashes.
+    const createEngine = () =>
+      webllm.CreateMLCEngine(
+        selection.modelId,
+        {
+          initProgressCallback: (report: { progress?: number; text?: string }) => {
+            const pct = Math.max(5, Math.min(100, Math.round((report.progress ?? 0) * 100)));
+            onProgress(pct, report.text || `Loading ${selection.label}…`);
+          },
+        },
+        {
+          context_window_size: selection.contextWindow,
+        },
+      );
+
+    let engine = await createEngine();
     const isQwen3 = /^Qwen3/i.test(selection.modelId);
 
     const runChat = async (
@@ -270,11 +289,7 @@ export async function loadBrowserAiEngine(
       signal: AbortSignal,
       onDelta: (chunk: string) => void,
     ) => {
-      const prepared = msgs.slice(-4).map((m, idx, arr) =>
-        isQwen3 && m.role === "user" && idx === arr.length - 1
-          ? { ...m, content: `${m.content}\n/no_think` }
-          : m,
-      );
+      const prepared = msgs.slice(-4);
       const completion = await engine.chat.completions.create({
         stream: true,
         temperature: 0.35,
@@ -282,6 +297,7 @@ export async function loadBrowserAiEngine(
         frequency_penalty: 0.55,
         presence_penalty: 0.25,
         max_tokens: selection.maxOutputTokens,
+        ...(isQwen3 ? { extra_body: { enable_thinking: false } } : {}),
         messages: [{ role: "system", content: sys }, ...prepared],
       });
       let inThink = false;
@@ -327,9 +343,19 @@ export async function loadBrowserAiEngine(
           await runChat(capped, messages, signal, onDelta);
         } catch (err) {
           if (signal.aborted) return;
-          // Retry once with an ultra-compact context budget (handles small 2K mobile WebGPU context windows)
-          await engine.resetChat?.();
-          await runChat(capped.slice(0, 700), messages.slice(-1), signal, onDelta);
+          // If Safari/WebGPU disposed the TVM object or hit KV memory pressure, reload cleanly from cache
+          const msg =
+            err instanceof Error
+              ? err.message
+              : typeof err === "object" && err && "message" in err
+                ? String((err as { message: unknown }).message)
+                : String(err);
+          if (/disposed|device|lost|oom|memory/i.test(msg)) {
+            engine = await createEngine();
+          } else {
+            await engine.resetChat?.();
+          }
+          await runChat(capped.slice(0, 750), messages.slice(-1), signal, onDelta);
         }
       },
       dispose: () => {

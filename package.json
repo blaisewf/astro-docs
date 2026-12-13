@@ -1,6 +1,6 @@
 {
   "name": "@blaisewf/astro-docs",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "description": "Zero-bloat, dark-first documentation engine for Astro 5+ with one-command CLI scaffolder, multi-language i18n, host-managed or in-browser WebGPU/WASM AI assistant, 26+ MDX components, LaTeX math, JSON/Pagefind search, and llms.txt export.",
   "type": "module",
   "bin": {
