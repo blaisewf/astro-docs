@@ -1,0 +1,10 @@
+---
+interface Props {
+  label?: string;
+}
+const { label = "File and folder paths" } = Astro.props;
+---
+
+<div class="ad-path-list" role="group" aria-label={label}>
+  <slot />
+</div>

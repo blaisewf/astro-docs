@@ -1,19 +1,28 @@
 ---
 interface Props {
-  variant?: "info" | "tip" | "warning" | "danger";
+  variant?: "info" | "note" | "tip" | "caution" | "warning" | "danger";
+  /** Alias for `variant` (compatible with Starlight / Aside syntax). */
+  type?: "info" | "note" | "tip" | "caution" | "warning" | "danger";
   title?: string;
 }
 
-const { variant = "info", title } = Astro.props;
-const defaultTitles = {
+const raw = Astro.props.type ?? Astro.props.variant ?? "info";
+const normalized: "info" | "tip" | "warning" | "danger" =
+  raw === "note" ? "info" : raw === "caution" ? "warning" : raw;
+
+const defaultTitles: Record<typeof raw, string> = {
   info: "Note",
+  note: "Note",
   tip: "Tip",
+  caution: "Caution",
   warning: "Warning",
-  danger: "Caution",
+  danger: "Danger",
 };
+
+const heading = Astro.props.title ?? defaultTitles[raw];
 ---
 
-<aside class="ad-callout" data-variant={variant}>
-  <div class="ad-callout-title">{title ?? defaultTitles[variant]}</div>
-  <div><slot /></div>
+<aside class="ad-callout" data-variant={normalized} aria-label={heading}>
+  <div class="ad-callout-title">{heading}</div>
+  <div class="ad-callout-body"><slot /></div>
 </aside>

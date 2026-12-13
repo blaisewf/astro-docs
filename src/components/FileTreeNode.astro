@@ -1,0 +1,62 @@
+---
+import type { FileTreeEntry } from "../lib/types";
+
+interface Props {
+  entry: FileTreeEntry;
+}
+
+const { entry } = Astro.props;
+const isFolder = entry.children !== undefined;
+const name = isFolder ? `${entry.name.replace(/\/+$/, "")}/` : entry.name;
+const isAudio = /\.(wav|flac|mp3|ogg|m4a|aiff|opus|webm)$/i.test(entry.name);
+---
+
+<li class:list={{ "ad-file-tree-highlighted": entry.highlighted }}>
+  {entry.children?.length ? (
+    <details open={entry.open !== false}>
+      <summary class="ad-file-tree-row">
+        <svg class="ad-ft-icon ad-ft-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+        <svg class="ad-ft-icon ad-ft-folder-closed" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+        </svg>
+        <svg class="ad-ft-icon ad-ft-folder-open" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+        </svg>
+        <span class="ad-file-tree-name">{name}</span>
+        {entry.description && (
+          <span class="ad-file-tree-desc">{entry.description}</span>
+        )}
+      </summary>
+      <ul class="ad-file-tree-children">
+        {entry.children.map((child) => (
+          <Astro.self entry={child} />
+        ))}
+      </ul>
+    </details>
+  ) : (
+    <div class="ad-file-tree-row ad-file-tree-leaf">
+      {isFolder ? (
+        <svg class="ad-ft-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+        </svg>
+      ) : isAudio ? (
+        <svg class="ad-ft-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M17.5 22h.5a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3" />
+          <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+          <path d="M2 19a2 2 0 1 1 4 0v1a2 2 0 1 1-4 0v-4a6 6 0 0 1 12 0v4a2 2 0 1 1-4 0v-1a2 2 0 1 1 4 0" />
+        </svg>
+      ) : (
+        <svg class="ad-ft-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+          <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+        </svg>
+      )}
+      <span class="ad-file-tree-name">{name}</span>
+      {entry.description && (
+        <span class="ad-file-tree-desc">{entry.description}</span>
+      )}
+    </div>
+  )}
+</li>

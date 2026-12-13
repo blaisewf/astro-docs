@@ -1,0 +1,15 @@
+---
+import Callout from "./Callout.astro";
+
+interface Props {
+  type?: "note" | "info" | "tip" | "caution" | "warning" | "danger";
+  variant?: "note" | "info" | "tip" | "caution" | "warning" | "danger";
+  title?: string;
+}
+
+const { type = "note", variant, title } = Astro.props;
+---
+
+<Callout type={type} variant={variant} title={title}>
+  <slot />
+</Callout>

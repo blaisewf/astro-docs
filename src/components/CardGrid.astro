@@ -1,3 +1,10 @@
-<div class="ad-card-grid">
+---
+interface Props {
+  cols?: 2 | 3;
+}
+const { cols = 2 } = Astro.props;
+---
+
+<div class="ad-card-grid" data-cols={cols}>
   <slot />
 </div>

@@ -1,7 +1,7 @@
 {
   "name": "@blaisewf/astro-docs",
-  "version": "0.1.0",
-  "description": "Zero-bloat, dark-first custom documentation engine for Astro 5+ with 3-column layout, native <dialog> mobile drawer, instant Ctrl+K search, scroll-spy ToC, and copyable code blocks.",
+  "version": "0.2.0",
+  "description": "Zero-bloat, dark-first documentation engine for Astro 5+ with 3-column layout, native <dialog> drawer, JSON or Pagefind search, 14+ MDX components, SEO JSON-LD, and llms.txt export.",
   "type": "module",
   "license": "MIT",
   "author": "blaisewf",
@@ -9,7 +9,7 @@
     "type": "git",
     "url": "git+https://github.com/blaisewf/astro-docs.git"
   },
-  "homepage": "https://github.com/blaisewf/astro-docs#readme",
+  "homepage": "https://docs.pascalaznar.tech",
   "bugs": {
     "url": "https://github.com/blaisewf/astro-docs/issues"
   },
@@ -18,9 +18,11 @@
     "astro-docs",
     "documentation",
     "docs",
+    "mdx",
     "content-collections",
     "dark-mode",
-    "minimal",
+    "pagefind",
+    "llms-txt",
     "search"
   ],
   "exports": {
@@ -28,11 +30,31 @@
     "./layout": "./src/layouts/DocsLayout.astro",
     "./navigation": "./src/components/DocsNavigation.astro",
     "./components": "./src/components/index.ts",
+    "./components/Accordion.astro": "./src/components/Accordion.astro",
+    "./components/AccordionGroup.astro": "./src/components/AccordionGroup.astro",
+    "./components/Aside.astro": "./src/components/Aside.astro",
     "./components/Callout.astro": "./src/components/Callout.astro",
     "./components/Card.astro": "./src/components/Card.astro",
     "./components/CardGrid.astro": "./src/components/CardGrid.astro",
+    "./components/Checklist.astro": "./src/components/Checklist.astro",
+    "./components/Command.astro": "./src/components/Command.astro",
+    "./components/Comparison.astro": "./src/components/Comparison.astro",
+    "./components/FileTree.astro": "./src/components/FileTree.astro",
+    "./components/Path.astro": "./src/components/Path.astro",
+    "./components/PathList.astro": "./src/components/PathList.astro",
     "./components/Steps.astro": "./src/components/Steps.astro",
+    "./components/SvgDiagram.astro": "./src/components/SvgDiagram.astro",
+    "./components/TabItem.astro": "./src/components/TabItem.astro",
+    "./components/Tabs.astro": "./src/components/Tabs.astro",
+    "./components/Workflow.astro": "./src/components/Workflow.astro",
     "./search": "./src/lib/search.ts",
+    "./endpoints": "./src/lib/endpoints.ts",
+    "./code-theme": "./src/lib/code-theme.ts",
+    "./rehype-image-paragraphs": "./src/lib/rehype-image-paragraphs.ts",
+    "./readable-docs": {
+      "types": "./src/lib/readable-docs.d.ts",
+      "default": "./src/lib/readable-docs.mjs"
+    },
     "./styles.css": "./src/styles/docs.css"
   },
   "files": [
@@ -41,7 +63,25 @@
     "LICENSE"
   ],
   "peerDependencies": {
-    "astro": "^5.0.0"
+    "astro": "^5.0.0",
+    "hast-util-from-html": "^2.0.0",
+    "hast-util-to-mdast": "^10.0.0",
+    "mdast-util-gfm-table": "^2.0.0",
+    "mdast-util-to-markdown": "^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "hast-util-from-html": {
+      "optional": true
+    },
+    "hast-util-to-mdast": {
+      "optional": true
+    },
+    "mdast-util-gfm-table": {
+      "optional": true
+    },
+    "mdast-util-to-markdown": {
+      "optional": true
+    }
   },
   "publishConfig": {
     "access": "public"

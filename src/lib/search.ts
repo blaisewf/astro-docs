@@ -4,15 +4,22 @@ import { docHrefFromId } from "./types";
 export interface SearchIndexOptions {
   basePath?: string;
   maxBodyChars?: number;
+  excludeIds?: string[];
 }
 
 export function buildSearchIndex(
   entries: DocEntryLike[],
   options: SearchIndexOptions = {},
 ): DocsSearchEntry[] {
-  const { basePath = "/docs", maxBodyChars = 1600 } = options;
+  const {
+    basePath = "/docs",
+    maxBodyChars = 1600,
+    excludeIds = ["404"],
+  } = options;
+  const excluded = new Set(excludeIds);
 
   return [...entries]
+    .filter((entry) => !excluded.has(entry.id) && !entry.data.noindex)
     .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999))
     .map((entry) => {
       const raw = entry.body ?? "";
@@ -21,6 +28,8 @@ export function buildSearchIndex(
       );
       const body = raw
         .replace(/```[\s\S]*?```/g, " ")
+        .replace(/^import\s+.*$/gm, " ")
+        .replace(/<[^>]+>/g, " ")
         .replace(/[#>*`|_\-\[\]()]/g, " ")
         .replace(/\s+/g, " ")
         .trim()

@@ -1,0 +1,17 @@
+---
+interface Props {
+  title: string;
+  open?: boolean;
+}
+const { title, open = false } = Astro.props;
+---
+
+<details class="ad-accordion" open={open}>
+  <summary>
+    <span>{title}</span>
+    <svg class="ad-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </summary>
+  <div class="ad-accordion-content"><slot /></div>
+</details>

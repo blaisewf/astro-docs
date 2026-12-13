@@ -1,0 +1,32 @@
+---
+interface Props {
+  value: string;
+  description?: string;
+  kind?: "folder" | "file";
+}
+
+const { value, description, kind = "folder" } = Astro.props;
+---
+
+<docs-path class="ad-path" data-path={value}>
+  <div class="ad-path-content">
+    <span class="ad-path-icon" aria-hidden="true">
+      {kind === "folder" ? (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+        </svg>
+      ) : (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+          <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+        </svg>
+      )}
+    </span>
+    <div class="ad-path-text">
+      <code class="ad-path-value">{value}</code>
+      {description && (
+        <p class="ad-path-description docs-path-description">{description}</p>
+      )}
+    </div>
+  </div>
+</docs-path>

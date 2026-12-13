@@ -1,0 +1,94 @@
+---
+import FileTreeNode from "./FileTreeNode.astro";
+import type { FileTreeEntry } from "../lib/types";
+
+interface Props {
+  title?: string;
+  items: FileTreeEntry[];
+}
+
+const { title = "File structure", items } = Astro.props;
+
+function formatEntries(entries: FileTreeEntry[], depth = 0): string {
+  return entries
+    .map((entry) => {
+      const name =
+        entry.children !== undefined
+          ? `${entry.name.replace(/\/+$/, "")}/`
+          : entry.name;
+      const line = `${"  ".repeat(depth)}${name}`;
+      return entry.children?.length
+        ? `${line}\n${formatEntries(entry.children, depth + 1)}`
+        : line;
+    })
+    .join("\n");
+}
+---
+
+<docs-file-tree class="ad-file-tree-root" data-tree-text={formatEntries(items)}>
+  <figure class="ad-file-tree" aria-label={title}>
+    <figcaption class="ad-file-tree-heading">
+      <span class="ad-inline-label">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z" />
+          <path d="M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z" />
+          <path d="M3 5a2 2 0 0 0 2 2h3" />
+          <path d="M3 3v13a2 2 0 0 0 2 2h3" />
+        </svg>
+        <span>{title}</span>
+      </span>
+      <button
+        type="button"
+        class="ad-copy-btn ad-file-tree-copy"
+        aria-label="Copy file structure"
+        hidden
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+        </svg>
+        <span data-copy-label>Copy</span>
+      </button>
+    </figcaption>
+    <div class="ad-file-tree-body">
+      <ul class="ad-file-tree-list" aria-label={title}>
+        {items.map((entry) => <FileTreeNode entry={entry} />)}
+      </ul>
+    </div>
+  </figure>
+  <span class="ad-sr-only" role="status"></span>
+</docs-file-tree>
+
+<script>
+  class DocsFileTree extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = "true";
+      const button = this.querySelector<HTMLButtonElement>(".ad-file-tree-copy");
+      const label = this.querySelector<HTMLElement>("[data-copy-label]");
+      const status = this.querySelector<HTMLElement>("[role='status']");
+      if (!button || !label || !status) return;
+
+      button.hidden = false;
+      let reset: ReturnType<typeof setTimeout> | undefined;
+      button.addEventListener("click", async () => {
+        clearTimeout(reset);
+        try {
+          await navigator.clipboard.writeText(this.dataset.treeText ?? "");
+          label.textContent = "Copied";
+          status.textContent = "File structure copied.";
+        } catch {
+          label.textContent = "Copy";
+          status.textContent =
+            "Copy is unavailable. You can select and copy the file names.";
+        }
+        reset = setTimeout(() => {
+          label.textContent = "Copy";
+        }, 2000);
+      });
+    }
+  }
+  if (!customElements.get("docs-file-tree")) {
+    customElements.define("docs-file-tree", DocsFileTree);
+  }
+</script>

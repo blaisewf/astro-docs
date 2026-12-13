@@ -5,7 +5,8 @@ import DocsNavigation from "../components/DocsNavigation.astro";
 import type { DocEntryLike, DocsConfig } from "../lib/types";
 import {
   docHrefFromId,
-  flattenNavigation,
+  flattenInternalNavigation,
+  isExternalHref,
   normalizeBasePath,
   normalizePath,
 } from "../lib/types";
@@ -14,13 +15,15 @@ interface Props {
   config: DocsConfig;
   entry: DocEntryLike;
   headings: MarkdownHeading[];
+  /** Override noindex behavior (defaults to `entry.data.noindex || entry.id === "404"`). */
+  noindex?: boolean;
 }
 
 const { config, entry, headings } = Astro.props;
 const basePath = normalizeBasePath(config.basePath ?? "/docs");
 const docsHome = basePath ? `${basePath}/` : "/";
 const currentPath = docHrefFromId(entry.id, basePath);
-const pages = flattenNavigation(config.navigation);
+const pages = flattenInternalNavigation(config.navigation);
 const currentIndex = pages.findIndex(
   (page) => normalizePath(page.href) === normalizePath(currentPath),
 );
@@ -28,15 +31,149 @@ const previous = currentIndex > 0 ? pages[currentIndex - 1] : undefined;
 const next = currentIndex >= 0 ? pages[currentIndex + 1] : undefined;
 const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 
-const searchEndpoint =
-  config.searchEndpoint ?? (basePath ? `${basePath}/search.json` : "/search.json");
-const badge = config.badge ?? "Docs";
+// Resolve section label from frontmatter or matching navigation group
+const activeGroup = config.navigation.find((group) =>
+  group.items.some(
+    (item) =>
+      !(item.external ?? isExternalHref(item.href)) &&
+      normalizePath(item.href) === normalizePath(currentPath),
+  ),
+);
+const sectionLabel = entry.data.section ?? activeGroup?.title;
+const isDocsHome = normalizePath(currentPath) === normalizePath(docsHome);
+
+const isNoindex = Boolean(
+  Astro.props.noindex ?? entry.data.noindex ?? entry.id === "404",
+);
+const badge = config.badge === undefined ? "Docs" : config.badge;
+const siteLabel = badge ? `${config.siteName} ${badge}` : config.siteName;
+const fullTitle = `${entry.data.title} · ${siteLabel}`;
 const homeHref = config.homeHref ?? "/";
+const lang = config.lang ?? "en";
 const loadFonts = config.loadDefaultFonts ?? true;
-const editFile = /\.(md|mdx)$/i.test(entry.id) ? entry.id : `${entry.id}.md`;
+
+// Search configuration (built-in JSON index or Pagefind)
+const searchEnabled = config.search?.enabled ?? true;
+const searchProvider = config.search?.provider ?? "json";
+const defaultSearchEndpoint =
+  searchProvider === "pagefind"
+    ? "/pagefind/pagefind.js"
+    : basePath
+      ? `${basePath}/search.json`
+      : "/search.json";
+const searchEndpoint =
+  config.search?.endpoint ?? config.searchEndpoint ?? defaultSearchEndpoint;
+const searchPlaceholder =
+  config.search?.placeholder ??
+  config.searchPlaceholder ??
+  "Search documentation…";
+const searchEmptyStatus =
+  config.search?.emptyStatus ?? "Type to search guides, concepts, and reference.";
+const searchNoResults =
+  config.search?.noResultsText ?? "No matching documentation pages found.";
+
+// Pagefind indexing attributes (only active when provider is "pagefind")
+const usePagefind = searchProvider === "pagefind";
+const pagefindIndexable =
+  usePagefind && !isNoindex && entry.data.pagefind !== false;
+
+// Edit link (auto-detects .md/.mdx from entry.filePath or falls back to defaultFileExtension)
+const detectedExt = entry.filePath?.match(/\.(md|mdx)$/i)?.[0];
+const defaultExt = config.defaultFileExtension ?? ".md";
+const editFile = /\.(md|mdx)$/i.test(entry.id)
+  ? entry.id
+  : `${entry.id}${detectedExt ?? defaultExt}`;
 const editUrl = config.editUrlBase
   ? `${config.editUrlBase.replace(/\/$/, "")}/${editFile}`
   : undefined;
+
+// SEO, canonical, OpenGraph, JSON-LD, and readable Markdown links
+const siteUrl = config.seo?.siteUrl ?? config.siteUrl;
+const canonicalUrl = siteUrl ? new URL(currentPath, siteUrl).href : undefined;
+const ogImageUrl =
+  siteUrl && config.seo?.ogImage
+    ? new URL(config.seo.ogImage, siteUrl).href
+    : undefined;
+const sitemapPath = config.seo?.sitemapPath;
+
+const readableCfg =
+  config.readableDocs === true
+    ? {}
+    : config.readableDocs
+      ? config.readableDocs
+      : undefined;
+const markdownSuffix = readableCfg?.markdownSuffix ?? "index.md";
+const markdownPath =
+  currentPath === "/" ? `/${markdownSuffix}` : `${currentPath}${markdownSuffix}`;
+const markdownAlternateUrl =
+  readableCfg && !isNoindex
+    ? siteUrl
+      ? new URL(markdownPath, siteUrl).href
+      : markdownPath
+    : undefined;
+const llmsTxtPath = readableCfg?.llmsTxtPath ?? "/llms.txt";
+const showMarkdownFooterLink =
+  Boolean(readableCfg) &&
+  !isNoindex &&
+  (readableCfg?.showFooterLink ?? true);
+const markdownFooterLabel =
+  readableCfg?.footerLinkLabel ?? "Read as Markdown";
+
+const emitStructuredData =
+  Boolean(siteUrl) && !isNoindex && (config.seo?.structuredData ?? true);
+const docsHomeAbs = siteUrl ? new URL(docsHome, siteUrl).href : undefined;
+const structuredData =
+  emitStructuredData && canonicalUrl && docsHomeAbs
+    ? {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": `${docsHomeAbs}#website`,
+            url: docsHomeAbs,
+            name: siteLabel,
+            inLanguage: lang,
+          },
+          {
+            "@type": "TechArticle",
+            "@id": `${canonicalUrl}#article`,
+            url: canonicalUrl,
+            headline: entry.data.title,
+            description: entry.data.description,
+            inLanguage: lang,
+            mainEntityOfPage: canonicalUrl,
+            isPartOf: { "@id": `${docsHomeAbs}#website` },
+            publisher: {
+              "@type": "Organization",
+              name: config.seo?.publisherName ?? config.siteName,
+              url: config.seo?.publisherUrl ?? docsHomeAbs,
+            },
+            ...(ogImageUrl ? { image: ogImageUrl } : {}),
+          },
+          ...(isDocsHome
+            ? []
+            : [
+                {
+                  "@type": "BreadcrumbList",
+                  itemListElement: [
+                    {
+                      "@type": "ListItem",
+                      position: 1,
+                      name: siteLabel,
+                      item: docsHomeAbs,
+                    },
+                    {
+                      "@type": "ListItem",
+                      position: 2,
+                      name: entry.data.title,
+                      item: canonicalUrl,
+                    },
+                  ],
+                },
+              ]),
+        ],
+      }
+    : undefined;
 
 const themeVars = config.theme
   ? Object.entries({
@@ -46,31 +183,82 @@ const themeVars = config.theme
       "--ad-border": config.theme.border,
       "--ad-border-strong": config.theme.borderStrong,
       "--ad-text": config.theme.text,
+      "--ad-text-body": config.theme.textBody,
       "--ad-text-muted": config.theme.textMuted,
       "--ad-text-subtle": config.theme.textSubtle,
       "--ad-accent": config.theme.accent,
+      "--ad-accent-soft": config.theme.accentSoft,
       "--ad-accent-text": config.theme.accentText,
       "--ad-callout": config.theme.calloutAccent,
       "--ad-radius": config.theme.radius,
       "--ad-font-sans": config.theme.fontSans,
       "--ad-font-mono": config.theme.fontMono,
+      "--ad-header-h": config.theme.headerHeight,
     })
       .filter(([, value]) => Boolean(value))
       .map(([key, value]) => `${key}:${value}`)
       .join(";")
   : undefined;
+
+const storageSiteKey = config.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 ---
 
 <!doctype html>
-<html lang="en" class="ad-root" style={themeVars}>
+<html lang={lang} class="ad-root" style={themeVars}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{entry.data.title} · {config.siteName} {badge}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={entry.data.description} />
-    <meta name="theme-color" content={config.theme?.bg ?? "#08080a"} />
+    <meta name="theme-color" content={config.theme?.bg ?? "#09090b"} />
     {(config.favicon ?? config.logo?.src) && (
       <link rel="icon" href={config.favicon ?? config.logo?.src} />
+    )}
+    {canonicalUrl && (
+      <Fragment>
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:type" content="article" />
+        <meta property="og:site_name" content={siteLabel} />
+        <meta property="og:title" content={fullTitle} />
+        <meta property="og:description" content={entry.data.description} />
+        <meta property="og:url" content={canonicalUrl} />
+        {ogImageUrl && (
+          <Fragment>
+            <meta name="twitter:card" content="summary_large_image" />
+            <meta property="og:image" content={ogImageUrl} />
+            {config.seo?.ogImageAlt && (
+              <meta property="og:image:alt" content={config.seo.ogImageAlt} />
+            )}
+          </Fragment>
+        )}
+      </Fragment>
+    )}
+    {sitemapPath && <link rel="sitemap" type="application/xml" href={sitemapPath} />}
+    {isNoindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <Fragment>
+        {canonicalUrl && (
+          <meta name="robots" content="index, follow, max-image-preview:large" />
+        )}
+        {markdownAlternateUrl && (
+          <Fragment>
+            <link
+              rel="alternate"
+              type="text/markdown"
+              href={markdownAlternateUrl}
+              title="Markdown version"
+            />
+            <link rel="describedby" type="text/plain" href={llmsTxtPath} />
+          </Fragment>
+        )}
+        {structuredData && (
+          <script
+            type="application/ld+json"
+            set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")}
+          />
+        )}
+      </Fragment>
     )}
     {loadFonts && (
       <Fragment>
@@ -84,7 +272,7 @@ const themeVars = config.theme
     )}
     <slot name="head" />
   </head>
-  <body class="ad-body">
+  <body class="ad-body" data-ad-site={storageSiteKey}>
     <a class="ad-sr-only ad-skip-link" href="#ad-main-content">Skip to content</a>
 
     <header class="ad-header">
@@ -106,42 +294,64 @@ const themeVars = config.theme
           )}
         </div>
 
-        <button
-          class="ad-search-trigger"
-          type="button"
-          data-ad-open-search
-          aria-controls="ad-search"
-          aria-expanded="false"
-          aria-keyshortcuts="Control+k Meta+k"
-          aria-label="Search documentation"
-          aria-haspopup="dialog"
-        >
-          <span class="ad-search-inner">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-            <span class="ad-search-label">Search docs…</span>
-          </span>
-          <kbd>Ctrl K</kbd>
-        </button>
+        {searchEnabled && (
+          <button
+            class="ad-search-trigger"
+            type="button"
+            data-ad-open-search
+            aria-controls="ad-search"
+            aria-expanded="false"
+            aria-keyshortcuts="Control+k Meta+k"
+            aria-label="Search documentation"
+            aria-haspopup="dialog"
+          >
+            <span class="ad-search-inner">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <span class="ad-search-label">Search docs…</span>
+            </span>
+            <kbd>Ctrl K</kbd>
+          </button>
+        )}
 
         {config.headerLinks && config.headerLinks.length > 0 && (
           <nav class="ad-header-nav" aria-label="Header links">
-            {config.headerLinks.map((link) => (
-              <a
-                href={link.href}
-                target={link.external ? "_blank" : undefined}
-                rel={link.external ? "noreferrer" : undefined}
-                class={
-                  link.primary
-                    ? "ad-header-cta"
-                    : `ad-header-link${link.desktopOnly ? " ad-desktop-only" : ""}`
-                }
-              >
-                {link.label}
-              </a>
-            ))}
+            {config.headerLinks.map((link) => {
+              const external = link.external ?? isExternalHref(link.href);
+              return (
+                <a
+                  href={link.href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noreferrer" : undefined}
+                  class={
+                    link.primary
+                      ? "ad-header-cta"
+                      : `ad-header-link${link.desktopOnly ? " ad-desktop-only" : ""}`
+                  }
+                >
+                  <span>{link.label}</span>
+                  {link.icon === "external" && (
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M7 7h10v10" /><path d="M7 17 17 7" />
+                    </svg>
+                  )}
+                  {link.icon === "download" && (
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" x2="12" y1="15" y2="3" />
+                    </svg>
+                  )}
+                  {link.icon === "github" && (
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.93c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.42.36.79 1.07.79 2.15v3.19c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+                    </svg>
+                  )}
+                </a>
+              );
+            })}
           </nav>
         )}
       </div>
@@ -185,7 +395,12 @@ const themeVars = config.theme
 
     <div class="ad-shell">
       <aside class="ad-sidebar">
-        <DocsNavigation groups={config.navigation} currentPath={currentPath} />
+        <DocsNavigation
+          groups={config.navigation}
+          currentPath={currentPath}
+          footerLinks={config.sidebarFooterLinks}
+        />
+        <slot name="sidebar-footer" />
       </aside>
 
       <dialog id="ad-navigation" class="ad-drawer" aria-label="Documentation navigation">
@@ -198,36 +413,85 @@ const themeVars = config.theme
             </svg>
           </button>
         </div>
-        <DocsNavigation groups={config.navigation} currentPath={currentPath} />
+        <DocsNavigation
+          groups={config.navigation}
+          currentPath={currentPath}
+          footerLinks={config.sidebarFooterLinks}
+        />
       </dialog>
 
-      <main id="ad-main-content" tabindex="-1" class="ad-main">
+      <main
+        id="ad-main-content"
+        tabindex="-1"
+        class="ad-main"
+        data-pagefind-body={pagefindIndexable ? "" : undefined}
+        data-pagefind-ignore={usePagefind && !pagefindIndexable ? "all" : undefined}
+      >
         <div class="ad-article-wrap">
           <header class="ad-page-header">
-            {entry.data.section && <div class="ad-section-kicker">{entry.data.section}</div>}
-            <h1 id="ad-article-title" class="ad-page-title">{entry.data.title}</h1>
+            {sectionLabel && !isNoindex && (
+              <div class="ad-breadcrumb" data-pagefind-ignore={usePagefind ? "" : undefined}>
+                <a href={docsHome}>{badge || "Docs"}</a>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+                <span>{sectionLabel}</span>
+              </div>
+            )}
+            <div class="ad-page-title-row">
+              <h1 id="ad-article-title" class="ad-page-title" data-pagefind-meta={usePagefind ? "title" : undefined}>{entry.data.title}</h1>
+              {showMarkdownFooterLink && (
+                <button
+                  type="button"
+                  class="ad-copy-md-btn"
+                  data-ad-copy-md={markdownPath}
+                  data-pagefind-ignore={usePagefind ? "" : undefined}
+                  aria-label="Copy page as Markdown"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                  </svg>
+                  <span data-copy-md-label>Copy Markdown</span>
+                </button>
+              )}
+            </div>
             <p class="ad-page-desc">{entry.data.description}</p>
           </header>
 
-          <article class="ad-prose" aria-labelledby="ad-article-title">
+          <article class="ad-prose prose" aria-labelledby="ad-article-title">
             <slot />
           </article>
 
-          <footer class="ad-article-footer">
-            {(editUrl || config.footerNote) && (
+          <footer
+            class="ad-article-footer"
+            data-pagefind-ignore={usePagefind ? "" : undefined}
+          >
+            {(showMarkdownFooterLink || editUrl || config.footerNote) && (
               <div class="ad-footer-meta">
-                {editUrl ? (
-                  <a href={editUrl} target="_blank" rel="noreferrer">
-                    Edit this page on GitHub
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path d="M7 7h10v10" />
-                      <path d="M7 17 17 7" />
-                    </svg>
-                  </a>
-                ) : (
-                  <span />
+                <div class="ad-footer-links">
+                  {showMarkdownFooterLink && (
+                    <a href={markdownPath}>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                        <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                      </svg>
+                      <span>{markdownFooterLabel}</span>
+                    </a>
+                  )}
+                  {editUrl && (
+                    <a href={editUrl} target="_blank" rel="noreferrer">
+                      <span>Edit this page on GitHub</span>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M7 7h10v10" />
+                        <path d="M7 17 17 7" />
+                      </svg>
+                    </a>
+                  )}
+                </div>
+                {config.footerNote && (
+                  <span class="ad-mono">{config.footerNote}</span>
                 )}
-                {config.footerNote && <span class="ad-mono">{config.footerNote}</span>}
               </div>
             )}
 
@@ -256,7 +520,14 @@ const themeVars = config.theme
       <aside class="ad-toc" aria-label="On this page">
         {toc.length > 0 && (
           <nav>
-            <h2>On this page</h2>
+            <h2>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="21" x2="3" y1="6" y2="6" />
+                <line x1="15" x2="3" y1="12" y2="12" />
+                <line x1="17" x2="3" y1="18" y2="18" />
+              </svg>
+              <span>On this page</span>
+            </h2>
             <ul>
               {toc.map((heading) => (
                 <li class:list={{ nested: heading.depth === 3 }}>
@@ -270,44 +541,91 @@ const themeVars = config.theme
         {config.tocCallout && (
           <div class="ad-toc-callout">
             <div class="ad-toc-callout-title">{config.tocCallout.title}</div>
-            <p>{config.tocCallout.body}</p>
+            {config.tocCallout.body && <p>{config.tocCallout.body}</p>}
             {config.tocCallout.href && (
-              <a href={config.tocCallout.href}>
+              <a
+                href={config.tocCallout.href}
+                target={
+                  (config.tocCallout.external ?? isExternalHref(config.tocCallout.href))
+                    ? "_blank"
+                    : undefined
+                }
+                rel={
+                  (config.tocCallout.external ?? isExternalHref(config.tocCallout.href))
+                    ? "noreferrer"
+                    : undefined
+                }
+              >
                 {config.tocCallout.linkLabel ?? "Learn more →"}
               </a>
             )}
           </div>
         )}
+
+        <slot name="toc-footer" />
       </aside>
     </div>
 
-    <dialog
-      id="ad-search"
-      class="ad-search-dialog"
-      data-search-endpoint={searchEndpoint}
-      aria-labelledby="ad-search-title"
-    >
-      <div class="ad-search-head">
-        <h2 id="ad-search-title">Search documentation</h2>
-        <button type="button" class="ad-search-close" data-ad-close-search aria-label="Close search">
-          Esc
-        </button>
-      </div>
-      <div class="ad-search-body">
-        <label for="ad-search-input" class="ad-sr-only">Search documentation</label>
-        <input
-          id="ad-search-input"
-          type="search"
-          class="ad-search-input"
-          placeholder={config.searchPlaceholder ?? "Search guides & API reference…"}
-          autocomplete="off"
-        />
-        <p id="ad-search-status" role="status" class="ad-search-status">
-          Type to search guides, concepts, and reference.
-        </p>
-        <ul id="ad-search-results" aria-label="Search results" class="ad-search-results"></ul>
-      </div>
-    </dialog>
+    <noscript>
+      <style is:inline>
+        @media (max-width: 1023px) {
+          .ad-sidebar {
+            display: block;
+            position: static;
+            height: auto;
+            border-right: 0;
+            border-bottom: 1px solid var(--ad-border);
+            padding: 1.25rem 1rem;
+          }
+          .ad-mobile-btn {
+            display: none;
+          }
+        }
+      </style>
+    </noscript>
+
+    {searchEnabled && (
+      <dialog
+        id="ad-search"
+        class="ad-search-dialog"
+        data-search-provider={searchProvider}
+        data-search-endpoint={searchEndpoint}
+        data-search-empty={searchEmptyStatus}
+        data-search-no-results={searchNoResults}
+        aria-labelledby="ad-search-title"
+      >
+        <div class="ad-search-input-bar">
+          <svg class="ad-search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <label for="ad-search-input" id="ad-search-title" class="ad-sr-only">Search documentation</label>
+          <input
+            id="ad-search-input"
+            type="search"
+            class="ad-search-input"
+            aria-describedby="ad-search-status"
+            aria-controls="ad-search-results"
+            placeholder={searchPlaceholder}
+            autocomplete="off"
+          />
+          <button type="button" class="ad-search-close" data-ad-close-search aria-label="Close search">
+            Esc
+          </button>
+        </div>
+        <div class="ad-search-body">
+          <p id="ad-search-status" role="status" class="ad-search-status">
+            {searchEmptyStatus}
+          </p>
+          <ul id="ad-search-results" aria-label="Search results" class="ad-search-results"></ul>
+        </div>
+        <div class="ad-search-foot" aria-hidden="true">
+          <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+          <span><kbd>↵</kbd> Open</span>
+          <span><kbd>Esc</kbd> Close</span>
+        </div>
+      </dialog>
+    )}
 
     <script src="../scripts/docs.ts"></script>
   </body>

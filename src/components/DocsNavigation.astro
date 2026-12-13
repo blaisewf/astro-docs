@@ -1,13 +1,14 @@
 ---
-import type { DocGroup } from "../lib/types";
-import { normalizePath } from "../lib/types";
+import type { DocGroup, DocHeaderLink } from "../lib/types";
+import { isExternalHref, normalizePath } from "../lib/types";
 
 interface Props {
   groups: DocGroup[];
   currentPath: string;
+  footerLinks?: DocHeaderLink[];
 }
 
-const { groups, currentPath } = Astro.props;
+const { groups, currentPath, footerLinks } = Astro.props;
 const active = normalizePath(currentPath);
 ---
 
@@ -17,16 +18,25 @@ const active = normalizePath(currentPath);
       <div class="ad-nav-heading">{group.title}</div>
       <ul class="ad-nav-list">
         {group.items.map((item) => {
-          const isCurrent = normalizePath(item.href) === active;
+          const external = item.external ?? isExternalHref(item.href);
+          const isCurrent = !external && normalizePath(item.href) === active;
           return (
             <li>
               <a
                 href={item.href}
+                target={external ? "_blank" : undefined}
+                rel={external ? "noreferrer" : undefined}
                 class="ad-nav-link"
                 aria-current={isCurrent ? "page" : undefined}
               >
                 <span>{item.label}</span>
-                {item.badge && <span class="ad-nav-badge">{item.badge}</span>}
+                {item.badge ? (
+                  <span class="ad-nav-badge">{item.badge}</span>
+                ) : external ? (
+                  <svg class="ad-nav-ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M7 7h10v10" /><path d="M7 17 17 7" />
+                  </svg>
+                ) : null}
               </a>
             </li>
           );
@@ -34,4 +44,26 @@ const active = normalizePath(currentPath);
       </ul>
     </div>
   ))}
+
+  {footerLinks && footerLinks.length > 0 && (
+    <div class="ad-sidebar-footer">
+      {footerLinks.map((link) => {
+        const external = link.external ?? isExternalHref(link.href);
+        return (
+          <a
+            href={link.href}
+            target={external ? "_blank" : undefined}
+            rel={external ? "noreferrer" : undefined}
+          >
+            <span>{link.label}</span>
+            {external && (
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M7 7h10v10" /><path d="M7 17 17 7" />
+              </svg>
+            )}
+          </a>
+        );
+      })}
+    </div>
+  )}
 </nav>
